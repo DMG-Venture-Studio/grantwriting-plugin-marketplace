@@ -225,3 +225,47 @@ class TestOkbVersion:
         ver = data.get("schema_version", "")
         parts = str(ver).split(".")
         assert len(parts) >= 2
+
+
+# ---------------------------------------------------------------------------
+# 5. Schema validator is active (regression sentinel)
+# ---------------------------------------------------------------------------
+
+def test_okb_validate_rejects_entity_with_unknown_field(tmp_path: Path) -> None:
+    """Sentinel: okb_validate must catch an obviously invalid entity (extra unknown field).
+    This confirms the JSON Schema validator is wired, not bypassed."""
+    # Init a fresh OKB
+    result = _run("okb_init.py", str(tmp_path / "okb"))
+    assert result.returncode == 0, f"okb_init failed: {result.stderr}"
+
+    # Write an Organization with a bogus field
+    bogus_org = tmp_path / "okb" / "organization.yaml"
+    bogus_org.write_text(
+        "id: organization\n"
+        "type: Organization\n"
+        "version: 0.1.0\n"
+        "updated_at: 2026-04-24T00:00:00Z\n"
+        "legal_name: Test Org\n"
+        "ein: '12-3456789'\n"
+        "mission: Test mission\n"
+        "year_founded: 2010\n"
+        "budget_annual: 100000\n"
+        "address:\n"
+        "  street: 1 Main St\n"
+        "  city: Testville\n"
+        "  state: CA\n"
+        "  zip: '90210'\n"
+        "website: https://example.org\n"
+        "this_field_does_not_exist_in_schema: true\n"
+    )
+
+    # Validator should FAIL
+    result = subprocess.run(
+        [sys.executable, str(SCRIPTS / "okb_validate.py"), str(tmp_path / "okb")],
+        capture_output=True, text=True,
+    )
+    assert result.returncode != 0, f"validator silently passed an invalid entity: {result.stdout}"
+    assert (
+        "this_field_does_not_exist_in_schema" in result.stdout
+        or "schema" in result.stdout.lower()
+    )

@@ -14,7 +14,10 @@ def test_schema_is_valid_draft7(schema_path: Path) -> None:
     Draft7Validator.check_schema(schema)
     assert schema["$schema"] == "http://json-schema.org/draft-07/schema#"
     assert schema["type"] == "object"
-    assert schema["additionalProperties"] is False
+    has_closed_root = schema.get("additionalProperties") is False
+    has_discriminated_union = "oneOf" in schema
+    assert has_closed_root or has_discriminated_union, \
+        f"{schema_path.name} must either close the root with additionalProperties:false or use oneOf"
     assert "$id" in schema
     assert "title" in schema
 

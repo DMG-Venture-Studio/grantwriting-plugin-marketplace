@@ -21,23 +21,17 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import json
+import jsonschema
 import yaml
 
 # Locate schema relative to this script (works from any cwd)
 _SCRIPT_DIR = Path(__file__).resolve().parent
-_SCHEMA_PATH = _SCRIPT_DIR.parents[3] / "schemas" / "okb_entity.schema.json"
+_SCHEMA_PATH = _SCRIPT_DIR.parents[2] / "schemas" / "okb_entity.schema.json"
 
-try:
-    import json
-    import jsonschema
-
-    _SCHEMA: dict[str, Any] = json.loads(_SCHEMA_PATH.read_text(encoding="utf-8"))
-    _VALIDATOR_CLASS = jsonschema.Draft7Validator
-    _HAS_JSONSCHEMA = True
-except Exception:
-    _HAS_JSONSCHEMA = False
-    _SCHEMA = {}
-    _VALIDATOR_CLASS = None  # type: ignore[assignment]
+with _SCHEMA_PATH.open() as fh:
+    _SCHEMA: dict[str, Any] = json.load(fh)
+_VALIDATOR_CLASS = jsonschema.Draft7Validator
 
 sys.path.insert(0, str(_SCRIPT_DIR))
 from _okb_utils import load_okb_control, iter_entities  # noqa: E402
@@ -95,9 +89,7 @@ def validate_okb(okb_path: Path) -> list[str]:
             entity_ids.add(eid)
 
     # 3. Validate each entity
-    validator: Any = None
-    if _HAS_JSONSCHEMA and _VALIDATOR_CLASS is not None:
-        validator = _VALIDATOR_CLASS(_SCHEMA)
+    validator: Any = _VALIDATOR_CLASS(_SCHEMA)
 
     for yaml_file, data in entities_parsed:
         rel = _rel(okb_path, yaml_file)
@@ -113,18 +105,23 @@ def validate_okb(okb_path: Path) -> list[str]:
             fail(rel, "missing required field 'type'")
 
         # 3c. JSON Schema validation
-        if validator is not None:
+        if validator is not None:  # always True after hard import, but guard for clarity
             errors = list(validator.iter_errors(data))
             for err in errors[:3]:  # cap at 3 per file to avoid noise
                 fail(rel, f"schema: {err.message} (path: {'/'.join(str(p) for p in err.path)})")
 
-    # 4. Referential integrity: program_ref and funder_ref
+    # 4. Referential integrity: program_ref and funder_ref (singular)
     for yaml_file, data in entities_parsed:
         rel = _rel(okb_path, yaml_file)
         for ref_field in ("program_ref", "funder_ref"):
             ref_val = data.get(ref_field)
             if ref_val and ref_val not in entity_ids:
                 fail(rel, f"{ref_field} '{ref_val}' does not point to a known entity id")
+
+        # Check plural-array references
+        for ref_val in (data.get("program_refs") or []):
+            if ref_val and ref_val not in entity_ids:
+                fail(rel, f"program_refs entry '{ref_val}' does not point to a known entity id")
 
     return findings
 

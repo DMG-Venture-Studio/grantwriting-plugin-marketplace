@@ -47,13 +47,13 @@ All entities share `id`, `type`, `version`, and `updated_at` base fields.
 **Concrete examples of populated records:**
 
 - **Organization** — `id: harborline-community-services` with `mission` set to the board-approved canonical sentence; update `version` and `updated_at` whenever the mission is re-voted.
-- **Program** — `id: youth-workforce-readiness` with `target_population: "youth ages 16–24 not in school or employment"`, a three-sentence `description`, and `annual_budget: 320000`; bump to `version: 1.2.0` after adding a new outcomes indicator mid-grant.
+- **Program** — `id: youth-workforce-readiness` with `target_population: "youth ages 16–24 not in school or employment"`, a three-sentence `description`, and `budget_annual: 320000`; bump to `version: 1.2.0` after adding a new outcomes indicator mid-grant.
 - **Staff** — `id: chen-priya` with `title: "Director of Programs"`, `fte_on_grants: 0.6`, and a 75-word `bio` used verbatim in key-personnel sections; update `fte_on_grants` each fiscal year when cost-allocation schedules are refreshed.
-- **Board** — `id: rodriguez-elena` with `affiliation: "Pacific Coast Bank"`, `role: "Treasurer"`, and `tenure_start: "2021-03-01"`; the affiliation field feeds conflict-of-interest disclosures in federal proposals automatically.
-- **BoilerplateBlock** — `id: org-history-para` tagged `["history", "overview"]` with `usage_count: 14`; increment `usage_count` and set `last_used_at` each time the block is inserted into a submitted proposal so retrieval statistics stay current.
+- **Board** — `id: rodriguez-elena` with `affiliation: "Pacific Coast Bank"`, `title: "Treasurer"`, and `tenure_start: "2021-03-01"`; the affiliation field feeds conflict-of-interest disclosures in federal proposals automatically.
+- **BoilerplateBlock** — `id: org-history-para` tagged `["mission", "capacity"]` with `usage_count: 14`; increment `usage_count` and set `last_used_at` each time the block is inserted into a submitted proposal so retrieval statistics stay current.
 - **FunderProfile** — `id: ford-foundation` with `priorities: ["economic justice", "civic participation"]`, a `tone_brief` describing Ford's preference for systemic-change framing, and `policy_profile: "disclosure_required"`; update `past_awards` after each submission cycle.
-- **Proposal** — `id: ford-workforce-2024` with `status: "awarded"`, `amount_requested: 150000`, and `program_ref: youth-workforce-readiness`; the `program_ref` must resolve to an existing Program id or `okb_validate.py` will flag a referential-integrity error.
-- **OutcomesData** — `id: youth-workforce-readiness-fy2023` with `participants_served: 127`, `completion_rate: 0.81`, and a `disaggregation` block broken out by broad age band; never include raw cell counts below N=5 — suppress the subgroup and note the reason in `collection_method`.
+- **Proposal** — `id: ford-workforce-2024` with `status: "awarded"`, `amount_requested: 150000`, and `program_refs: [youth-workforce-readiness]`; every entry in `program_refs` must resolve to an existing Program id or `okb_validate.py` will flag a referential-integrity error.
+- **OutcomesData** — `id: youth-workforce-readiness-fy2023` with `indicators: [{name: "participants_served", value: 127}, {name: "completion_rate", value: 0.81}]` and a `disaggregation` block broken out by broad age band; never include raw cell counts below N=5 — suppress the subgroup and note the reason in `collection_method`.
 
 For full field-level documentation — required fields, types, cardinalities, and
 enum values — read `references/okb-schema.md`.
@@ -193,9 +193,10 @@ both the file and the `id` field together and update all `_ref` fields pointing
 to the old ID.
 
 **Referential integrity.** Before writing a new Proposal or OutcomesData entity,
-confirm that all referenced `funder_ref` and `program_ref` values point to
-existing entity IDs. Run `okb_validate.py` after any write that touches `_ref`
-fields.
+confirm that all referenced `funder_ref`, `program_refs` (plural array — used by
+Proposal and Staff), and `program_ref` (singular — used by OutcomesData) values
+point to existing entity IDs. Run `okb_validate.py` after any write that touches
+`_ref` fields.
 
 **Boilerplate usage tracking.** When deploying a BoilerplateBlock in a proposal,
 update the block's `usage_count` (increment by 1), `last_used_at` (set to
@@ -210,24 +211,6 @@ leave `schema_version` unchanged. Use `scripts/okb_version.py` to bump:
 uv run python skills/organizational-knowledge-base/scripts/okb_version.py \
   ./my-org-okb --bump patch
 ```
-
-**Version and timestamp mechanics.** Every entity write must bump the entity's
-`version` field (semver: patch for minor corrections, minor for new fields or
-significant updates, major for structural changes) and refresh `updated_at` to
-the current UTC instant in ISO 8601 format (`YYYY-MM-DDTHH:MM:SSZ`). The
-`okb_version.py` script handles the schema-level bump recorded in `okb.yaml`;
-entity-level bumps are the author's responsibility and are not automated. Never
-set `version` backward — when an entity is at `1.3.0` and a correction is
-minor, move it to `1.3.1`, not back to `1.2.0`.
-
-**Referential integrity in practice.** The `program_ref` and `funder_ref`
-fields found in `Proposal` and `OutcomesData` entities must resolve to an
-existing entity `id` in the OKB. Run `okb_validate.py` after any write that
-touches a `_ref` field. A concrete failure mode: renaming a program from
-`id: youth-jobs` to `id: youth-workforce-readiness` without updating the
-`program_ref` in three proposal files causes `okb_validate.py` to report three
-dangling references and every downstream proposal draft that reads those files
-will silently pull stale data.
 
 **File-on-disk naming.** Each entity YAML is named `<id>.yaml` under the
 appropriate subdirectory — for example, `funders/ford-foundation.yaml` must

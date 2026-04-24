@@ -4,591 +4,398 @@
   "title": "OkbEntity",
   "description": "Discriminated union of all Organizational Knowledge Base entity types. Every entity carries id, type, version, and updated_at. Entity-specific fields are enforced by the matching subschema.",
   "type": "object",
-  "additionalProperties": false,
-  "allOf": [
-    {
-      "oneOf": [
-        { "$ref": "#/definitions/Organization" },
-        { "$ref": "#/definitions/Program" },
-        { "$ref": "#/definitions/Staff" },
-        { "$ref": "#/definitions/Board" },
-        { "$ref": "#/definitions/BoilerplateBlock" },
-        { "$ref": "#/definitions/FunderProfile" },
-        { "$ref": "#/definitions/Proposal" },
-        { "$ref": "#/definitions/OutcomesData" }
-      ]
-    }
+  "required": ["id", "type", "version", "updated_at"],
+  "oneOf": [
+    { "$ref": "#/definitions/Organization" },
+    { "$ref": "#/definitions/Program" },
+    { "$ref": "#/definitions/Staff" },
+    { "$ref": "#/definitions/Board" },
+    { "$ref": "#/definitions/BoilerplateBlock" },
+    { "$ref": "#/definitions/FunderProfile" },
+    { "$ref": "#/definitions/Proposal" },
+    { "$ref": "#/definitions/OutcomesData" }
   ],
   "definitions": {
-    "_base": {
+    "Organization": {
       "type": "object",
-      "required": ["id", "type", "version", "updated_at"],
+      "additionalProperties": false,
+      "required": [
+        "id", "type", "version", "updated_at",
+        "legal_name", "ein", "mission",
+        "year_founded", "budget_annual", "address", "website"
+      ],
       "properties": {
-        "id": {
+        "id":         { "type": "string" },
+        "type":       { "type": "string", "const": "Organization" },
+        "version":    { "type": "string" },
+        "updated_at": { "type": "string" },
+        "legal_name": { "type": "string" },
+        "ein": {
           "type": "string",
-          "description": "Kebab-case unique identifier matching the filename stem.",
-          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          "pattern": "^[0-9]{2}-[0-9]{7}$"
         },
-        "type": {
+        "uei":        { "type": "string" },
+        "sam_status": {
           "type": "string",
-          "description": "Entity discriminator."
+          "enum": ["active", "inactive", "not_registered", "expired"]
         },
-        "version": {
-          "type": "string",
-          "description": "Semantic version string (e.g. 0.1.0).",
-          "pattern": "^[0-9]+\\.[0-9]+(\\.[0-9]+)?$"
+        "date_501c3":    { "type": "string" },
+        "mission":       { "type": "string" },
+        "vision":        { "type": "string" },
+        "values": {
+          "type": "array",
+          "items": { "type": "string" }
         },
-        "updated_at": {
-          "type": "string",
-          "description": "ISO 8601 datetime (YYYY-MM-DDTHH:MM:SSZ or YYYY-MM-DD).",
-          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}"
+        "theory_of_change":   { "type": "string" },
+        "dei_statement":      { "type": "string" },
+        "capacity_statement": { "type": "string" },
+        "year_founded": {
+          "type": "integer",
+          "minimum": 1800,
+          "maximum": 2100
+        },
+        "budget_annual": {
+          "type": "number",
+          "minimum": 0
+        },
+        "indirect_cost_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "address": {
+          "type": "object",
+          "required": ["street", "city", "state", "zip"],
+          "properties": {
+            "street":  { "type": "string" },
+            "city":    { "type": "string" },
+            "state":   { "type": "string" },
+            "zip":     { "type": "string" },
+            "country": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "website": { "type": "string" },
+        "form_990_links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["year", "url"],
+            "properties": {
+              "year": { "type": "integer" },
+              "url":  { "type": "string" }
+            },
+            "additionalProperties": false
+          }
         }
       }
     },
-    "Organization": {
-      "allOf": [
-        { "$ref": "#/definitions/_base" },
-        {
-          "type": "object",
-          "required": [
-            "id", "type", "version", "updated_at",
-            "legal_name", "ein", "mission",
-            "year_founded", "budget_annual", "address", "website"
-          ],
-          "properties": {
-            "id":         { "type": "string" },
-            "type":       { "type": "string", "const": "Organization" },
-            "version":    { "type": "string" },
-            "updated_at": { "type": "string" },
-            "legal_name": {
-              "type": "string",
-              "description": "Full legal name as registered with the IRS."
-            },
-            "ein": {
-              "type": "string",
-              "description": "Employer Identification Number (XX-XXXXXXX).",
-              "pattern": "^[0-9]{2}-[0-9]{7}$"
-            },
-            "uei": {
-              "type": "string",
-              "description": "Unique Entity Identifier (SAM.gov, 12 alphanumeric chars)."
-            },
-            "sam_status": {
-              "type": "string",
-              "enum": ["active", "inactive", "not_registered", "expired"]
-            },
-            "date_501c3": {
-              "type": "string",
-              "description": "Date of IRS 501(c)(3) determination (YYYY-MM-DD)."
-            },
-            "mission": {
-              "type": "string",
-              "description": "Official mission statement."
-            },
-            "vision": {
-              "type": "string"
-            },
-            "values": {
-              "type": "array",
-              "items": { "type": "string" }
-            },
-            "theory_of_change": {
-              "type": "string",
-              "description": "Narrative theory of change."
-            },
-            "dei_statement": {
-              "type": "string"
-            },
-            "capacity_statement": {
-              "type": "string"
-            },
-            "year_founded": {
-              "type": "integer",
-              "minimum": 1800,
-              "maximum": 2100
-            },
-            "budget_annual": {
-              "type": "number",
-              "description": "Most recent fiscal year total revenue in USD.",
-              "minimum": 0
-            },
-            "indirect_cost_rate": {
-              "type": "number",
-              "description": "Negotiated indirect cost rate as a decimal (e.g. 0.12 for 12%).",
-              "minimum": 0,
-              "maximum": 1
-            },
-            "address": {
-              "type": "object",
-              "required": ["street", "city", "state", "zip"],
-              "properties": {
-                "street":  { "type": "string" },
-                "city":    { "type": "string" },
-                "state":   { "type": "string" },
-                "zip":     { "type": "string" },
-                "country": { "type": "string", "default": "US" }
-              },
-              "additionalProperties": false
-            },
-            "website": {
-              "type": "string",
-              "format": "uri"
-            },
-            "form_990_links": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "required": ["year", "url"],
-                "properties": {
-                  "year": { "type": "integer" },
-                  "url":  { "type": "string" }
-                },
-                "additionalProperties": false
-              }
-            }
-          },
-          "additionalProperties": false
-        }
-      ]
-    },
     "Program": {
-      "allOf": [
-        { "$ref": "#/definitions/_base" },
-        {
-          "type": "object",
-          "required": [
-            "id", "type", "version", "updated_at",
-            "name", "description", "target_population",
-            "budget_annual", "started", "status"
-          ],
-          "properties": {
-            "id":         { "type": "string" },
-            "type":       { "type": "string", "const": "Program" },
-            "version":    { "type": "string" },
-            "updated_at": { "type": "string" },
-            "name": {
-              "type": "string"
-            },
-            "description": {
-              "type": "string",
-              "description": "Full program description (2–6 sentences)."
-            },
-            "target_population": {
-              "type": "string",
-              "description": "Demographics and geography of people served."
-            },
-            "activities": {
-              "type": "array",
-              "items": { "type": "string" }
-            },
-            "outcomes_indicators": {
-              "type": "array",
-              "items": { "type": "string" },
-              "description": "Named outcome indicators; link to OutcomesData entities."
-            },
-            "evidence_base": {
-              "type": "array",
-              "items": { "type": "string" },
-              "description": "Citations or references supporting program model."
-            },
-            "logic_model_ref": {
-              "type": "string",
-              "description": "Relative path or URI to a logic model document."
-            },
-            "budget_annual": {
-              "type": "number",
-              "minimum": 0
-            },
-            "started": {
-              "type": "string",
-              "description": "Program launch date (YYYY-MM-DD or YYYY)."
-            },
-            "status": {
-              "type": "string",
-              "enum": ["active", "pilot", "paused", "ended"]
-            }
-          },
-          "additionalProperties": false
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "type", "version", "updated_at",
+        "name", "description", "target_population",
+        "budget_annual", "started", "status"
+      ],
+      "properties": {
+        "id":         { "type": "string" },
+        "type":       { "type": "string", "const": "Program" },
+        "version":    { "type": "string" },
+        "updated_at": { "type": "string" },
+        "name":        { "type": "string" },
+        "description": { "type": "string" },
+        "target_population": { "type": "string" },
+        "activities": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "outcomes_indicators": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "evidence_base": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "logic_model_ref": { "type": "string" },
+        "budget_annual": {
+          "type": "number",
+          "minimum": 0
+        },
+        "started": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["active", "pilot", "paused", "ended"]
         }
-      ]
+      }
     },
     "Staff": {
-      "allOf": [
-        { "$ref": "#/definitions/_base" },
-        {
-          "type": "object",
-          "required": [
-            "id", "type", "version", "updated_at",
-            "name", "title", "bio"
-          ],
-          "properties": {
-            "id":         { "type": "string" },
-            "type":       { "type": "string", "const": "Staff" },
-            "version":    { "type": "string" },
-            "updated_at": { "type": "string" },
-            "name": {
-              "type": "string"
-            },
-            "title": {
-              "type": "string"
-            },
-            "bio": {
-              "type": "string",
-              "description": "2–4 sentence professional biography."
-            },
-            "credentials": {
-              "type": "array",
-              "items": { "type": "string" }
-            },
-            "fte_on_grants": {
-              "type": "number",
-              "description": "Fraction of FTE allocated to grant-funded work (0.0–1.0).",
-              "minimum": 0,
-              "maximum": 1
-            },
-            "program_refs": {
-              "type": "array",
-              "items": { "type": "string" },
-              "description": "IDs of Program entities this staff member works on."
-            }
-          },
-          "additionalProperties": false
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "type", "version", "updated_at",
+        "name", "title", "bio"
+      ],
+      "properties": {
+        "id":         { "type": "string" },
+        "type":       { "type": "string", "const": "Staff" },
+        "version":    { "type": "string" },
+        "updated_at": { "type": "string" },
+        "name":  { "type": "string" },
+        "title": { "type": "string" },
+        "bio":   { "type": "string" },
+        "credentials": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "fte_on_grants": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "program_refs": {
+          "type": "array",
+          "items": { "type": "string" }
         }
-      ]
+      }
     },
     "Board": {
-      "allOf": [
-        { "$ref": "#/definitions/_base" },
-        {
-          "type": "object",
-          "required": [
-            "id", "type", "version", "updated_at",
-            "name", "title", "affiliation", "tenure_start"
-          ],
-          "properties": {
-            "id":          { "type": "string" },
-            "type":        { "type": "string", "const": "Board" },
-            "version":     { "type": "string" },
-            "updated_at":  { "type": "string" },
-            "name": {
-              "type": "string"
-            },
-            "title": {
-              "type": "string",
-              "description": "Board role, e.g. Chair, Treasurer, Member."
-            },
-            "affiliation": {
-              "type": "string",
-              "description": "Employer or primary professional affiliation."
-            },
-            "tenure_start": {
-              "type": "string",
-              "description": "Date board service began (YYYY-MM-DD or YYYY)."
-            },
-            "tenure_end": {
-              "type": "string",
-              "description": "Date board service ended, if applicable."
-            },
-            "bio": {
-              "type": "string"
-            }
-          },
-          "additionalProperties": false
-        }
-      ]
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "type", "version", "updated_at",
+        "name", "title", "affiliation", "tenure_start"
+      ],
+      "properties": {
+        "id":          { "type": "string" },
+        "type":        { "type": "string", "const": "Board" },
+        "version":     { "type": "string" },
+        "updated_at":  { "type": "string" },
+        "name":        { "type": "string" },
+        "title":       { "type": "string" },
+        "affiliation": { "type": "string" },
+        "tenure_start": { "type": "string" },
+        "tenure_end":   { "type": "string" },
+        "bio":          { "type": "string" }
+      }
     },
     "BoilerplateBlock": {
-      "allOf": [
-        { "$ref": "#/definitions/_base" },
-        {
-          "type": "object",
-          "required": [
-            "id", "type", "version", "updated_at",
-            "title", "canonical_text", "tags", "usage_count"
-          ],
-          "properties": {
-            "id":           { "type": "string" },
-            "type":         { "type": "string", "const": "BoilerplateBlock" },
-            "version":      { "type": "string" },
-            "updated_at":   { "type": "string" },
-            "title": {
-              "type": "string"
-            },
-            "canonical_text": {
-              "type": "string",
-              "description": "The authoritative prose block ready for insertion."
-            },
-            "word_count": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "tags": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "enum": [
-                  "mission", "capacity", "dei", "financial_health",
-                  "past_performance", "letter_intro", "logic_model",
-                  "evaluation_capacity"
-                ]
-              },
-              "minItems": 1
-            },
-            "last_used_at": {
-              "type": "string",
-              "description": "ISO 8601 date of last use in a proposal."
-            },
-            "usage_count": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "source_proposal_ref": {
-              "type": "string",
-              "description": "ID of the Proposal this block was first extracted from."
-            }
-          },
-          "additionalProperties": false
-        }
-      ]
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "type", "version", "updated_at",
+        "title", "canonical_text", "tags", "usage_count"
+      ],
+      "properties": {
+        "id":             { "type": "string" },
+        "type":           { "type": "string", "const": "BoilerplateBlock" },
+        "version":        { "type": "string" },
+        "updated_at":     { "type": "string" },
+        "title":          { "type": "string" },
+        "canonical_text": { "type": "string" },
+        "word_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tags": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "mission", "capacity", "dei", "financial_health",
+              "past_performance", "letter_intro", "logic_model",
+              "evaluation_capacity"
+            ]
+          }
+        },
+        "last_used_at":       { "type": "string" },
+        "usage_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_proposal_ref": { "type": "string" }
+      }
     },
     "FunderProfile": {
-      "allOf": [
-        { "$ref": "#/definitions/_base" },
-        {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "type", "version", "updated_at",
+        "name", "funder_type", "priorities", "policy_profile"
+      ],
+      "properties": {
+        "id":          { "type": "string" },
+        "type":        { "type": "string", "const": "FunderProfile" },
+        "version":     { "type": "string" },
+        "updated_at":  { "type": "string" },
+        "name":        { "type": "string" },
+        "funder_type": {
+          "type": "string",
+          "enum": ["federal", "foundation", "state", "corporate", "community_foundation"]
+        },
+        "contact": {
           "type": "object",
-          "required": [
-            "id", "type", "version", "updated_at",
-            "name", "funder_type", "priorities", "policy_profile"
-          ],
           "properties": {
-            "id":          { "type": "string" },
-            "type":        { "type": "string", "const": "FunderProfile" },
-            "version":     { "type": "string" },
-            "updated_at":  { "type": "string" },
-            "name": {
-              "type": "string"
+            "name":  { "type": "string" },
+            "email": { "type": "string" },
+            "phone": { "type": "string" },
+            "url":   { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "priorities": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "past_awards": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["year", "amount_awarded", "project_title"],
+            "properties": {
+              "year":           { "type": "integer" },
+              "amount_awarded": { "type": "number", "minimum": 0 },
+              "project_title":  { "type": "string" },
+              "grant_period":   { "type": "string" },
+              "notes":          { "type": "string" }
             },
-            "funder_type": {
-              "type": "string",
-              "enum": ["federal", "foundation", "state", "corporate", "community_foundation"],
-              "description": "Category of funder."
+            "additionalProperties": false
+          }
+        },
+        "past_declines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["year", "project_title"],
+            "properties": {
+              "year":          { "type": "integer" },
+              "project_title": { "type": "string" },
+              "reason":        { "type": "string" }
             },
-            "contact": {
-              "type": "object",
-              "properties": {
-                "name":  { "type": "string" },
-                "email": { "type": "string" },
-                "phone": { "type": "string" },
-                "url":   { "type": "string" }
-              },
-              "additionalProperties": false
+            "additionalProperties": false
+          }
+        },
+        "avg_grant_size": {
+          "type": "number",
+          "minimum": 0
+        },
+        "policy_profile": {
+          "type": "string",
+          "enum": ["permissive", "disclosure_required", "restrictive", "nih_style"]
+        },
+        "tone_brief":       { "type": "string" },
+        "language_patterns": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "notes": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "Proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "type", "version", "updated_at",
+        "funder_ref", "title", "submitted_at",
+        "status", "amount_requested"
+      ],
+      "properties": {
+        "id":             { "type": "string" },
+        "type":           { "type": "string", "const": "Proposal" },
+        "version":        { "type": "string" },
+        "updated_at":     { "type": "string" },
+        "funder_ref":     { "type": "string" },
+        "title":          { "type": "string" },
+        "submitted_at":   { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "submitted", "under_review", "awarded", "declined", "withdrawn"]
+        },
+        "amount_requested": {
+          "type": "number",
+          "minimum": 0
+        },
+        "amount_awarded": {
+          "type": "number",
+          "minimum": 0
+        },
+        "program_refs": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["section_type", "content"],
+            "properties": {
+              "section_type": { "type": "string" },
+              "content":      { "type": "string" },
+              "author":       { "type": "string" },
+              "ai_usage_log": { "type": "string" }
             },
-            "priorities": {
-              "type": "array",
-              "items": { "type": "string" },
-              "description": "Stated funding priorities or focus areas.",
-              "minItems": 1
-            },
-            "past_awards": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "required": ["year", "amount_awarded", "project_title"],
-                "properties": {
-                  "year":            { "type": "integer" },
-                  "amount_awarded":  { "type": "number", "minimum": 0 },
-                  "project_title":   { "type": "string" },
-                  "grant_period":    { "type": "string" },
-                  "notes":           { "type": "string" }
-                },
-                "additionalProperties": false
-              }
-            },
-            "past_declines": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "required": ["year", "project_title"],
-                "properties": {
-                  "year":          { "type": "integer" },
-                  "project_title": { "type": "string" },
-                  "reason":        { "type": "string" }
-                },
-                "additionalProperties": false
-              }
-            },
-            "avg_grant_size": {
-              "type": "number",
-              "description": "Typical grant size in USD.",
-              "minimum": 0
-            },
-            "policy_profile": {
-              "type": "string",
-              "enum": ["permissive", "disclosure_required", "restrictive", "nih_style"],
-              "description": "AI/technology disclosure posture for this funder."
-            },
-            "tone_brief": {
-              "type": "string",
-              "description": "Short guidance on communication style for this funder."
-            },
-            "language_patterns": {
-              "type": "array",
-              "items": { "type": "string" },
-              "description": "Recurring phrases or framings preferred by this funder."
-            },
-            "notes": {
+            "additionalProperties": false
+          }
+        },
+        "budget_ref":    { "type": "string" },
+        "narrative_ref": { "type": "string" },
+        "post_award": {
+          "type": "object",
+          "properties": {
+            "notice_of_award": { "type": "string" },
+            "reports": {
               "type": "array",
               "items": { "type": "string" }
             }
           },
           "additionalProperties": false
         }
-      ]
-    },
-    "Proposal": {
-      "allOf": [
-        { "$ref": "#/definitions/_base" },
-        {
-          "type": "object",
-          "required": [
-            "id", "type", "version", "updated_at",
-            "funder_ref", "title", "submitted_at",
-            "status", "amount_requested"
-          ],
-          "properties": {
-            "id":             { "type": "string" },
-            "type":           { "type": "string", "const": "Proposal" },
-            "version":        { "type": "string" },
-            "updated_at":     { "type": "string" },
-            "funder_ref": {
-              "type": "string",
-              "description": "ID of the FunderProfile this proposal was submitted to."
-            },
-            "title": {
-              "type": "string"
-            },
-            "submitted_at": {
-              "type": "string",
-              "description": "ISO 8601 date of submission (YYYY-MM-DD)."
-            },
-            "status": {
-              "type": "string",
-              "enum": ["draft", "submitted", "under_review", "awarded", "declined", "withdrawn"]
-            },
-            "amount_requested": {
-              "type": "number",
-              "minimum": 0
-            },
-            "amount_awarded": {
-              "type": "number",
-              "minimum": 0,
-              "description": "Amount actually awarded; null/absent if not yet decided."
-            },
-            "program_refs": {
-              "type": "array",
-              "items": { "type": "string" },
-              "description": "IDs of Program entities this proposal covers."
-            },
-            "sections": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "required": ["section_type", "content"],
-                "properties": {
-                  "section_type": { "type": "string" },
-                  "content":      { "type": "string" },
-                  "author":       { "type": "string" },
-                  "ai_usage_log": { "type": "string" }
-                },
-                "additionalProperties": false
-              }
-            },
-            "budget_ref": {
-              "type": "string",
-              "description": "Relative path to the budget spreadsheet."
-            },
-            "narrative_ref": {
-              "type": "string",
-              "description": "Relative path to the full narrative document."
-            },
-            "post_award": {
-              "type": "object",
-              "properties": {
-                "notice_of_award": { "type": "string" },
-                "reports": {
-                  "type": "array",
-                  "items": { "type": "string" }
-                }
-              },
-              "additionalProperties": false
-            }
-          },
-          "additionalProperties": false
-        }
-      ]
+      }
     },
     "OutcomesData": {
-      "allOf": [
-        { "$ref": "#/definitions/_base" },
-        {
-          "type": "object",
-          "required": [
-            "id", "type", "version", "updated_at",
-            "program_ref", "period", "indicators"
-          ],
-          "properties": {
-            "id":          { "type": "string" },
-            "type":        { "type": "string", "const": "OutcomesData" },
-            "version":     { "type": "string" },
-            "updated_at":  { "type": "string" },
-            "program_ref": {
-              "type": "string",
-              "description": "ID of the Program entity these outcomes belong to."
-            },
-            "period": {
-              "type": "string",
-              "description": "Reporting period (e.g. 2024, 2024-Q1, 2023-2024)."
-            },
-            "collection_method": {
-              "type": "string",
-              "description": "How data was gathered (e.g. pre/post survey, attendance log)."
-            },
-            "verification_status": {
-              "type": "string",
-              "enum": ["unverified", "internally_verified", "third_party_verified"]
-            },
-            "indicators": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "type", "version", "updated_at",
+        "program_ref", "period", "indicators"
+      ],
+      "properties": {
+        "id":          { "type": "string" },
+        "type":        { "type": "string", "const": "OutcomesData" },
+        "version":     { "type": "string" },
+        "updated_at":  { "type": "string" },
+        "program_ref": { "type": "string" },
+        "period":      { "type": "string" },
+        "collection_method":  { "type": "string" },
+        "verification_status": {
+          "type": "string",
+          "enum": ["unverified", "internally_verified", "third_party_verified"]
+        },
+        "indicators": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "value"],
+            "properties": {
+              "name":  { "type": "string" },
+              "value": { "type": ["number", "string"] },
+              "denominator": { "type": ["number", "null"] },
+              "disaggregation": {
                 "type": "object",
-                "required": ["name", "value"],
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "description": "Indicator label (e.g. 'pct_improved_reading_level')."
-                  },
-                  "value": {
-                    "type": ["number", "string"],
-                    "description": "Measured value (numeric or descriptive)."
-                  },
-                  "denominator": {
-                    "type": ["number", "null"],
-                    "description": "Total population measured (N)."
-                  },
-                  "disaggregation": {
-                    "type": "object",
-                    "description": "Breakdowns by subgroup (must be de-identified).",
-                    "additionalProperties": { "type": ["number", "string"] }
-                  }
-                },
-                "additionalProperties": false
+                "additionalProperties": { "type": ["number", "string"] }
               }
-            }
-          },
-          "additionalProperties": false
+            },
+            "additionalProperties": false
+          }
         }
-      ]
+      }
     }
   }
 }

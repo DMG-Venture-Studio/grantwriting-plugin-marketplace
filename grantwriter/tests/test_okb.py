@@ -161,6 +161,28 @@ class TestOkbRetrieve:
         assert result.returncode == 0, f"retrieve by tag failed: {result.stderr}"
         assert result.stdout.strip() != ""
 
+    def test_retrieve_funder_type_normalization(self) -> None:
+        """okb_retrieve matches FunderProfile regardless of case/separator style.
+
+        FunderProfile (PascalCase), funder_profile (snake_case), and
+        funder-profile (kebab-case) must all return the same Ford record.
+        """
+        assert SAMPLE_OKB.exists(), f"sample-okb not found at {SAMPLE_OKB}"
+        for type_arg in ("FunderProfile", "funder_profile", "funder-profile"):
+            result = _run(
+                "okb_retrieve.py",
+                "--type", type_arg,
+                "--name", "Ford",
+                "--path", str(SAMPLE_OKB),
+            )
+            assert result.returncode == 0, (
+                f"retrieve failed for --type {type_arg!r}: {result.stderr}"
+            )
+            assert result.stdout.strip() != "", (
+                f"Expected non-empty output for --type {type_arg!r}, got nothing. "
+                "Check _normalize_type in okb_retrieve.py."
+            )
+
 
 # ---------------------------------------------------------------------------
 # 4. okb_version.py

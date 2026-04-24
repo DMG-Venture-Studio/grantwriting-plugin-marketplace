@@ -30,6 +30,11 @@ sys.path.insert(0, str(_SCRIPT_DIR))
 from _okb_utils import iter_entities  # noqa: E402
 
 
+def _normalize_type(s: str) -> str:
+    """Normalize a type identifier for comparison: lowercase, strip underscores/hyphens."""
+    return s.lower().replace("_", "").replace("-", "")
+
+
 def retrieve(
     okb_path: Path,
     entity_type: str,
@@ -40,8 +45,8 @@ def retrieve(
     results: list[dict[str, Any]] = []
 
     for _yaml_file, data in iter_entities(okb_path):
-        # Filter by type (case-insensitive)
-        if data.get("type", "").lower() != entity_type.lower():
+        # Filter by type (case-insensitive, underscore/hyphen-normalized)
+        if _normalize_type(data.get("type", "")) != _normalize_type(entity_type):
             continue
 
         # Filter by name substring

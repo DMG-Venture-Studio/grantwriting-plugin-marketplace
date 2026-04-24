@@ -21,6 +21,8 @@ from pathlib import Path
 
 # Resolve siblings at import time so the module is importable from any cwd.
 _SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
 
 
 def _run_detector(in_csv: Path) -> int:
@@ -105,6 +107,11 @@ def deidentify(
     # --- Step 6: enforce k-anonymity ---
     quasi_ids: list[str] = [q for q in cfg.get("quasi_identifiers", []) if q in output_fields]
     k_target: int = int(cfg.get("k_anonymity_target", 10))
+    if k_target < 2:
+        print(f"ERROR: k_anonymity_target must be >= 2 (got {k_target}); refusing to produce output", file=sys.stderr)
+        return 1
+    if k_target > len(rows):
+        print(f"WARNING: k_anonymity_target ({k_target}) exceeds input row count ({len(rows)}); output will be empty", file=sys.stderr)
     surviving = enforce_k_anonymity(rows, quasi_ids, k_target)
     k_achieved = compute_k_anonymity(surviving, quasi_ids) if surviving else 0
 
@@ -185,11 +192,6 @@ def main() -> int:
         Path(args.log).resolve() if args.log is not None
         else Path(str(out_csv) + ".deidentification_log.json")
     )
-
-    # Ensure scripts dir is on sys.path so _pii_utils and detector are importable
-    scripts_dir_str = str(_SCRIPTS_DIR)
-    if scripts_dir_str not in sys.path:
-        sys.path.insert(0, scripts_dir_str)
 
     return deidentify(in_csv, out_csv, config_path, log_path)
 

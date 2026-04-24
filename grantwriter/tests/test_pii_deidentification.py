@@ -43,9 +43,8 @@ def _make_raw_csv(tmp_path: Path) -> Path:
     Geo field:          zip
     """
     fieldnames = [
-        "subject_id", "full_name", "email",
-        "date_of_service", "zip", "gender", "age_bucket",
-        "service_type", "outcome",
+        "subject_id", "full_name", "email", "phone", "address_line1",
+        "date_of_service", "zip", "gender", "age_bucket", "service_type", "outcome",
     ]
     classes = [
         ("94100", "Female", "25-34"),
@@ -70,6 +69,8 @@ def _make_raw_csv(tmp_path: Path) -> Path:
                 "subject_id": f"SUB{n:03d}",
                 "full_name": f"{fname} {surname}",
                 "email": f"{fname.lower()}.{surname.lower()}{n}@example.invalid",
+                "phone": f"555-01{n:02d}",
+                "address_line1": f"{(n % 10 + 1) * 100} Example St",
                 "date_of_service": f"2024-0{(n % 9) + 1}-{(n % 28) + 1:02d}",
                 "zip": zip_code,
                 "gender": gender,
@@ -229,8 +230,23 @@ class TestDeidentify:
             reader = csv.DictReader(fh)
             fieldnames = reader.fieldnames or []
 
-        assert "full_name" not in fieldnames, "'full_name' still present in output"
-        assert "email" not in fieldnames, "'email' still present in output"
+        for col in ("full_name", "email", "phone", "address_line1"):
+            assert col not in fieldnames, f"direct identifier {col} was not stripped"
+
+    def test_aborts_on_prohibited_data(self, tmp_path: Path) -> None:
+        """End-to-end: dirty input (SSN) must make deidentify.py exit 2 with no output."""
+        csv_path = tmp_path / "dirty.csv"
+        import csv as _csv
+        with csv_path.open("w", newline="") as fh:
+            w = _csv.writer(fh)
+            w.writerow(["subject_id", "full_name", "email", "zip", "notes"])
+            w.writerow(["s1", "Aaron Test", "a@example.invalid", "94110", "SSN is 123-45-6789"])
+        out = tmp_path / "out.csv"
+        log = tmp_path / "log.json"
+        result = _run(DEIDENTIFY, str(csv_path), str(out), "--config", str(CONFIG), "--log", str(log))
+        assert result.returncode == 2, f"expected exit 2, got {result.returncode}. stdout: {result.stdout}"
+        assert not out.exists(), "output CSV should NOT be created on prohibited data"
+        assert not log.exists(), "log should NOT be created on prohibited data"
 
 
 class TestDeidentifyValidate:

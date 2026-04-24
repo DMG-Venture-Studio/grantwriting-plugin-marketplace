@@ -18,6 +18,8 @@ import json
 import sys
 from pathlib import Path
 
+import jsonschema
+
 # Locate the schemas directory relative to this script:
 #   scripts/ -> pii-deidentification/ -> skills/ -> grantwriter/ -> schemas/
 _SCRIPTS_DIR = Path(__file__).resolve().parent
@@ -45,15 +47,12 @@ def validate(out_csv: Path, log_json: Path) -> int:
 
     # --- Check 1: validate log against schema ---
     try:
-        import jsonschema
         schema = json.loads(_SCHEMA_PATH.read_text(encoding="utf-8"))
         validator = jsonschema.Draft7Validator(schema)
         errors = list(validator.iter_errors(log))
         if errors:
             first = errors[0]
             return _fail(f"log schema violation: {first.message}")
-    except ImportError:
-        pass  # jsonschema not installed; skip schema check
     except Exception as exc:
         return _fail(f"schema validation error: {exc}")
 
@@ -89,6 +88,24 @@ def validate(out_csv: Path, log_json: Path) -> int:
         return _fail(
             f"row count mismatch: log says {logged_count}, CSV has {actual_count}"
         )
+
+    # --- Check 5: config SHA matches what's in the log ---
+    config_path_logged = log.get("config_path")
+    expected_sha = log.get("config_sha256")
+    if config_path_logged and expected_sha:
+        cfg_path = Path(config_path_logged)
+        if not cfg_path.is_absolute():
+            # Resolve relative to the output CSV's parent, then walk back
+            cfg_path = (Path(out_csv).parent / cfg_path).resolve()
+        if not cfg_path.exists():
+            print(f"FAIL: config_path '{config_path_logged}' from log does not exist on disk", file=sys.stdout)
+            return 1
+        # Re-compute SHA
+        import hashlib
+        actual_sha = hashlib.sha256(cfg_path.read_bytes()).hexdigest()
+        if actual_sha != expected_sha:
+            print(f"FAIL: config SHA mismatch — log says {expected_sha[:12]}..., actual {actual_sha[:12]}...", file=sys.stdout)
+            return 1
 
     print("OK: valid deidentification")
     return 0

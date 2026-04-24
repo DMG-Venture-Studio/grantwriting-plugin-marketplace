@@ -94,6 +94,12 @@ This skill is not a HIPAA compliance tool. It is not a substitute for an organiz
 
 For any of these needs, route to the organization's Privacy Officer, legal counsel, or a qualified de-identification specialist.
 
+### Subject ID retention and re-linkage risk
+
+The output CSV retains the `subject_id` column. This is structurally necessary for the deterministic per-subject date shift — the shift is keyed on `subject_id + config_sha`, and the same value must reappear in the output so downstream longitudinal analyses can track a subject across rows.
+
+If `subject_id` values are predictable (e.g., sequential integers, or the org's internal client numbers that appear in other systems), the output can be re-linked to those other systems. Before distributing de-identified output outside the nonprofit's data boundary, replace `subject_id` with an opaque per-run token — a UUID or HMAC keyed to a secret not stored in the config. This skill does NOT perform that replacement; it is the operator's responsibility.
+
 ---
 
 ## CLI Usage

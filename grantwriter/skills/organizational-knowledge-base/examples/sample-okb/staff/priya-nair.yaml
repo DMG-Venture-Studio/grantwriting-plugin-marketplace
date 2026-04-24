@@ -1,0 +1,25 @@
+id: priya-nair
+type: Staff
+version: 0.2.0
+updated_at: '2024-07-01T00:00:00Z'
+
+# FICTIONAL PERSON — all details invented.
+name: Priya Nair
+title: Development Director
+bio: >-
+  Priya Nair leads Harborline's fundraising and grant writing portfolio, securing
+  over $1.4 million in foundation, federal, and state funding in FY2024. She has
+  12 years of development experience in the Bay Area nonprofit sector, including
+  senior roles at Peninsula Family Service and Legal Aid of Alameda County. Priya
+  specializes in federal grant compliance, outcomes documentation, and board
+  engagement in fundraising. She holds a BA in Political Science from UCLA and
+  a Certificate in Nonprofit Management from Notre Dame de Namur University.
+credentials:
+  - BA Political Science, UCLA
+  - Certificate in Nonprofit Management, Notre Dame de Namur University
+  - Grant Professional Certified (GPC) candidate
+fte_on_grants: 0.90
+program_refs:
+  - youth-mentoring
+  - food-access
+  - housing-navigation

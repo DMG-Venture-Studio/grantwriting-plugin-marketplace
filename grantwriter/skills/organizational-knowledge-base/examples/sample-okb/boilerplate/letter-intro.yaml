@@ -1,0 +1,23 @@
+id: letter-intro
+type: BoilerplateBlock
+version: 0.1.0
+updated_at: '2024-08-01T00:00:00Z'
+
+# FICTIONAL DATA — all content invented for demonstration purposes.
+title: Cover Letter Introduction Paragraph
+canonical_text: >-
+  On behalf of Harborline Community Services, I am pleased to submit this
+  proposal in response to [FUNDER NAME]'s [PROGRAM NAME] funding opportunity.
+  Harborline is a Port Crestwood-based 501(c)(3) nonprofit with 15 years of
+  experience delivering mentorship, food security, and housing navigation
+  services to low-income families and youth. This proposal requests $[AMOUNT]
+  to [BRIEF PROJECT DESCRIPTION], directly advancing [FUNDER]'s stated
+  priorities around [PRIORITY AREAS]. We are confident this partnership will
+  strengthen outcomes for the [NUMBER] community members Harborline serves
+  annually and are grateful for the opportunity to be considered.
+word_count: 99
+tags:
+  - letter_intro
+last_used_at: '2024-06-01'
+usage_count: 7
+source_proposal_ref: ford-foundation-dei-2023

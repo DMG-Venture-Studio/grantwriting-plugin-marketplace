@@ -1,0 +1,63 @@
+id: pacific-coast-community-foundation
+type: FunderProfile
+version: 0.1.0
+updated_at: '2024-08-01T00:00:00Z'
+
+# ENTIRELY FICTIONAL FUNDER — Pacific Coast Community Foundation does not exist.
+# All details are invented for demonstration purposes.
+name: Pacific Coast Community Foundation
+funder_type: community_foundation
+
+contact:
+  name: Grants Team
+  email: grants@pccf-fictional.org
+  url: https://www.pccf-fictional.org/grants
+
+priorities:
+  - Basic needs and safety net services in Contra Costa County
+  - Youth development and out-of-school-time programs
+  - Housing stability and homelessness prevention
+  - Immigrant and refugee community support
+  - Capacity building for small and emerging nonprofits
+
+past_awards:
+  - year: 2024
+    amount_awarded: 60000
+    project_title: "Community Food Access Program Operating Support (FICTIONAL)"
+    grant_period: "12 months"
+    notes: "General operating support. FICTIONAL RECORD."
+  - year: 2023
+    amount_awarded: 50000
+    project_title: "Youth Mentoring Program Expansion (FICTIONAL)"
+    grant_period: "12 months"
+    notes: "FICTIONAL RECORD."
+  - year: 2022
+    amount_awarded: 45000
+    project_title: "Housing Navigation Launch Grant (FICTIONAL)"
+    grant_period: "12 months"
+    notes: "FICTIONAL RECORD."
+
+avg_grant_size: 55000
+
+policy_profile: permissive
+
+tone_brief: >-
+  Pacific Coast Community Foundation (FICTIONAL) is a regional community funder
+  with a relationship-oriented grantmaking style. Proposals should be concrete,
+  locally specific, and demonstrate deep community rootedness. They value
+  organizations that can clearly articulate the local need, their specific
+  approach, and realistic outcomes. Data is welcomed but less important than
+  narrative clarity and community trust.
+
+language_patterns:
+  - "Contra Costa County"
+  - "community partnership"
+  - "local impact"
+  - "low-income residents"
+  - "sustainable change"
+
+notes:
+  - "FICTIONAL funder — created for sample-okb demonstration only."
+  - "Rolling letter of inquiry; full proposal by invitation."
+  - "Relationship with program officer strongly preferred before LOI submission."
+  - "General operating support available to multi-year grantees."

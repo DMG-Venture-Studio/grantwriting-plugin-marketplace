@@ -1,0 +1,38 @@
+id: housing-navigation
+type: Program
+version: 0.2.0
+updated_at: '2024-08-15T00:00:00Z'
+
+name: Housing Navigation and Stability Services
+description: >-
+  Housing Navigation and Stability Services provides individualized case
+  management and navigation support to households at risk of eviction or
+  experiencing homelessness in Port Crestwood. Case managers assist clients
+  with rental assistance applications, landlord mediation, eviction diversion,
+  rapid re-housing placement, and connections to legal aid. The program operates
+  a 6-month follow-up protocol to support housing stability after placement.
+target_population: >-
+  Households in Port Crestwood at imminent risk of eviction (notice received
+  within 30 days) or experiencing homelessness, with priority for families with
+  children, survivors of domestic violence, and individuals discharged from
+  hospitals or correctional facilities. Approximately 70% of clients earn less
+  than 50% of the area median income.
+activities:
+  - Intake and housing needs assessment (within 48 hours of referral)
+  - Rental assistance application navigation and emergency funds disbursement
+  - Landlord mediation and eviction diversion advocacy
+  - Rapid re-housing placement coordination with local landlord partners
+  - Legal aid referrals and accompaniment
+  - 6-month post-placement stability check-ins (monthly)
+outcomes_indicators:
+  - households_diverted_from_eviction
+  - pct_rapid_rehousing_stable_at_6mo
+  - avg_days_from_intake_to_housing
+  - housing_stability_rate_12mo
+evidence_base:
+  - "HUD Exchange: Rapid Re-Housing effectiveness literature review 2021"
+  - "National Alliance to End Homelessness: Eviction Prevention research brief"
+  - "Culhane et al. coordinated entry and diversion outcomes research"
+budget_annual: 620000
+started: '2016-09-01'
+status: active

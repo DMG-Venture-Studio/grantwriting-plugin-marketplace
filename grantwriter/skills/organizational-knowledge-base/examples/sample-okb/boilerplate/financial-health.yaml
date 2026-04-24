@@ -1,0 +1,23 @@
+id: financial-health
+type: BoilerplateBlock
+version: 0.1.0
+updated_at: '2024-08-01T00:00:00Z'
+
+# FICTIONAL DATA — all content invented for demonstration purposes.
+title: Financial Health and Sustainability
+canonical_text: >-
+  Harborline Community Services maintains strong financial health. Our FY2024
+  operating budget of $2.1 million reflects a 17% revenue growth over three
+  years. Our funding mix is intentionally diversified: approximately 38% from
+  federal and state government contracts, 34% from private foundation grants,
+  18% from individual donors, and 10% from earned revenue and in-kind
+  contributions. We maintain a 90-day operating reserve, consistent with best
+  practices for organizations of our size, and our FY2023 audit confirmed
+  a current ratio of 2.4 with no outstanding debt. Harborline has received
+  unmodified audit opinions for seven consecutive years.
+word_count: 108
+tags:
+  - financial_health
+last_used_at: '2024-07-10'
+usage_count: 8
+source_proposal_ref: hrsa-community-health-2023

@@ -1,0 +1,22 @@
+id: james-okonkwo
+type: Staff
+version: 0.1.0
+updated_at: '2024-07-01T00:00:00Z'
+
+# FICTIONAL PERSON — all details invented.
+name: James Okonkwo
+title: Director of Housing Navigation Services
+bio: >-
+  James Okonkwo directs Harborline's Housing Navigation and Stability Services
+  program, leading a team of five case managers and two housing specialists. He
+  brings 11 years of experience in housing case management, eviction prevention,
+  and rapid re-housing drawn from roles at Bay Area Community Services and the
+  Contra Costa County Homeless Program. James is a HUD-certified housing
+  counselor and holds an MSW from Cal State East Bay, with specialized training
+  in trauma-informed eviction prevention practices.
+credentials:
+  - MSW, Cal State East Bay
+  - HUD-Certified Housing Counselor
+fte_on_grants: 0.40
+program_refs:
+  - housing-navigation

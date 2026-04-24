@@ -1,0 +1,25 @@
+id: mission
+type: BoilerplateBlock
+version: 0.3.0
+updated_at: '2024-08-01T00:00:00Z'
+
+# FICTIONAL DATA — all content invented for demonstration purposes.
+title: Mission and Organization Overview
+canonical_text: >-
+  Harborline Community Services is a 501(c)(3) nonprofit founded in 2009 and
+  headquartered in Port Crestwood, California. Our mission is to strengthen
+  families and individuals in greater Port Crestwood by providing mentorship,
+  food security, and housing navigation services that build lasting
+  self-sufficiency and community connection. In FY2024, Harborline served more
+  than 900 unique community members through three core programs: the Youth
+  Mentoring Initiative, the Community Food Access Program, and Housing Navigation
+  and Stability Services. With an annual operating budget of $2.1 million and a
+  team of 22 staff across three program sites, Harborline combines direct service
+  with systems advocacy to address the root causes of family instability in our
+  community.
+word_count: 117
+tags:
+  - mission
+last_used_at: '2024-07-15'
+usage_count: 14
+source_proposal_ref: rwjf-health-equity-2022

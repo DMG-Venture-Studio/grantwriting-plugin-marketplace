@@ -1,0 +1,28 @@
+id: rwjf-health-equity-2022
+type: Proposal
+version: 0.2.0
+updated_at: '2023-01-10T00:00:00Z'
+
+# FICTIONAL PROPOSAL — all details invented for demonstration purposes.
+funder_ref: robert-wood-johnson-foundation
+title: "Food as Health: Social Determinants Integration Pilot (FICTIONAL)"
+submitted_at: '2022-10-15'
+status: declined
+amount_requested: 200000
+program_refs:
+  - food-access
+
+sections:
+  - section_type: needs_statement
+    content: "[redacted — full draft in narrative_ref]"
+    author: priya-nair
+    ai_usage_log: "No AI tools used."
+  - section_type: program_description
+    content: "[redacted — full draft in narrative_ref]"
+    author: luz-ramirez
+    ai_usage_log: "No AI tools used."
+
+narrative_ref: proposals/rwjf-health-equity-2022-narrative.md
+budget_ref: proposals/rwjf-health-equity-2022-budget.xlsx
+
+post_award: {}

@@ -1,0 +1,39 @@
+id: food-access-2023
+type: OutcomesData
+version: 0.1.0
+updated_at: '2024-03-15T00:00:00Z'
+
+# FICTIONAL DATA — all figures invented for demonstration purposes.
+program_ref: food-access
+period: '2023'
+collection_method: >-
+  Monthly pantry intake logs and client exit surveys (food security module from
+  USDA 6-item scale). CalFresh application outcomes tracked via state portal
+  confirmation records provided by clients.
+verification_status: internally_verified
+
+indicators:
+  - name: households_served_per_month
+    value: 408
+    denominator: null
+    disaggregation:
+      households_with_children: 224
+      senior_headed_households: 90
+      other: 94
+
+  - name: pct_households_with_adequate_food_access_post_service
+    value: 0.82
+    denominator: 408
+    disaggregation:
+      households_with_children: 0.84
+      senior_headed_households: 0.79
+
+  - name: calfresh_applications_submitted
+    value: 214
+    denominator: null
+    disaggregation: {}
+
+  - name: pct_calfresh_applications_approved
+    value: 0.71
+    denominator: 214
+    disaggregation: {}

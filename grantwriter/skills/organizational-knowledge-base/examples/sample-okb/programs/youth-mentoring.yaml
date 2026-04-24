@@ -1,0 +1,37 @@
+id: youth-mentoring
+type: Program
+version: 0.4.0
+updated_at: '2024-08-15T00:00:00Z'
+
+name: Youth Mentoring Initiative
+description: >-
+  The Youth Mentoring Initiative pairs young people ages 10–18 in Port Crestwood
+  with trained adult mentors for weekly one-on-one sessions focused on academic
+  support, career exploration, and social-emotional skill building. Each
+  mentor-mentee match commits to a minimum 12-month engagement. Programming
+  includes monthly group workshops on financial literacy, college access, and
+  wellness.
+target_population: >-
+  Young people ages 10–18 residing in Port Crestwood ZIP codes 94521 and 94522,
+  with priority enrollment for youth experiencing housing instability, involved
+  in the foster care system, or whose household income is below 200% of the
+  federal poverty level. Approximately 65% identify as youth of color.
+activities:
+  - One-on-one mentor matching and weekly sessions (minimum 1 hour/week)
+  - Monthly group workshops (financial literacy, career, wellness)
+  - Academic check-ins and tutoring coordination
+  - Mentor training and ongoing coaching (12 hours initial + quarterly)
+  - Family engagement events (quarterly)
+outcomes_indicators:
+  - pct_youth_improved_academic_standing
+  - pct_youth_increased_social_emotional_score
+  - mentor_retention_12mo
+  - pct_youth_reporting_trusted_adult
+evidence_base:
+  - "MENTOR National: Elements of Effective Practice for Mentoring (4th ed.)"
+  - "Karcher, M. (2005) connectedness and mentoring outcomes meta-analysis"
+  - "DuBois et al. (2002) effectiveness of mentoring programs meta-analysis"
+logic_model_ref: references/logic-model-youth-mentoring.md
+budget_annual: 680000
+started: '2010-06-01'
+status: active

@@ -1,0 +1,39 @@
+id: housing-navigation-2024
+type: OutcomesData
+version: 0.1.0
+updated_at: '2025-02-20T00:00:00Z'
+
+# FICTIONAL DATA — all figures invented for demonstration purposes.
+program_ref: housing-navigation
+period: '2024'
+collection_method: >-
+  Case manager intake and exit records in program database. Stability follow-up
+  data collected via 30-day, 90-day, and 6-month phone check-ins. Days-to-housing
+  calculated from intake date to lease signing or shelter placement date.
+  Added 12-month follow-up call protocol beginning Q3 2024.
+verification_status: internally_verified
+
+indicators:
+  - name: households_diverted_from_eviction
+    value: 98
+    denominator: 114
+    disaggregation:
+      families_with_children: 55
+      single_adults: 43
+
+  - name: pct_rapid_rehousing_stable_at_6mo
+    value: 0.82
+    denominator: 71
+    disaggregation:
+      dv_survivors: 0.84
+      other: 0.80
+
+  - name: avg_days_from_intake_to_housing
+    value: 19
+    denominator: null
+    disaggregation: {}
+
+  - name: housing_stability_rate_12mo
+    value: 0.75
+    denominator: 48
+    disaggregation: {}

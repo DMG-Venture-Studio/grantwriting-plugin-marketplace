@@ -1,0 +1,41 @@
+id: youth-mentoring-2023
+type: OutcomesData
+version: 0.1.0
+updated_at: '2024-03-15T00:00:00Z'
+
+# FICTIONAL DATA — all figures invented for demonstration purposes.
+program_ref: youth-mentoring
+period: '2023'
+collection_method: >-
+  Pre/post surveys (Strengths and Difficulties Questionnaire adapted for youth;
+  academic standing pulled from school partner reports), plus mentor retention
+  tracking via program database.
+verification_status: internally_verified
+
+indicators:
+  - name: pct_youth_improved_academic_standing
+    value: 0.72
+    denominator: 118
+    disaggregation:
+      middle_school: 0.74
+      high_school: 0.69
+
+  - name: pct_youth_increased_social_emotional_score
+    value: 0.68
+    denominator: 118
+    disaggregation:
+      male_youth: 0.65
+      female_youth: 0.71
+      nonbinary_youth: 0.70
+
+  - name: mentor_retention_12mo
+    value: 0.81
+    denominator: 96
+    disaggregation: {}
+
+  - name: pct_youth_reporting_trusted_adult
+    value: 0.88
+    denominator: 118
+    disaggregation:
+      foster_care_involved: 0.85
+      non_foster_care: 0.90

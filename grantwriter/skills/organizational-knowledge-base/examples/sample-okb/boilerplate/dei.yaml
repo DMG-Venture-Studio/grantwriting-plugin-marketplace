@@ -1,0 +1,26 @@
+id: dei
+type: BoilerplateBlock
+version: 0.2.0
+updated_at: '2024-08-01T00:00:00Z'
+
+# FICTIONAL DATA — all content invented for demonstration purposes.
+title: Diversity, Equity, and Inclusion Statement
+canonical_text: >-
+  Harborline Community Services is committed to building an organization that
+  reflects the communities we serve and to addressing the structural inequities
+  that drive the disparities our programs work to reduce. Sixty-five percent of
+  the youth enrolled in our mentoring program identify as youth of color; our
+  food pantry serves a majority-Latino client base; and more than 70% of
+  households in our housing navigation program earn below 50% of the area median
+  income. Our board, leadership team, and front-line staff include people with
+  lived experience of food insecurity, housing instability, and involvement in
+  child welfare systems. We invest in equitable hiring practices, ongoing
+  staff training in anti-racist and trauma-informed approaches, and community
+  advisory processes that ensure program design is co-created with the people
+  we serve.
+word_count: 133
+tags:
+  - dei
+last_used_at: '2024-06-20'
+usage_count: 9
+source_proposal_ref: ford-foundation-dei-2023

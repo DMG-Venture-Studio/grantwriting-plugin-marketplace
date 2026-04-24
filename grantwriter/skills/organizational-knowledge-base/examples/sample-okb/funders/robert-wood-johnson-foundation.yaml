@@ -1,0 +1,52 @@
+id: robert-wood-johnson-foundation
+type: FunderProfile
+version: 0.2.0
+updated_at: '2024-08-01T00:00:00Z'
+
+# REAL FUNDER NAME — past award data below is ENTIRELY FICTIONAL.
+# Robert Wood Johnson Foundation is a real foundation; grant records here
+# are invented for demonstration purposes and do not represent actual awards.
+name: Robert Wood Johnson Foundation
+funder_type: foundation
+
+contact:
+  url: https://www.rwjf.org/en/how-we-work/grants-and-grant-programs.html
+
+priorities:
+  - Health equity and social determinants of health
+  - Food security and nutrition access
+  - Housing and homelessness prevention
+  - Community health workforce development
+  - Policy and systems change for healthier communities
+
+past_awards:
+  - year: 2022
+    amount_awarded: 175000
+    project_title: "Food as Health: CalFresh Enrollment Expansion (FICTIONAL)"
+    grant_period: "24 months"
+    notes: "Social determinants of health focus. FICTIONAL RECORD."
+
+avg_grant_size: 200000
+
+policy_profile: permissive
+
+tone_brief: >-
+  RWJF frames health broadly as a product of social, economic, and environmental
+  conditions. Proposals should connect program work explicitly to health equity
+  and social determinants language. Quantitative outcomes data is valued; RWJF
+  appreciates clear theory of change language and references to peer-reviewed
+  evidence. Mission and approach language should emphasize community-driven
+  solutions.
+
+language_patterns:
+  - "social determinants of health"
+  - "health equity"
+  - "community-driven"
+  - "upstream factors"
+  - "systems change"
+  - "policy and practice change"
+
+notes:
+  - "Most programs are invitation-only; monitor rfp.rwjf.org for open calls."
+  - "RWJF values strong M&E plans; include learning agenda in proposals."
+  - "No restrictions on AI tool use cited as of 2024 review."

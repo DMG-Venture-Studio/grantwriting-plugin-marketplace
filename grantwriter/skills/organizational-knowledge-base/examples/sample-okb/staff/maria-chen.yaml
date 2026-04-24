@@ -1,0 +1,24 @@
+id: maria-chen
+type: Staff
+version: 0.2.0
+updated_at: '2024-07-01T00:00:00Z'
+
+# FICTIONAL PERSON — all details invented.
+name: Maria Chen
+title: Executive Director
+bio: >-
+  Maria Chen has led Harborline Community Services since 2017, growing the
+  organization's annual budget from $900,000 to over $2.1 million while launching
+  the Housing Navigation program and expanding the Youth Mentoring Initiative to
+  two additional school sites. Before joining Harborline, she served as Deputy
+  Director at Eastbay Family Resource Network and held program management roles
+  at United Way of the Bay Area. Maria holds an MSW from San Francisco State
+  University and a BA in Sociology from UC Davis.
+credentials:
+  - MSW, San Francisco State University
+  - BA Sociology, UC Davis
+fte_on_grants: 0.15
+program_refs:
+  - youth-mentoring
+  - food-access
+  - housing-navigation

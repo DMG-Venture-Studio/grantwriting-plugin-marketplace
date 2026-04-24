@@ -1,0 +1,56 @@
+id: ford-foundation
+type: FunderProfile
+version: 0.2.0
+updated_at: '2024-08-01T00:00:00Z'
+
+# REAL FUNDER NAME — past award data below is ENTIRELY FICTIONAL.
+# Ford Foundation is a real foundation; the grant records here are invented
+# for demonstration purposes and do not represent actual awards made.
+name: Ford Foundation
+funder_type: foundation
+
+contact:
+  url: https://www.fordfoundation.org/work/our-grants/how-to-apply/
+
+priorities:
+  - Reducing inequality and exclusion in all its forms
+  - Economic justice and worker power
+  - Civic engagement and government accountability
+  - Creativity and free expression
+  - Technology and society
+  - Gender, racial, and ethnic justice
+
+past_awards:
+  - year: 2023
+    amount_awarded: 125000
+    project_title: "Equity-Centered Housing Navigation Expansion (FICTIONAL)"
+    grant_period: "18 months"
+    notes: "General operating support component included. FICTIONAL RECORD."
+  - year: 2021
+    amount_awarded: 100000
+    project_title: "Youth Mentoring DEI Infrastructure Grant (FICTIONAL)"
+    grant_period: "12 months"
+    notes: "FICTIONAL RECORD — do not cite as actual Ford Foundation award."
+
+avg_grant_size: 150000
+
+policy_profile: disclosure_required
+
+tone_brief: >-
+  Ford Foundation values equity framing, systemic analysis, and acknowledgment
+  of structural causes of inequality. Proposals should avoid deficit framing
+  (communities as problem-bearing) and instead center community agency and
+  power-building. Reference their "Build[ing] Just and Fair Societies" framework
+  where relevant. Data-forward but not technocratic.
+
+language_patterns:
+  - "structural inequality"
+  - "power-building"
+  - "civic agency"
+  - "equity-centered"
+  - "systems change"
+
+notes:
+  - "Invitation-only for general operating support; open LOI cycle for project grants."
+  - "Review AI disclosure policy before submission — listed as 'disclosure required'."
+  - "Contact program officer before submitting cold; relationship matters significantly."

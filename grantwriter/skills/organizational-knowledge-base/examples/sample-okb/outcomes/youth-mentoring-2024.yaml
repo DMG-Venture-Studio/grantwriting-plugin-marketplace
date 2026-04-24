@@ -1,0 +1,42 @@
+id: youth-mentoring-2024
+type: OutcomesData
+version: 0.1.0
+updated_at: '2025-02-20T00:00:00Z'
+
+# FICTIONAL DATA — all figures invented for demonstration purposes.
+program_ref: youth-mentoring
+period: '2024'
+collection_method: >-
+  Pre/post surveys (Strengths and Difficulties Questionnaire adapted for youth;
+  academic standing pulled from school partner reports), plus mentor retention
+  tracking via program database. 2024 includes a new pre/post social-emotional
+  instrument aligned with the CASEL framework.
+verification_status: internally_verified
+
+indicators:
+  - name: pct_youth_improved_academic_standing
+    value: 0.76
+    denominator: 134
+    disaggregation:
+      middle_school: 0.79
+      high_school: 0.73
+
+  - name: pct_youth_increased_social_emotional_score
+    value: 0.74
+    denominator: 134
+    disaggregation:
+      male_youth: 0.71
+      female_youth: 0.77
+      nonbinary_youth: 0.75
+
+  - name: mentor_retention_12mo
+    value: 0.84
+    denominator: 108
+    disaggregation: {}
+
+  - name: pct_youth_reporting_trusted_adult
+    value: 0.91
+    denominator: 134
+    disaggregation:
+      foster_care_involved: 0.89
+      non_foster_care: 0.93

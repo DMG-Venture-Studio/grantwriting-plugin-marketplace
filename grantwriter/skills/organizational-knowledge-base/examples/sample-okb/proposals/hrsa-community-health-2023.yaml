@@ -1,0 +1,38 @@
+id: hrsa-community-health-2023
+type: Proposal
+version: 0.3.0
+updated_at: '2024-05-01T00:00:00Z'
+
+# FICTIONAL PROPOSAL — all details invented for demonstration purposes.
+funder_ref: hrsa-maternal-child-health
+title: "Healthy Start Youth Wellness Initiative — Port Crestwood (FICTIONAL)"
+submitted_at: '2023-08-15'
+status: awarded
+amount_requested: 350000
+amount_awarded: 300000
+program_refs:
+  - youth-mentoring
+  - housing-navigation
+
+sections:
+  - section_type: needs_statement
+    content: "[redacted — full draft in narrative_ref]"
+    author: priya-nair
+    ai_usage_log: "Outline drafted with AI assistance; all content verified against NOFO and local data by staff."
+  - section_type: evaluation_plan
+    content: "[redacted — full draft in narrative_ref]"
+    author: darius-washington
+    ai_usage_log: "No AI tools used."
+  - section_type: org_capacity
+    content: "[redacted — full draft in narrative_ref]"
+    author: priya-nair
+    ai_usage_log: "Boilerplate adapted with AI assistance; reviewed by Executive Director."
+
+narrative_ref: proposals/hrsa-community-health-2023-narrative.md
+budget_ref: proposals/hrsa-community-health-2023-budget.xlsx
+
+post_award:
+  notice_of_award: '2023-11-01'
+  reports:
+    - proposals/hrsa-community-health-2023-q1-report.md
+    - proposals/hrsa-community-health-2023-q2-report.md

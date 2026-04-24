@@ -1,0 +1,32 @@
+id: ford-foundation-dei-2023
+type: Proposal
+version: 0.2.0
+updated_at: '2024-01-15T00:00:00Z'
+
+# FICTIONAL PROPOSAL — all details invented for demonstration purposes.
+funder_ref: ford-foundation
+title: "Equity-Centered Housing Navigation Expansion — FICTIONAL"
+submitted_at: '2023-03-31'
+status: awarded
+amount_requested: 125000
+amount_awarded: 125000
+program_refs:
+  - housing-navigation
+
+sections:
+  - section_type: needs_statement
+    content: "[redacted for brevity — full draft in narrative_ref]"
+    author: priya-nair
+    ai_usage_log: "Claude 3 Sonnet used for initial draft; substantively revised by staff."
+  - section_type: program_description
+    content: "[redacted for brevity — full draft in narrative_ref]"
+    author: james-okonkwo
+    ai_usage_log: "No AI tools used."
+
+narrative_ref: proposals/ford-foundation-dei-2023-narrative.md
+budget_ref: proposals/ford-foundation-dei-2023-budget.xlsx
+
+post_award:
+  notice_of_award: '2023-06-15'
+  reports:
+    - proposals/ford-foundation-dei-2023-interim-report.md

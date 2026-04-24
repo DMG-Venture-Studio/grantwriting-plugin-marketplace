@@ -1,0 +1,35 @@
+id: food-access
+type: Program
+version: 0.3.0
+updated_at: '2024-08-15T00:00:00Z'
+
+name: Community Food Access Program
+description: >-
+  The Community Food Access Program operates a twice-weekly community pantry and
+  a monthly mobile distribution serving low-income households across Port
+  Crestwood. The program distributes USDA-compliant nutritious food, provides
+  CalFresh enrollment assistance, and connects clients to nutrition education
+  workshops offered in partnership with the local public health department.
+target_population: >-
+  Low-income households in Port Crestwood and the surrounding unincorporated
+  communities with income at or below 185% of the federal poverty level. The
+  program serves approximately 420 unique households per month, of whom 55%
+  include children under 18 and 22% include seniors age 65 or older.
+activities:
+  - Twice-weekly walk-in pantry (Tuesday and Friday)
+  - Monthly mobile distribution reaching homebound seniors and rural households
+  - CalFresh (SNAP) enrollment assistance and re-enrollment support
+  - Quarterly nutrition education workshops in English and Spanish
+  - Volunteer coordination (60+ volunteers per month)
+outcomes_indicators:
+  - households_served_per_month
+  - pct_households_with_adequate_food_access_post_service
+  - calfresh_applications_submitted
+  - pct_calfresh_applications_approved
+evidence_base:
+  - "Feeding America: Hunger in America 2022 research"
+  - "USDA ERS food security measurement framework"
+  - "Community-based pantry effectiveness: Caspi et al. 2017"
+budget_annual: 540000
+started: '2012-03-01'
+status: active

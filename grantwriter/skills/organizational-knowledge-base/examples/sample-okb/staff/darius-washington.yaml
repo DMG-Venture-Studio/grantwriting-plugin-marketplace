@@ -1,0 +1,22 @@
+id: darius-washington
+type: Staff
+version: 0.1.0
+updated_at: '2024-07-01T00:00:00Z'
+
+# FICTIONAL PERSON — all details invented.
+name: Darius Washington
+title: Director of Youth Programs
+bio: >-
+  Darius Washington oversees the Youth Mentoring Initiative, managing a team of
+  three program coordinators and supporting more than 130 active mentor-mentee
+  matches. He joined Harborline in 2019 after six years as a school-based counselor
+  in the Port Crestwood Unified School District. Darius is a nationally certified
+  MENTOR trainer and holds a credential in trauma-informed youth work. He earned
+  his MA in Counseling Psychology from Holy Names University and a BA from San
+  Jose State University.
+credentials:
+  - MA Counseling Psychology, Holy Names University
+  - MENTOR Certified Trainer
+fte_on_grants: 0.40
+program_refs:
+  - youth-mentoring

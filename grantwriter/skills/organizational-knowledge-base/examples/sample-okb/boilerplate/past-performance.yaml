@@ -1,0 +1,26 @@
+id: past-performance
+type: BoilerplateBlock
+version: 0.2.0
+updated_at: '2024-08-01T00:00:00Z'
+
+# FICTIONAL DATA — all content invented for demonstration purposes.
+title: Past Performance and Grant Management Track Record
+canonical_text: >-
+  Harborline Community Services has successfully managed grants ranging from
+  $50,000 to $350,000 from federal agencies, state departments, and private
+  foundations, consistently meeting all reporting deadlines, budget performance
+  targets, and compliance requirements. In FY2024, Harborline submitted
+  eight grant reports on time to six funders with no compliance findings. We
+  manage a grants calendar through our development database, maintain segregated
+  accounts for each restricted grant, and conduct quarterly budget-to-actual
+  reviews with program directors. Our FY2024 mentoring program served 134 youth
+  — exceeding its 120-participant target by 12% — and our food access program
+  served 437 households per month against a 400-household goal. Our housing
+  navigation program achieved an 82% housing stability rate at 6 months,
+  exceeding the HUD benchmark of 75%.
+word_count: 136
+tags:
+  - past_performance
+last_used_at: '2024-07-15'
+usage_count: 12
+source_proposal_ref: hrsa-community-health-2023

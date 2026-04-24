@@ -1,0 +1,58 @@
+id: hrsa-maternal-child-health
+type: FunderProfile
+version: 0.2.0
+updated_at: '2024-08-01T00:00:00Z'
+
+# REAL AGENCY NAME — past award data below is ENTIRELY FICTIONAL.
+# HRSA (Health Resources and Services Administration) is a real federal agency;
+# grant records here are invented for demonstration and do not represent
+# actual federal awards made to Harborline Community Services.
+name: HRSA — Maternal and Child Health Bureau
+funder_type: federal
+
+contact:
+  url: https://mchb.hrsa.gov/grants
+  name: MCH Bureau Grants Management Office
+
+priorities:
+  - Maternal and child health outcomes
+  - Healthy Start community-based programs
+  - Adolescent health and positive youth development
+  - Social determinants affecting children and families
+  - Rural and underserved community health access
+
+past_awards:
+  - year: 2023
+    amount_awarded: 300000
+    project_title: "Healthy Start Youth Wellness Initiative — Year 1 (FICTIONAL)"
+    grant_period: "12 months (Year 1 of 3-year project)"
+    notes: >-
+      Competitive continuation pending. FICTIONAL RECORD — not an actual
+      HRSA award to Harborline Community Services.
+
+avg_grant_size: 350000
+
+policy_profile: restrictive
+
+tone_brief: >-
+  HRSA federal NOFOs require strict compliance with federal formatting guidelines,
+  SAM.gov/UEI registration, and 2 CFR 200 administrative requirements. All
+  claims must be page-cited from the NOFO. Evaluation plans should reference
+  approved data collection instruments. Do not use jargon not found in the NOFO.
+  Logic model must align exactly with HRSA's five-column format. Budget must
+  include indirect cost rate documentation.
+
+language_patterns:
+  - "evidence-based and evidence-informed"
+  - "culturally and linguistically appropriate"
+  - "underserved populations"
+  - "social determinants of health"
+  - "performance period"
+  - "project period"
+
+notes:
+  - "Requires SAM.gov active registration; verify UEI before submission."
+  - "AI-generated text must be reviewed and verified by qualified staff per HRSA policy."
+  - "Indirect cost rate agreement must be on file; submit with application."
+  - "Federal reporting: SF-PPR quarterly, SF-425 semi-annual."
+  - "Eligible applicants: public or private nonprofit; must serve designated underserved area."

@@ -1,0 +1,22 @@
+id: luz-ramirez
+type: Staff
+version: 0.1.0
+updated_at: '2024-07-01T00:00:00Z'
+
+# FICTIONAL PERSON — all details invented.
+name: Luz Ramirez
+title: Director of Food and Nutrition Programs
+bio: >-
+  Luz Ramirez manages Harborline's Community Food Access Program, overseeing
+  pantry operations, volunteer coordination, and the CalFresh enrollment
+  assistance initiative. A bilingual (English/Spanish) public health professional,
+  Luz previously served as a nutrition educator at the Contra Costa Health
+  Services Department and coordinated emergency food response for the Second
+  Harvest Food Bank of Solano and Napa Counties during the COVID-19 pandemic.
+  She holds an MPH from UC Berkeley School of Public Health.
+credentials:
+  - MPH, UC Berkeley School of Public Health
+  - Certified Food Handler (ServSafe)
+fte_on_grants: 0.35
+program_refs:
+  - food-access

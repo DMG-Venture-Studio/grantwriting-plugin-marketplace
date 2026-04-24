@@ -55,7 +55,7 @@ Expected output when findings exist:
 FAIL: skills/rfp-analysis/SKILL.md: SKILL.md does not exist
 FAIL: agents/grant-drafting-agent.md: agent file does not exist
 ...
-FAIL: 32 findings
+FAIL_SUMMARY: 32 findings
 ```
 
 ## Output format
@@ -65,6 +65,6 @@ Each finding is one line: `FAIL: <relative-path>: <reason>`.
 - `<relative-path>` is always relative to the plugin root (e.g., `skills/rfp-analysis/SKILL.md`).
 - `<reason>` describes why the check failed (e.g., `SKILL.md does not exist`, `missing required key: 'version'`).
 
-The final summary line is either `PASS: <N> skills, <M> agents, <K> commands` (exit 0) or `FAIL: <total> findings` (exit 1).
+The final summary line is either `PASS: <N> skills, <M> agents, <K> commands` (exit 0) or `FAIL_SUMMARY: <total> findings` (exit 1).
 
 To triage a FAIL run: read the findings top-to-bottom, fix the lowest-numbered check first (plugin.json issues cascade), then re-run the validator.

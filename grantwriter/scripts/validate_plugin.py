@@ -37,7 +37,7 @@ REQUIRED_SAFETY_KEYS = {
     "pii_handling", "data_residency", "training_on_your_data",
     "funder_policy_compliance", "not_compliant_with", "audit_log_emitted",
 }
-REF_PATTERN = re.compile(r'`((?:references|scripts)/[^`]+\.(?:md|py))`')
+REF_PATTERN = re.compile(r'`((?:references|scripts|examples)/[^`]+\.(?:md|py|json|xlsx|docx|csv|pdf|jsonl|yaml|yml|sh|txt))`')
 
 
 def rp(root: Path, path: Path) -> str:
@@ -158,7 +158,7 @@ def main() -> int:
         print(line)
 
     if findings:
-        print(f"FAIL: {len(findings)} findings")
+        print(f"FAIL_SUMMARY: {len(findings)} findings")
         return 1
     print(f"PASS: {n_skills} skills, {n_agents} agents, {n_cmds} commands")
     return 0

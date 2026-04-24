@@ -115,3 +115,78 @@ If any checkbox cannot be checked: do not proceed. Consult legal counsel.
 The `pii-deidentification` skill does not handle FAFSA-derived data. The `prohibited_data_detector.py` script cannot reliably detect FAFSA data — there are no distinctive pattern signatures in financial aid records that differ from ordinary financial data. Responsibility for keeping FAFSA data out of the pipeline rests with the program staff and data governance team, not with automated detection.
 
 For grant writing: use only data from your organization's own intake forms, which students complete directly with your program and which are not FAFSA data even if they ask similar questions about income and household size.
+
+---
+
+## Consequences of FAFSA Data Misuse
+
+### Title IV Sanctions
+
+Institutions and organizations that misuse FAFSA data risk loss of Title IV eligibility — meaning loss of access to federal student aid programs altogether. Under 20 U.S.C. §1094, the Department of Education may initiate a Program Review or audit whenever it has reason to believe that an institution or partner organization has violated the terms of its Program Participation Agreement (PPA). Findings of unauthorized FAFSA data use can result in:
+
+- **Limitation**: Restrictions on the types of Title IV programs in which the institution or partner organization may participate.
+- **Suspension**: Temporary loss of Title IV eligibility pending corrective action.
+- **Termination**: Permanent loss of Title IV eligibility.
+
+For a nonprofit college-access organization whose operations depend on scholarship funds, FAFSA data, or referrals from partner institutions, loss of Title IV participation status can be existential.
+
+### Program Participation Agreement Penalties
+
+The Program Participation Agreement (PPA) is the contract between an institution and the Department of Education that governs Title IV participation. Data-sharing agreements between institutions and nonprofit partners are typically structured as sub-agreements under the PPA framework. Violations by a partner organization flow back to the signing institution and can trigger breach-of-agreement claims, financial liability for improperly used funds, and mandatory audit findings.
+
+A nonprofit that receives student data under a school-official exception or data-sharing agreement and then misuses it — for example, by feeding it into an AI grant-writing tool — has breached its agreement with the institution and may face:
+
+- Termination of the data-sharing agreement.
+- Demand for return or destruction of all shared data.
+- Civil liability if the breach causes the institution to incur Title IV sanctions.
+- Reputational consequences that impair future partnership opportunities.
+
+---
+
+## Worked Example: What Grant Writers Are Tempted to Do vs. What Is Actually Permitted
+
+### The Temptation
+
+A development director at a college-access nonprofit wants to demonstrate program impact in a grant application to a private foundation. The program serves 300 students per year. The director knows that the program's partner college shares a data extract with the nonprofit each semester for scholarship eligibility verification. That extract includes SAI values, EFC (Expected Family Contribution) legacy data, Pell Grant eligibility flags, and household income figures — all FAFSA-sourced fields.
+
+The director wants to write: "92% of students we serve are Pell-eligible, with a median household income of $31,000." The data is right there. It would make a compelling case to the funder.
+
+### Why This Is Not Permitted
+
+The data extract from the partner college is FAFSA-derived data shared under a Title IV authorization. Using it to compute statistics for a grant narrative is a use outside the authorized purpose (scholarship eligibility determination). Even if the resulting statistics are fully aggregated and no individual student is identifiable in the grant proposal, the act of accessing and processing the FAFSA-derived records for grant-writing purposes is itself the unauthorized use.
+
+Additionally, if the director runs the extract through an AI tool to help draft the narrative, that constitutes re-disclosure of FAFSA data to an unauthorized third party — a second, independent violation.
+
+### What Is Actually Permitted
+
+The organization's scholarship eligibility counselors compute, within the authorized eligibility workflow, aggregate statistics about the population they serve. Those aggregates are documented in an internal report produced as part of the authorized program administration function. A grant writer then references those pre-computed figures — not the underlying individual records — in the grant narrative.
+
+The grant writer never accesses the FAFSA-derived extract. The statistics appear in the narrative as outputs of the authorized workflow, not as outputs of a new analytical process applied to FAFSA data.
+
+This distinction — between using pre-computed authorized aggregates and re-running analysis on FAFSA records for a new purpose — is the key compliance line.
+
+Alternatively, the organization can use data collected directly from students through its own intake forms. If the nonprofit asks students to self-report income and Pell eligibility status as part of program enrollment, those self-reported responses are the nonprofit's own data, not FAFSA data, and may be used freely for grant-writing purposes.
+
+---
+
+## Frequently Asked Questions
+
+**Q: We run a FAFSA completion workshop where we help students fill out their FAFSA. Does that make us a FAFSA data custodian?**
+
+A: Not automatically. Assisting students in completing their own FAFSA applications does not by itself make your organization a recipient of FAFSA data under Title IV. You become a FAFSA data custodian only if you receive a data extract from a college, state agency, or the Department of Education under a data-sharing agreement. If you never receive the FAFSA data back — only the student interacts with the federal system — you are not a custodian and the restrictions in this reference do not apply to you.
+
+**Q: A funder's LOI asks us to report what percentage of our students are "Pell-eligible." Can we answer that?**
+
+A: Yes, but only if you derive the percentage from a permitted source. If your organization collects self-reported eligibility information directly from students on its own intake form, you can use that. If the percentage can be computed by counselors within your authorized FAFSA-processing workflow as an administrative output (e.g., a count produced by the eligibility system itself), and that count is documented in an internal report before it is ever used for grant writing, you can reference the pre-computed figure. What you cannot do is pull the FAFSA-derived extract and run a new query on it specifically to answer the LOI question.
+
+**Q: Can we get a data-sharing agreement that lets us use FAFSA data for grant writing?**
+
+A: Such agreements exist in theory — the Department of Education's Institute of Education Sciences (IES) and some program offices do authorize research and evaluation uses of federal education data. However, the process requires institutional review, security review, and formal application, takes months, and is designed for research purposes rather than ongoing grant-writing operations. Most nonprofits will find it more practical to structure their grant narratives around their own intake data.
+
+**Q: Our program uses income data to determine sliding-scale fees. Is that income data FAFSA data?**
+
+A: It depends on the source. If the income data comes from a student's self-reported intake form that your organization collects and maintains, it is your organization's own data. If it was verified against or populated from a government benefit system (including state SNAP or Medicaid systems), it may be FTI (see `references/federal-tax-info-rules.md`). If it came from a college financial aid office, it is likely FAFSA-derived. The source of the data, not its content, determines the applicable restrictions.
+
+**Q: We received a grant from an institution that shares student outcome data with us. Is that FAFSA data?**
+
+A: Student outcome data (enrollment status, credential completion, transfer patterns) maintained by the institution is an education record under FERPA, not necessarily FAFSA data. Whether it contains FAFSA-derived fields depends on what specific data elements are included. Review the data-sharing agreement and the data dictionary for the shared fields. Fields like SAI, EFC, Pell eligibility, and household income or assets are FAFSA-derived. Fields like enrollment status, GPA, and credential type are education records under FERPA but not necessarily FAFSA data.

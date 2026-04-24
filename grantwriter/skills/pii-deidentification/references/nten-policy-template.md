@@ -162,4 +162,104 @@ This policy will be reviewed annually by [Designated Approver] and updated to re
 
 ---
 
+### 14. Roles and Responsibilities
+
+The following table defines accountability for AI use governance at [Organization Name]. Every role listed is responsible for reading and acknowledging this policy annually.
+
+| Role | Primary Responsibilities |
+|---|---|
+| **Executive Director (ED)** | Ultimate accountability for policy compliance; approves the policy and all material revisions; escalation point for unresolved incidents; approves any exceptions to Prohibited Uses (Section 5). |
+| **Development Director** | Ensures all grant-writing workflows comply with Sections 4–6; reviews and approves AI-assisted grant narratives before submission; maintains the AI use log for federal applications; trains development staff on this policy. |
+| **Program Director(s)** | Ensures program staff do not enter beneficiary data into AI tools; works with the data team to produce pre-computed aggregates for grant-writing use; approves case story consent forms. |
+| **IT Lead / Data Team Lead** | Administers the approved tool list; evaluates new AI tool requests; operates the de-identification pipeline; certifies that de-identified datasets satisfy k-anonymity before release to grant writers; maintains technical safeguards for restricted data. |
+| **All Staff, Contractors, and Volunteers** | Read and acknowledge this policy annually; complete AI awareness training; report suspected data incidents to [Designated Privacy Contact] within 24 hours of discovery; do not use unapproved tools with organizational data. |
+
+---
+
+### 15. Data Classification Taxonomy
+
+[Organization Name] classifies all organizational data into four tiers. AI tool use restrictions apply differently to each tier.
+
+| Classification | Definition | Examples | AI Tool Use |
+|---|---|---|---|
+| **Public** | Information approved for unrestricted external distribution. | Published annual reports, program brochures, website content, filed 990s. | Approved AI tools may use Public data freely for drafting, editing, and summarization. |
+| **Internal** | Information intended for internal use only but not sensitive if disclosed. | Staff directories, internal meeting notes, draft budgets not yet approved, non-sensitive program statistics. | Approved AI tools may use Internal data for drafting and analysis. Do not use unapproved tools. |
+| **Confidential** | Sensitive organizational information whose unauthorized disclosure could harm the organization, funders, or partners. | Unannounced grant proposals, personnel records, legal correspondence, funder relationship notes, financial forecasts. | Approved AI tools may be used only when the tool has a contractual no-training commitment and the data does not include PII. Exercise caution; consider whether the task can be accomplished without AI. |
+| **Restricted** | Individually identifiable information about beneficiaries, volunteers, or donors; legally regulated data (FTI, HIPAA-covered PHI, FAFSA data, FERPA records, biometric data). | Beneficiary intake records, medical or mental health referral data, income verification data from government systems, immigration status, SSNs. | AI tools are **prohibited** for Restricted data in identifiable form. Only pre-computed aggregates from de-identified datasets (with a valid `deidentification_log.json`) may be used with approved AI tools. |
+
+When in doubt about a dataset's classification, treat it as Restricted and consult the IT Lead before using it with any AI tool.
+
+---
+
+### 16. Incident Response Runbook
+
+This runbook supplements Section 11 (Incident Response) with step-by-step procedures.
+
+#### Step 1 — Contain (0–1 hour)
+
+- Stop using the AI tool immediately. Do not enter any additional data.
+- Do not delete the conversation, session, or browser history — preserve evidence.
+- Note the time of discovery, the tool used, and what data was entered.
+
+#### Step 2 — Report (within 24 hours)
+
+- The discovering employee contacts [Designated Privacy Contact] by phone or in person (not by email, to avoid creating additional disclosure records before the scope is assessed).
+- [Designated Privacy Contact] opens an incident record documenting: date/time of discovery, reporter, tool involved, data classification of the information entered, estimated number of individuals affected (if Restricted data), and initial assessment of whether the tool's terms of service permit data deletion upon request.
+
+#### Step 3 — Assess (24–72 hours)
+
+- [Designated Privacy Contact] and IT Lead review the tool's data retention and processing policies to determine whether the data can be removed.
+- Legal counsel is engaged if the data is Restricted (beneficiary PII, FTI, HIPAA-covered PHI, FAFSA data) to assess mandatory breach notification obligations under applicable law:
+  - HIPAA: covered entities must notify HHS and affected individuals of breaches of unsecured PHI.
+  - State breach notification laws: most states require notification to affected individuals when their personal information is disclosed without authorization.
+  - IRC §7213 / Publication 1075: FTI incidents must be reported to the IRS Office of Safeguards within 24 hours of discovery (clock started at Step 1).
+
+#### Step 4 — Notify (as required by law and by assessment)
+
+- [Designated Privacy Contact] coordinates required notifications to regulators (IRS, HHS, state AG) and affected individuals, following the timelines established in applicable law.
+- The ED is briefed and approves any external notifications before they are sent.
+
+#### Step 5 — Remediate and Document
+
+- IT Lead implements corrective controls (e.g., access restrictions, tool removal from approved list, additional training).
+- A post-incident report is written documenting: root cause, affected data, notifications made, corrective actions taken, and policy changes (if any) resulting from the incident.
+- Post-incident report is retained for five years.
+
+---
+
+### 17. Acceptable Use of AI in Grant Writing: Addendum
+
+This addendum provides specific guidance for the development team on what AI-assisted grant writing looks like in practice.
+
+#### Permitted AI-Assisted Tasks
+
+- **Structural drafting**: Using AI to generate section outlines, draft boilerplate language (organization history, theory of change framework), and suggest transitions between sections.
+- **Editing and polish**: Using AI to improve clarity, grammar, and tone of human-authored drafts.
+- **Research summarization**: Using AI to summarize publicly available research literature, funder priorities, or sector reports — with human verification of all citations.
+- **Budget narrative drafting**: Providing AI with human-supplied line-item figures and asking it to draft explanatory budget narrative. The figures must come from the organization's finance system, not from AI generation.
+- **Logic model visualization**: Using AI to help structure a logic model from inputs, activities, outputs, and outcomes provided by program staff.
+
+#### What AI Must Never Generate
+
+- **Statistics or outcome data**: All quantitative claims in grant proposals must come from the organization's verified data systems. AI may help format or contextualize statistics, but may never generate, estimate, or extrapolate them.
+- **Citations**: All citations must be independently verified. AI-generated citations are frequently hallucinated. Every reference must be looked up before inclusion.
+- **Case stories from actual client data**: Composite or illustrative case stories used in grant narratives must be either (a) fully fictional and labeled as illustrative, or (b) based on real client experiences with proper consent and de-identification.
+- **Funder-specific commitments**: AI must not be used to write sections that commit the organization to specific program targets, timelines, or budget allocations without human review of organizational capacity.
+
+#### Human Review Requirements
+
+Every section of an AI-assisted grant narrative must be reviewed and edited by a qualified staff member before submission. The Development Director or ED must conduct a final read of the complete proposal. "Reviewed" means reading carefully for accuracy, organizational voice, and factual correctness — not merely spell-checking.
+
+---
+
+### 18. Review Cycle
+
+This policy is on an annual review cycle. The scheduled review date is [DATE — typically one year after the effective date]. The Development Director initiates the review process 60 days before the scheduled review date by circulating the current policy to the ED, Program Director(s), and IT Lead for comment.
+
+Material changes — defined as any change to the Approved Tools list, the Prohibited Uses list, the Data Classification Taxonomy, or the Incident Response Runbook — require ED approval and board notification within 30 days of adoption. Minor edits (clarifying language, updated URLs, correction of typographical errors) may be adopted by the ED without board notification.
+
+All staff are notified of any policy update within 14 days of adoption. Staff must re-acknowledge the updated policy within 30 days of notification.
+
+---
+
 *Reference: NTEN Generative AI Use Policy Template, available at https://www.nten.org/learn/resource-hubs/artificial-intelligence. NTEN is the leading nonprofit technology membership organization; their AI policy resources, including a six-month Nonprofit Tech Readiness cohort co-sponsored by Anthropic, are freely available to nonprofit practitioners.*

@@ -1,31 +1,31 @@
-subject_id,full_name,email,date_of_service,zip,gender,age_bucket,service_type,outcome
-SUB001,Aaron Test,aaron.test1@example.invalid,2024-02-01,94100,Female,25-34,food-pantry,improved
-SUB002,Blair Test,blair.test2@example.invalid,2024-03-02,94100,Female,25-34,food-pantry,stable
-SUB003,Casey Test,casey.test3@example.invalid,2024-04-03,94100,Female,25-34,food-pantry,follow-up-needed
-SUB004,Dana Test,dana.test4@example.invalid,2024-05-04,94100,Female,25-34,food-pantry,improved
-SUB005,Erin Test,erin.test5@example.invalid,2024-06-05,94100,Female,25-34,food-pantry,stable
-SUB006,Fran Test,fran.test6@example.invalid,2024-07-06,94100,Female,25-34,food-pantry,follow-up-needed
-SUB007,Glen Test,glen.test7@example.invalid,2024-08-07,94100,Female,25-34,food-pantry,improved
-SUB008,Hayden Test,hayden.test8@example.invalid,2024-09-08,94100,Female,25-34,food-pantry,stable
-SUB009,Indira Test,indira.test9@example.invalid,2024-01-09,94100,Female,25-34,food-pantry,follow-up-needed
-SUB010,Jordan Test,jordan.test10@example.invalid,2024-02-10,94100,Female,25-34,food-pantry,improved
-SUB011,Aaron Demo,aaron.demo11@example.invalid,2024-03-11,94200,Male,35-44,housing-nav,improved
-SUB012,Blair Demo,blair.demo12@example.invalid,2024-04-12,94200,Male,35-44,housing-nav,stable
-SUB013,Casey Demo,casey.demo13@example.invalid,2024-05-13,94200,Male,35-44,housing-nav,follow-up-needed
-SUB014,Dana Demo,dana.demo14@example.invalid,2024-06-14,94200,Male,35-44,housing-nav,improved
-SUB015,Erin Demo,erin.demo15@example.invalid,2024-07-15,94200,Male,35-44,housing-nav,stable
-SUB016,Fran Demo,fran.demo16@example.invalid,2024-08-16,94200,Male,35-44,housing-nav,follow-up-needed
-SUB017,Glen Demo,glen.demo17@example.invalid,2024-09-17,94200,Male,35-44,housing-nav,improved
-SUB018,Hayden Demo,hayden.demo18@example.invalid,2024-01-18,94200,Male,35-44,housing-nav,stable
-SUB019,Indira Demo,indira.demo19@example.invalid,2024-02-19,94200,Male,35-44,housing-nav,follow-up-needed
-SUB020,Jordan Demo,jordan.demo20@example.invalid,2024-03-20,94200,Male,35-44,housing-nav,improved
-SUB021,Aaron Sample,aaron.sample21@example.invalid,2024-04-21,94300,Non-binary,45-54,youth-mentoring,improved
-SUB022,Blair Sample,blair.sample22@example.invalid,2024-05-22,94300,Non-binary,45-54,youth-mentoring,stable
-SUB023,Casey Sample,casey.sample23@example.invalid,2024-06-23,94300,Non-binary,45-54,youth-mentoring,follow-up-needed
-SUB024,Dana Sample,dana.sample24@example.invalid,2024-07-24,94300,Non-binary,45-54,youth-mentoring,improved
-SUB025,Erin Sample,erin.sample25@example.invalid,2024-08-25,94300,Non-binary,45-54,youth-mentoring,stable
-SUB026,Fran Sample,fran.sample26@example.invalid,2024-09-26,94300,Non-binary,45-54,youth-mentoring,follow-up-needed
-SUB027,Glen Sample,glen.sample27@example.invalid,2024-01-27,94300,Non-binary,45-54,youth-mentoring,improved
-SUB028,Hayden Sample,hayden.sample28@example.invalid,2024-02-28,94300,Non-binary,45-54,youth-mentoring,stable
-SUB029,Indira Sample,indira.sample29@example.invalid,2024-03-29,94300,Non-binary,45-54,youth-mentoring,follow-up-needed
-SUB030,Jordan Sample,jordan.sample30@example.invalid,2024-04-30,94300,Non-binary,45-54,youth-mentoring,improved
+subject_id,full_name,email,phone,address_line1,date_of_service,zip,gender,age_bucket,service_type,outcome
+SUB001,Aaron Test,aaron.test1@example.invalid,555-0100,100 Example St,2024-02-01,94100,Female,25-34,food-pantry,improved
+SUB002,Blair Test,blair.test2@example.invalid,555-0101,101 Example St,2024-03-02,94100,Female,25-34,food-pantry,stable
+SUB003,Casey Test,casey.test3@example.invalid,555-0102,102 Example St,2024-04-03,94100,Female,25-34,food-pantry,follow-up-needed
+SUB004,Dana Test,dana.test4@example.invalid,555-0103,103 Example St,2024-05-04,94100,Female,25-34,food-pantry,improved
+SUB005,Erin Test,erin.test5@example.invalid,555-0104,104 Example St,2024-06-05,94100,Female,25-34,food-pantry,stable
+SUB006,Fran Test,fran.test6@example.invalid,555-0105,105 Example St,2024-07-06,94100,Female,25-34,food-pantry,follow-up-needed
+SUB007,Glen Test,glen.test7@example.invalid,555-0106,106 Example St,2024-08-07,94100,Female,25-34,food-pantry,improved
+SUB008,Hayden Test,hayden.test8@example.invalid,555-0107,107 Example St,2024-09-08,94100,Female,25-34,food-pantry,stable
+SUB009,Indira Test,indira.test9@example.invalid,555-0108,108 Example St,2024-01-09,94100,Female,25-34,food-pantry,follow-up-needed
+SUB010,Jordan Test,jordan.test10@example.invalid,555-0109,109 Example St,2024-02-10,94100,Female,25-34,food-pantry,improved
+SUB011,Aaron Demo,aaron.demo11@example.invalid,555-0110,200 Example Ave,2024-03-11,94200,Male,35-44,housing-nav,improved
+SUB012,Blair Demo,blair.demo12@example.invalid,555-0111,201 Example Ave,2024-04-12,94200,Male,35-44,housing-nav,stable
+SUB013,Casey Demo,casey.demo13@example.invalid,555-0112,202 Example Ave,2024-05-13,94200,Male,35-44,housing-nav,follow-up-needed
+SUB014,Dana Demo,dana.demo14@example.invalid,555-0113,203 Example Ave,2024-06-14,94200,Male,35-44,housing-nav,improved
+SUB015,Erin Demo,erin.demo15@example.invalid,555-0114,204 Example Ave,2024-07-15,94200,Male,35-44,housing-nav,stable
+SUB016,Fran Demo,fran.demo16@example.invalid,555-0115,205 Example Ave,2024-08-16,94200,Male,35-44,housing-nav,follow-up-needed
+SUB017,Glen Demo,glen.demo17@example.invalid,555-0116,206 Example Ave,2024-09-17,94200,Male,35-44,housing-nav,improved
+SUB018,Hayden Demo,hayden.demo18@example.invalid,555-0117,207 Example Ave,2024-01-18,94200,Male,35-44,housing-nav,stable
+SUB019,Indira Demo,indira.demo19@example.invalid,555-0118,208 Example Ave,2024-02-19,94200,Male,35-44,housing-nav,follow-up-needed
+SUB020,Jordan Demo,jordan.demo20@example.invalid,555-0119,209 Example Ave,2024-03-20,94200,Male,35-44,housing-nav,improved
+SUB021,Aaron Sample,aaron.sample21@example.invalid,555-0120,300 Example Blvd,2024-04-21,94300,Non-binary,45-54,youth-mentoring,improved
+SUB022,Blair Sample,blair.sample22@example.invalid,555-0121,301 Example Blvd,2024-05-22,94300,Non-binary,45-54,youth-mentoring,stable
+SUB023,Casey Sample,casey.sample23@example.invalid,555-0122,302 Example Blvd,2024-06-23,94300,Non-binary,45-54,youth-mentoring,follow-up-needed
+SUB024,Dana Sample,dana.sample24@example.invalid,555-0123,303 Example Blvd,2024-07-24,94300,Non-binary,45-54,youth-mentoring,improved
+SUB025,Erin Sample,erin.sample25@example.invalid,555-0124,304 Example Blvd,2024-08-25,94300,Non-binary,45-54,youth-mentoring,stable
+SUB026,Fran Sample,fran.sample26@example.invalid,555-0125,305 Example Blvd,2024-09-26,94300,Non-binary,45-54,youth-mentoring,follow-up-needed
+SUB027,Glen Sample,glen.sample27@example.invalid,555-0126,306 Example Blvd,2024-01-27,94300,Non-binary,45-54,youth-mentoring,improved
+SUB028,Hayden Sample,hayden.sample28@example.invalid,555-0127,307 Example Blvd,2024-02-28,94300,Non-binary,45-54,youth-mentoring,stable
+SUB029,Indira Sample,indira.sample29@example.invalid,555-0128,308 Example Blvd,2024-03-29,94300,Non-binary,45-54,youth-mentoring,follow-up-needed
+SUB030,Jordan Sample,jordan.sample30@example.invalid,555-0129,309 Example Blvd,2024-04-30,94300,Non-binary,45-54,youth-mentoring,improved

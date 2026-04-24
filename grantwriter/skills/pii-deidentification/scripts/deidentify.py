@@ -19,68 +19,18 @@ import subprocess
 import sys
 from pathlib import Path
 
-import yaml
-
 # Resolve siblings at import time so the module is importable from any cwd.
 _SCRIPTS_DIR = Path(__file__).resolve().parent
 
 
-def _load_config(config_path: Path) -> dict:
-    with config_path.open(encoding="utf-8") as fh:
-        return yaml.safe_load(fh)
-
-
 def _run_detector(in_csv: Path) -> int:
-    """Run prohibited_data_detector.py on *in_csv*.
-
-    Returns its exit code (0=clean, 2=found, 1=error).
-    Forwards detector stdout/stderr to our own stdout/stderr.
-    """
+    """Run prohibited_data_detector.py; return exit code (0=clean, 2=found, 1=error)."""
     detector = _SCRIPTS_DIR / "prohibited_data_detector.py"
     result = subprocess.run(
         [sys.executable, str(detector), str(in_csv)],
         capture_output=False,
     )
     return result.returncode
-
-
-def _build_log(
-    generated_at: str,
-    in_path: Path,
-    out_path: Path,
-    row_count_input: int,
-    row_count_output: int,
-    k_target: int,
-    k_achieved: int,
-    quasi_ids: list[str],
-    direct_ids: list[str],
-    date_cfg: dict,
-    geo_cfg: dict,
-    scan_result: str,
-    patterns_checked: list[str],
-    config_path: Path,
-    sha: str,
-) -> dict:
-    return {
-        "generated_at": generated_at,
-        "input_file": str(in_path),
-        "output_file": str(out_path),
-        "row_count_input": row_count_input,
-        "row_count_output": row_count_output,
-        "k_anonymity_target": k_target,
-        "k_anonymity_achieved": k_achieved,
-        "quasi_identifiers": quasi_ids,
-        "direct_identifiers_removed": direct_ids,
-        "date_shifts": date_cfg,
-        "geo_generalization": geo_cfg,
-        "prohibited_data_scan": {
-            "ran": True,
-            "result": scan_result,
-            "patterns_checked": patterns_checked,
-        },
-        "config_path": str(config_path),
-        "config_sha256": sha,
-    }
 
 
 def deidentify(
@@ -90,9 +40,21 @@ def deidentify(
     log_path: Path,
 ) -> int:
     """Core de-identification logic. Returns 0, 1, or 2."""
+    from _pii_utils import (
+        apply_date_shifts,
+        apply_geo_generalization,
+        build_log,
+        compute_k_anonymity,
+        config_sha256,
+        enforce_k_anonymity,
+        load_config,
+        read_csv,
+        write_csv,
+    )
+
     # --- Load config ---
     try:
-        cfg = _load_config(config_path)
+        cfg = load_config(config_path)
     except Exception as exc:
         print(f"ERROR: failed to load config: {exc}", file=sys.stderr)
         return 1
@@ -101,17 +63,6 @@ def deidentify(
     if geo_policy not in ("zip3",):
         print(f"FAIL: unsupported geo_policy '{geo_policy}' in v0.1")
         return 1
-
-    from _pii_utils import (
-        config_sha256,
-        enforce_k_anonymity,
-        compute_k_anonymity,
-        generalize_zip,
-        read_csv,
-        shift_date_string,
-        subject_offset,
-        write_csv,
-    )
 
     sha = config_sha256(config_path)
 
@@ -145,23 +96,11 @@ def deidentify(
     date_cols: list[str] = [c for c in cfg.get("date_columns", []) if c in output_fields]
     offset_range: list[int] = cfg.get("date_offset_range_days", [1, 30])
     offset_min, offset_max = int(offset_range[0]), int(offset_range[1])
-
-    subject_offsets: dict[str, int] = {}
-    for row in rows:
-        sid = row.get(subject_col, "")
-        if sid not in subject_offsets:
-            subject_offsets[sid] = subject_offset(sid, sha, offset_min, offset_max)
-        delta = subject_offsets[sid]
-        for col in date_cols:
-            if col in row:
-                row[col] = shift_date_string(row[col], delta)
+    apply_date_shifts(rows, date_cols, subject_col, sha, offset_min, offset_max)
 
     # --- Step 5: geo generalization ---
     geo_cols: list[str] = [c for c in cfg.get("geo_columns", []) if c in output_fields]
-    for row in rows:
-        for col in geo_cols:
-            if col in row:
-                row[col] = generalize_zip(row[col], geo_policy)
+    apply_geo_generalization(rows, geo_cols, geo_policy)
 
     # --- Step 6: enforce k-anonymity ---
     quasi_ids: list[str] = [q for q in cfg.get("quasi_identifiers", []) if q in output_fields]
@@ -191,7 +130,7 @@ def deidentify(
     }
 
     from prohibited_data_detector import _PATTERN_NAMES
-    log = _build_log(
+    log = build_log(
         generated_at=generated_at,
         in_path=in_csv,
         out_path=out_csv,
@@ -214,10 +153,7 @@ def deidentify(
         print(f"ERROR: cannot write log: {exc}", file=sys.stderr)
         return 1
 
-    print(
-        f"OK: {len(surviving)}/{row_count_input} rows; "
-        f"k_achieved={k_achieved}"
-    )
+    print(f"OK: {len(surviving)}/{row_count_input} rows; k_achieved={k_achieved}")
     return 0
 
 
@@ -242,13 +178,11 @@ def main() -> int:
     in_csv = Path(args.in_csv).resolve()
     out_csv = Path(args.out_csv).resolve()
     config_path = (
-        Path(args.config).resolve()
-        if args.config is not None
+        Path(args.config).resolve() if args.config is not None
         else _SCRIPTS_DIR / "deidentify.config.yaml"
     )
     log_path = (
-        Path(args.log).resolve()
-        if args.log is not None
+        Path(args.log).resolve() if args.log is not None
         else Path(str(out_csv) + ".deidentification_log.json")
     )
 

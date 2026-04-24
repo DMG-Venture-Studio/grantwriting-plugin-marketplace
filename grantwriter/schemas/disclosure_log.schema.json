@@ -1,0 +1,9 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://grantvine.dev/schemas/disclosure_log.schema.json",
+  "title": "DisclosureLog",
+  "type": "object",
+  "required": [],
+  "properties": {},
+  "additionalProperties": false
+}

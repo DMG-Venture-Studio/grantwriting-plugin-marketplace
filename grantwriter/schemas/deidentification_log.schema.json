@@ -3,7 +3,130 @@
   "$id": "https://grantvine.dev/schemas/deidentification_log.schema.json",
   "title": "DeidentificationLog",
   "type": "object",
-  "required": [],
-  "properties": {},
+  "required": [
+    "generated_at",
+    "input_file",
+    "output_file",
+    "row_count_input",
+    "row_count_output",
+    "k_anonymity_target",
+    "k_anonymity_achieved",
+    "quasi_identifiers",
+    "direct_identifiers_removed",
+    "date_shifts",
+    "geo_generalization",
+    "prohibited_data_scan",
+    "config_path",
+    "config_sha256"
+  ],
+  "properties": {
+    "generated_at": {
+      "type": "string",
+      "description": "ISO 8601 UTC timestamp when this log was produced."
+    },
+    "input_file": {
+      "type": "string",
+      "description": "Relative or absolute path to the raw input CSV."
+    },
+    "output_file": {
+      "type": "string",
+      "description": "Relative or absolute path to the de-identified output CSV."
+    },
+    "row_count_input": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of data rows in the input file (excluding header)."
+    },
+    "row_count_output": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of data rows in the output file (after k-anonymity enforcement)."
+    },
+    "k_anonymity_target": {
+      "type": "integer",
+      "minimum": 2,
+      "description": "Minimum equivalence-class size requested by caller."
+    },
+    "k_anonymity_achieved": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Actual smallest equivalence-class size in the output."
+    },
+    "quasi_identifiers": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Column names treated as quasi-identifiers for k-anonymity grouping."
+    },
+    "direct_identifiers_removed": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Column names dropped entirely from the output."
+    },
+    "date_shifts": {
+      "type": "object",
+      "required": ["enabled", "columns", "method", "offset_days_range"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "columns": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "method": {
+          "type": "string",
+          "enum": ["per_subject_offset"]
+        },
+        "offset_days_range": {
+          "type": "array",
+          "items": { "type": "integer" },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "additionalProperties": false,
+      "description": "Date-shifting configuration used during processing."
+    },
+    "geo_generalization": {
+      "type": "object",
+      "required": ["enabled", "columns", "policy"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "columns": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "policy": {
+          "type": "string",
+          "enum": ["zip3", "county", "state"]
+        }
+      },
+      "additionalProperties": false,
+      "description": "Geographic generalization configuration used during processing."
+    },
+    "prohibited_data_scan": {
+      "type": "object",
+      "required": ["ran", "result", "patterns_checked"],
+      "properties": {
+        "ran": { "type": "boolean" },
+        "result": {
+          "type": "string",
+          "enum": ["clean", "found", "not_run"]
+        },
+        "patterns_checked": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": false,
+      "description": "Summary of the prohibited-data scan performed before de-identification."
+    },
+    "config_path": {
+      "type": "string",
+      "description": "Path to the config file used for this de-identification run."
+    },
+    "config_sha256": {
+      "type": "string",
+      "description": "SHA-256 hex digest of the config file for audit trail."
+    }
+  },
   "additionalProperties": false
 }

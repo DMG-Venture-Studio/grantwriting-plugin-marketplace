@@ -1,0 +1,51 @@
+{
+  "generated_at": "2026-04-24T20:08:41.781449+00:00",
+  "input_file": "/Users/mattfili/Dev/npo/grantvine_npo/grantwriter/skills/pii-deidentification/examples/raw-intake.csv",
+  "output_file": "/Users/mattfili/Dev/npo/grantvine_npo/grantwriter/skills/pii-deidentification/examples/deidentified.csv",
+  "row_count_input": 30,
+  "row_count_output": 30,
+  "k_anonymity_target": 10,
+  "k_anonymity_achieved": 10,
+  "quasi_identifiers": [
+    "zip",
+    "gender",
+    "age_bucket"
+  ],
+  "direct_identifiers_removed": [
+    "full_name",
+    "email",
+    "phone",
+    "address_line1"
+  ],
+  "date_shifts": {
+    "enabled": true,
+    "columns": [
+      "date_of_service"
+    ],
+    "method": "per_subject_offset",
+    "offset_days_range": [
+      1,
+      30
+    ]
+  },
+  "geo_generalization": {
+    "enabled": true,
+    "columns": [
+      "zip"
+    ],
+    "policy": "zip3"
+  },
+  "prohibited_data_scan": {
+    "ran": true,
+    "result": "clean",
+    "patterns_checked": [
+      "SSN",
+      "ITIN",
+      "A_NUMBER",
+      "MEDICAID_ID",
+      "DOB_IN_DOB_COLUMN"
+    ]
+  },
+  "config_path": "/Users/mattfili/Dev/npo/grantvine_npo/grantwriter/skills/pii-deidentification/scripts/deidentify.config.yaml",
+  "config_sha256": "4a5083971057c9418fe504edb412d6d0751d1bea202be5526ccb3e5f660d0ffa"
+}

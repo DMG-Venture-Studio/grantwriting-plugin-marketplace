@@ -85,7 +85,10 @@ def review_skill(skill_dir: Path) -> tuple[str, list[str]]:
     if not skill_file.exists():
         return "FAIL", ["skill_file_missing"]
 
-    text = skill_file.read_text(encoding="utf-8")
+    try:
+        text = skill_file.read_text(encoding="utf-8")
+    except (UnicodeDecodeError, OSError):
+        return "FAIL", ["malformed_frontmatter"]
 
     # Check: frontmatter
     fm, body, fm_errors = _parse_frontmatter(text)
@@ -95,8 +98,8 @@ def review_skill(skill_dir: Path) -> tuple[str, list[str]]:
     codes: list[str] = []
 
     # Check 1: missing_description
-    desc = fm.get("description", None)
-    if desc is None or (isinstance(desc, str) and not desc.strip()):
+    desc = fm.get("description")
+    if not isinstance(desc, str) or not desc.strip():
         codes.append("missing_description")
 
     # Check 2: body_too_long

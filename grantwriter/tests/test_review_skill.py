@@ -68,3 +68,22 @@ def test_well_formed_skill_passes(tmp_path: Path) -> None:
     status, codes = review_skill(skill_dir)
     assert status == "PASS", f"expected PASS but got FAIL with codes {codes}"
     assert codes == []
+
+
+def test_non_string_description_fails(tmp_path: Path) -> None:
+    skill_dir = tmp_path / "skill"
+    frontmatter = '---\nname: sample\ndescription: 0\nversion: 0.1.0\n---\n'
+    _write_skill(skill_dir, frontmatter, "# Sample\n\nExtract data.\n")
+    status, codes = review_skill(skill_dir)
+    assert status == "FAIL"
+    assert "missing_description" in codes
+
+
+def test_non_utf8_file_returns_malformed(tmp_path: Path) -> None:
+    skill_dir = tmp_path / "skill"
+    skill_dir.mkdir(parents=True)
+    # Write non-UTF-8 bytes (Latin-1 encoded é)
+    (skill_dir / "SKILL.md").write_bytes(b"\xe9 non-utf8 bytes at start\n")
+    status, codes = review_skill(skill_dir)
+    assert status == "FAIL"
+    assert "malformed_frontmatter" in codes

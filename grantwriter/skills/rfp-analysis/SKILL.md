@@ -191,6 +191,12 @@ as follows:
 - **Eligible: NO** — A hard exclusion applies (e.g., "for-profit entities are not eligible"
   and the organization is for-profit).
 
+**When the eligibility heading is absent**, the extractor sets `eligible: false`
+provisionally and emits the `"eligibility section not found — manual review needed"` risk
+flag. The `false` value is a safe default — UNCONFIRMED, not a confirmed rejection. The
+HITL gate must be cleared before any downstream skill treats this as a true ineligibility
+determination.
+
 Ambiguity flags to set explicitly in `verdict_rationale`:
 - The RFP limits applicants by budget size but the organization's budget is not yet loaded
   into the OKB.

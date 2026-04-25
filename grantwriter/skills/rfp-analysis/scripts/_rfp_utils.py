@@ -19,6 +19,26 @@ from pathlib import Path
 
 
 # ---------------------------------------------------------------------------
+# Criterion denylist (I1)
+# ---------------------------------------------------------------------------
+
+_CRITERION_DENYLIST = (
+    "total score", "maximum", "minimum", "applications will",
+    "scoring summary", "review process", "panel will",
+)
+
+
+def _is_likely_criterion_name(name: str) -> bool:
+    """Filter out preamble/summary lines that match the points regex spuriously."""
+    if len(name) < 4:
+        return False
+    name_lc = name.lower()
+    if any(kw in name_lc for kw in _CRITERION_DENYLIST):
+        return False
+    return True
+
+
+# ---------------------------------------------------------------------------
 # Page-ref helper
 # ---------------------------------------------------------------------------
 
@@ -143,30 +163,57 @@ def extract_funder_and_type(full_text: str) -> tuple[str, str]:
     return "Unknown Funder", "intermediary"
 
 
-def extract_deadline(full_text: str) -> str | None:
-    """Return ISO 8601 date string or None."""
+# Patterns for LOI / full-proposal disambiguation (I4)
+_LOI_RE = re.compile(r"(?i)letter of intent|(?<!\w)loi(?!\w)")
+_FULL_PROPOSAL_RE = re.compile(r"(?i)full proposal|application deadline")
+
+
+def extract_deadline(full_text: str) -> tuple[str | None, bool]:
+    """Return (ISO 8601 date string or None, ambiguous_deadline).
+
+    ambiguous_deadline is True when both LOI and full-proposal deadline
+    language are found in the text, indicating the extracted date may be
+    the LOI deadline rather than the full-proposal deadline.
+    """
     m = DEADLINE_RE.search(full_text) or DEADLINE_FALLBACK_RE.search(full_text)
+    date_str: str | None = None
     if m:
         try:
             from dateutil import parser as dateutil_parser
             dt = dateutil_parser.parse(m.group(1))
-            return dt.date().isoformat()
+            date_str = dt.date().isoformat()
         except Exception:
             pass
-    return None
+
+    has_loi = bool(_LOI_RE.search(full_text))
+    has_full_proposal = bool(_FULL_PROPOSAL_RE.search(full_text))
+    ambiguous = has_loi and has_full_proposal
+
+    return date_str, ambiguous
 
 
-def extract_eligibility(pages: list[str]) -> dict:
-    """Find the eligibility section and return an eligibility object."""
+def extract_eligibility(pages: list[str]) -> tuple[dict, bool]:
+    """Find the eligibility section and return (eligibility_dict, found).
+
+    If the eligibility heading is NOT found:
+    - eligible is set to False (provisional — UNCONFIRMED)
+    - criteria is set to []
+    - verdict_rationale explains the provisional default
+    - page_ref is set to ""
+    - found is False
+
+    The caller is responsible for emitting the canonical risk flag when
+    found is False.
+    """
     criteria: list[str] = []
     page_ref = "p. 1"
-    found = False
+    heading_found = False
     verdict = "Eligibility criteria extracted; manual review required to confirm applicant qualifies."
 
     for idx, page_text in enumerate(pages):
         if ELIGIBILITY_HEADING_RE.search(page_text):
             page_ref = pagenum(idx)
-            found = True
+            heading_found = True
             lines = page_text.splitlines()
             capture = False
             for line in lines:
@@ -184,15 +231,29 @@ def extract_eligibility(pages: list[str]) -> dict:
                         criteria.append(line)
             break
 
-    if not found:
-        verdict = "Eligibility section not detected — manual review required."
+    if not heading_found:
+        return (
+            {
+                "eligible": False,
+                "criteria": [],
+                "verdict_rationale": (
+                    "Eligibility section heading not detected in source PDF; "
+                    "defaulting to provisional ineligible. Manual review required."
+                ),
+                "page_ref": "",
+            },
+            False,
+        )
 
-    return {
-        "eligible": True,
-        "criteria": criteria[:10] if criteria else ["See eligibility section for details"],
-        "verdict_rationale": verdict,
-        "page_ref": page_ref,
-    }
+    return (
+        {
+            "eligible": True,
+            "criteria": criteria[:10] if criteria else ["See eligibility section for details"],
+            "verdict_rationale": verdict,
+            "page_ref": page_ref,
+        },
+        True,
+    )
 
 
 def extract_sections(pages: list[str]) -> list[dict]:
@@ -255,7 +316,7 @@ def extract_evaluation_criteria(pages: list[str]) -> list[dict]:
 
     for m in CRITERION_POINTS_RE.finditer(search_text):
         name = m.group(1).strip().strip("•-– ")
-        if len(name) < 4 or name.lower() in seen:
+        if not _is_likely_criterion_name(name) or name.lower() in seen:
             continue
         seen.add(name.lower())
         result.append({"name": name, "weight": int(m.group(2)), "page_ref": page_ref})
@@ -322,5 +383,13 @@ def extract_timeline(pages: list[str]) -> list[dict]:
 
 
 def sanitize_ein(ein: str) -> str:
-    """Replace dashes with underscores for use as a filename."""
+    """Validate and normalize an EIN for use as a filename component.
+
+    Only digits and dashes are permitted. Dashes are converted to underscores.
+    Raises ValueError for empty input or any character outside [0-9-].
+    """
+    if not ein:
+        raise ValueError("EIN cannot be empty")
+    if not re.fullmatch(r"[0-9-]+", ein):
+        raise ValueError(f"EIN contains invalid characters: {ein!r}")
     return ein.replace("-", "_")

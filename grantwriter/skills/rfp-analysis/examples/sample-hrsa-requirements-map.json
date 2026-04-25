@@ -59,11 +59,6 @@
   ],
   "evaluation_criteria": [
     {
-      "name": "The maximum total score is",
-      "weight": 100,
-      "page_ref": "p. 5"
-    },
-    {
       "name": "Criterion 1: Statement of Need",
       "weight": 25,
       "page_ref": "p. 5"
@@ -124,10 +119,12 @@
       "date": "2026-03-20"
     }
   ],
-  "risk_flags": [],
+  "risk_flags": [
+    "deadline may be LOI deadline rather than full proposal deadline — manual review needed"
+  ],
   "extraction_meta": {
-    "extracted_at": "2026-04-25T01:20:21Z",
+    "extracted_at": "2026-04-25T01:50:38Z",
     "extractor_version": "0.1.0",
-    "source_pdf_sha256": "fd7163c936de1976f00edbf14bf78e9bedc4333675cbdd391b49777825ecc574"
+    "source_pdf_sha256": "b441830f7cc2b833863a114f88e1a060964ff6ef9a2b52fbe8a7595f82e91aff"
   }
 }

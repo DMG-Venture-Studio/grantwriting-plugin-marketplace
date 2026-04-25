@@ -20,6 +20,12 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+# C3: set invariant mode BEFORE any other reportlab import so that
+# reportlab uses a fixed creation date instead of wall-clock time,
+# making generated PDFs deterministic (stable SHA256 across rebuilds).
+import reportlab.rl_config
+reportlab.rl_config.invariant = True
+
 try:
     from reportlab.lib.pagesizes import LETTER
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle

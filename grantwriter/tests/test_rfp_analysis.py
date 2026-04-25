@@ -219,3 +219,69 @@ class TestSamGovChecker:
         assert data["uei"] == "ABC123XYZ456"
         assert data["excluded"] is False
         assert "FICTIONAL" in data["name"]
+
+    # ---------------------------------------------------------------------------
+    # 7. test_sam_gov_checker_rejects_path_traversal_ein  (I3)
+    # ---------------------------------------------------------------------------
+
+    def test_sam_gov_checker_rejects_path_traversal_ein(self):
+        """sam_gov_checker must reject EIN strings that contain path traversal."""
+        result = _run(
+            SAM_CHECKER,
+            "--ein", "../../etc/passwd",
+            env={"SAM_GOV_FIXTURE_DIR": str(FIXTURES_SAM_GOV), "SAM_GOV_API_KEY": ""},
+        )
+        assert result.returncode != 0, (
+            f"Expected non-zero exit for malicious EIN, got {result.returncode}.\n"
+            f"stdout: {result.stdout}\nstderr: {result.stderr}"
+        )
+
+
+# ---------------------------------------------------------------------------
+# 8. test_rfp_extractor_handles_foundation_sample  (I5)
+# ---------------------------------------------------------------------------
+
+class TestFoundationSample:
+    def test_rfp_extractor_handles_foundation_sample(self, tmp_path):
+        """Foundation sample produces valid schema, expected risk flags, and graceful degradation."""
+        foundation_pdf = EXAMPLES_DIR / "sample-foundation-rfp.pdf"
+        out = tmp_path / "foundation.json"
+        result = subprocess.run(
+            [
+                "uv", "run", "python",
+                str(PLUGIN_ROOT / "skills/rfp-analysis/scripts/rfp_extractor.py"),
+                str(foundation_pdf),
+                str(out),
+            ],
+            capture_output=True, text=True, cwd=PLUGIN_ROOT,
+        )
+        assert result.returncode == 0, result.stderr
+        data = json.loads(out.read_text())
+
+        # Schema valid
+        schema_path = PLUGIN_ROOT / "schemas/requirements_map.schema.json"
+        schema = json.loads(schema_path.read_text())
+        errors = list(Draft7Validator(schema).iter_errors(data))
+        assert errors == [], (
+            "Foundation RequirementsMap JSON is invalid:\n"
+            + "\n".join(f"  {e.absolute_path}: {e.message}" for e in errors)
+        )
+
+        # Funder type
+        assert data["funder_type"] == "foundation"
+
+        # Risk flags include sections gap
+        risk_flags = data.get("risk_flags", [])
+        assert any("sections" in r.lower() for r in risk_flags), (
+            f"expected sections risk flag, got {risk_flags}"
+        )
+
+        # Risk flags include eligibility gap
+        assert any("eligibility" in r.lower() for r in risk_flags), (
+            f"expected eligibility risk flag, got {risk_flags}"
+        )
+
+        # Eligibility provisionally false
+        assert data["eligibility"]["eligible"] is False, (
+            f"expected eligible=false for foundation sample, got {data['eligibility']['eligible']}"
+        )

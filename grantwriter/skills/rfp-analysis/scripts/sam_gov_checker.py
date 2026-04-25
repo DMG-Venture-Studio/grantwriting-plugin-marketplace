@@ -31,8 +31,13 @@ _SAM_GOV_ENDPOINT = "https://api.sam.gov/entity-information/v3/entities"
 
 
 def _load_fixture(fixture_dir: Path, ein: str) -> dict:
-    filename = sanitize_ein(ein) + ".json"
-    fixture_path = fixture_dir / filename
+    filename = sanitize_ein(ein) + ".json"  # raises ValueError on malicious EIN
+    fixture_path = (fixture_dir / filename).resolve()
+    fixture_dir_resolved = fixture_dir.resolve()
+    try:
+        fixture_path.relative_to(fixture_dir_resolved)  # raises if outside dir
+    except ValueError:
+        raise ValueError(f"EIN '{ein}' resolves outside fixture_dir") from None
     if not fixture_path.exists():
         raise FileNotFoundError(
             f"Fixture not found: {fixture_path}. "

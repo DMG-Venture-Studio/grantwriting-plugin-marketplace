@@ -4,12 +4,10 @@
   "funder_type": "foundation",
   "deadline": "2026-03-01",
   "eligibility": {
-    "eligible": true,
-    "criteria": [
-      "See eligibility section for details"
-    ],
-    "verdict_rationale": "Eligibility section not detected — manual review required.",
-    "page_ref": "p. 1"
+    "eligible": false,
+    "criteria": [],
+    "verdict_rationale": "Eligibility section heading not detected in source PDF; defaulting to provisional ineligible. Manual review required.",
+    "page_ref": ""
   },
   "sections": [
     {
@@ -92,11 +90,13 @@
     }
   ],
   "risk_flags": [
-    "sections extraction returned 0 items — manual review needed"
+    "eligibility section not found — manual review needed",
+    "sections extraction returned 0 items — manual review needed",
+    "deadline may be LOI deadline rather than full proposal deadline — manual review needed"
   ],
   "extraction_meta": {
-    "extracted_at": "2026-04-25T01:20:21Z",
+    "extracted_at": "2026-04-25T01:50:43Z",
     "extractor_version": "0.1.0",
-    "source_pdf_sha256": "f78602e1d515b5d9b627c6036a466f54040847ee2293395fdce94a6c2cef8144"
+    "source_pdf_sha256": "530f661f703643adef36fa649bab178afd9d683009c680d9173e91919842ecec"
   }
 }

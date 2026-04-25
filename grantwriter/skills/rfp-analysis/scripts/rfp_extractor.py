@@ -65,14 +65,26 @@ def _read_pages(path: Path) -> list[str]:
 # Risk-flag aggregation
 # ---------------------------------------------------------------------------
 
-def _build_risk_flags(sections: list, criteria: list, deadline: str | None) -> list[str]:
+def _build_risk_flags(
+    sections: list,
+    criteria: list,
+    deadline: str | None,
+    eligibility_found: bool,
+    ambiguous_deadline: bool,
+) -> list[str]:
     flags: list[str] = []
+    if not eligibility_found:
+        flags.append("eligibility section not found — manual review needed")
     if not sections or (len(sections) == 1 and "not parsed" in sections[0]["name"]):
         flags.append("sections extraction returned 0 items — manual review needed")
     if not criteria:
         flags.append("evaluation_criteria extraction returned 0 items — manual review needed")
     if deadline is None:
         flags.append("deadline not parsed — manual review needed")
+    if ambiguous_deadline:
+        flags.append(
+            "deadline may be LOI deadline rather than full proposal deadline — manual review needed"
+        )
     return flags
 
 
@@ -87,14 +99,16 @@ def extract(pdf_path: Path, output_path: Path) -> dict:
 
     title = extract_title(pages)
     funder, funder_type = extract_funder_and_type(full_text)
-    deadline = extract_deadline(full_text)
-    eligibility = extract_eligibility(pages)
+    deadline, ambiguous_deadline = extract_deadline(full_text)
+    eligibility, eligibility_found = extract_eligibility(pages)
     sections = extract_sections(pages)
     eval_criteria = extract_evaluation_criteria(pages)
     compliance_flags = extract_compliance_flags(full_text)
     attachments = extract_attachments(full_text)
     timeline = extract_timeline(pages)
-    risk_flags = _build_risk_flags(sections, eval_criteria, deadline)
+    risk_flags = _build_risk_flags(
+        sections, eval_criteria, deadline, eligibility_found, ambiguous_deadline
+    )
 
     doc: dict = {
         "rfp_title": title,

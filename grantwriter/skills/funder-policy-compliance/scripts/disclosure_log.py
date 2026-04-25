@@ -28,7 +28,7 @@ from pathlib import Path
 
 try:
     import jsonschema
-    from jsonschema import Draft7Validator
+    from jsonschema import Draft7Validator, FormatChecker
     _HAS_JSONSCHEMA = True
 except ImportError:  # pragma: no cover
     _HAS_JSONSCHEMA = False
@@ -53,7 +53,7 @@ def _validate(record: dict, schema: dict | None) -> list[str]:
     """Return a list of validation error messages (empty = valid)."""
     if schema is None or not _HAS_JSONSCHEMA:
         return []
-    validator = Draft7Validator(schema)
+    validator = Draft7Validator(schema, format_checker=FormatChecker())
     errors = sorted(validator.iter_errors(record), key=lambda e: list(e.path))
     return [f"{list(e.path)}: {e.message}" for e in errors]
 
@@ -63,14 +63,14 @@ def _read_all_records(log_path: Path) -> list[dict]:
     if not log_path.exists():
         return []
     records: list[dict] = []
-    for line in log_path.read_text(encoding="utf-8").splitlines():
+    for line_no, line in enumerate(log_path.read_text(encoding="utf-8").splitlines(), 1):
         line = line.strip()
         if not line:
             continue
         try:
             records.append(json.loads(line))
-        except json.JSONDecodeError:
-            pass
+        except json.JSONDecodeError as e:
+            print(f"WARNING: skipping malformed line {line_no} in {log_path}: {e}", file=sys.stderr)
     return records
 
 

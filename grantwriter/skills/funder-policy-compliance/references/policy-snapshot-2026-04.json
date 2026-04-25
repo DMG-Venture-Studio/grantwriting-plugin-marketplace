@@ -148,7 +148,7 @@
   {
     "funder_id": "state-default",
     "name": "State Government Agency (default — pass-through federal posture)",
-    "type": "federal",
+    "type": "state",
     "policy_profile": "permissive",
     "actions_permitted": ["summary", "extract", "draft", "tone_adapt", "review", "validate", "report"],
     "actions_prohibited": [],

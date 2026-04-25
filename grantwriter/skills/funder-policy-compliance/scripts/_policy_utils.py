@@ -150,6 +150,9 @@ def fetch_urls(urls: list[str]) -> int:
         print("ERROR: urllib not available", file=sys.stderr)
         return 1
     for url in urls:
+        if not url.startswith(("https://", "http://")):
+            print(f"WARNING: refusing non-HTTP(S) URL: {url}", file=sys.stderr)
+            continue
         print(f"\n=== {url} ===")
         try:
             with urlopen(url, timeout=15) as resp:  # noqa: S310

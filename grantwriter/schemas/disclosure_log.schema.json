@@ -22,7 +22,7 @@
     "event_id": {
       "type": "string",
       "format": "uuid",
-      "description": "UUID v4 uniquely identifying this log event."
+      "description": "UUID (RFC 4122) uniquely identifying this log event."
     },
     "timestamp_utc": {
       "type": "string",

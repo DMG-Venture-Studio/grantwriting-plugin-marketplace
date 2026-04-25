@@ -297,3 +297,38 @@ def test_example_disclosure_log_records_validate_against_schema() -> None:
         for e in errors:
             errors_total.append(f"line {i}: {e.message}")
     assert not errors_total, "schema validation failures: " + "; ".join(errors_total)
+
+
+# ---------------------------------------------------------------------------
+# Test 10: append rejects non-UUID event_id (I-1)
+# ---------------------------------------------------------------------------
+
+def test_append_rejects_non_uuid_event_id(tmp_path: Path) -> None:
+    """An event with a non-UUID event_id must fail schema validation."""
+    log_path = tmp_path / "log.jsonl"
+    event_path = tmp_path / "event.json"
+    event = {
+        "event_id": "NOT-A-UUID",
+        "timestamp_utc": "2026-04-15T10:00:00Z",
+        "tool_name": "rfp-analysis",
+        "skill": "rfp-analysis",
+        "section": None,
+        "user": "default",
+        "funder_ref": None,
+        "application_id": "test-app",
+        "input_summary_hash": "a" * 64,
+        "output_summary_hash": "b" * 64,
+        "policy_profile": "permissive",
+        "action_type": "extract",
+    }
+    event_path.write_text(json.dumps(event))
+    result = subprocess.run(
+        [
+            "uv", "run", "python",
+            str(PLUGIN_ROOT / "skills/funder-policy-compliance/scripts/disclosure_log.py"),
+            "append", str(log_path), str(event_path),
+        ],
+        capture_output=True, text=True, cwd=PLUGIN_ROOT,
+    )
+    assert result.returncode == 1, f"expected exit 1, got {result.returncode}. stderr: {result.stderr}"
+    assert not log_path.exists() or log_path.read_text() == "", "log file must not be written on validation failure"

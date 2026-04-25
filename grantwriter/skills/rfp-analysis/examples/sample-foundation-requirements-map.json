@@ -1,0 +1,102 @@
+{
+  "rfp_title": "[FICTIONAL — STRUCTURE ONLY]",
+  "funder": "Northstar Foundation",
+  "funder_type": "foundation",
+  "deadline": "2026-03-01",
+  "eligibility": {
+    "eligible": true,
+    "criteria": [
+      "See eligibility section for details"
+    ],
+    "verdict_rationale": "Eligibility section not detected — manual review required.",
+    "page_ref": "p. 1"
+  },
+  "sections": [
+    {
+      "name": "Narrative (structure not parsed)",
+      "word_limit": null,
+      "page_limit": null,
+      "required": true,
+      "page_ref": "p. 1"
+    }
+  ],
+  "evaluation_criteria": [
+    {
+      "name": "Strategic Fit",
+      "weight": "1-5 scale",
+      "page_ref": "p. 5"
+    },
+    {
+      "name": "Theory of Change Quality",
+      "weight": "1-5 scale",
+      "page_ref": "p. 5"
+    },
+    {
+      "name": "Community Rootedness",
+      "weight": "1-5 scale",
+      "page_ref": "p. 5"
+    },
+    {
+      "name": "Organizational Track Record",
+      "weight": "1-5 scale",
+      "page_ref": "p. 5"
+    },
+    {
+      "name": "Learning Orientation",
+      "weight": "1-5 scale",
+      "page_ref": "p. 5"
+    }
+  ],
+  "compliance_flags": {
+    "sam_gov_required": false,
+    "uei_required": false,
+    "plain_writing_act": false,
+    "section_508": false,
+    "cfr_200": false,
+    "single_audit": false,
+    "lobbying_restrictions": false
+  },
+  "attachments": [
+    "Attachment 1: Two-year project budget (Excel or PDF)",
+    "Attachment 2: Most recent audited financial statements",
+    "Attachment 3: IRS Form 990 (most recent filing)",
+    "Attachment 4: IRS 501(c)(3) determination letter",
+    "Attachment 5: Organizational chart",
+    "Attachment 6: Board of Directors list with affiliations",
+    "Attachment 7: Up to three letters of support (optional)"
+  ],
+  "timeline": [
+    {
+      "event": "Grant Period Start",
+      "date": "2026-08-01"
+    },
+    {
+      "event": "Grant Notification Letters",
+      "date": "2026-07-01"
+    },
+    {
+      "event": "Full Proposal Deadline",
+      "date": "2026-05-01"
+    },
+    {
+      "event": "2026. Northstar hosts an applicant Q&A; webinar on",
+      "date": "2026-04-08"
+    },
+    {
+      "event": "Letter of Intent Deadline",
+      "date": "2026-03-01"
+    },
+    {
+      "event": "LOI Portal Opens",
+      "date": "2026-02-01"
+    }
+  ],
+  "risk_flags": [
+    "sections extraction returned 0 items — manual review needed"
+  ],
+  "extraction_meta": {
+    "extracted_at": "2026-04-25T01:20:21Z",
+    "extractor_version": "0.1.0",
+    "source_pdf_sha256": "f78602e1d515b5d9b627c6036a466f54040847ee2293395fdce94a6c2cef8144"
+  }
+}

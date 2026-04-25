@@ -1,0 +1,133 @@
+{
+  "rfp_title": "[FICTIONAL — STRUCTURE ONLY]",
+  "funder": "HRSA",
+  "funder_type": "federal",
+  "deadline": "2026-06-15",
+  "eligibility": {
+    "eligible": true,
+    "criteria": [
+      "1.1 Eligible Applicants",
+      "Eligible applicants are limited to the following entity types:",
+      " Public or private nonprofit organizations, including faith-based and community-based",
+      " State, local, and tribal governments",
+      " Federally Qualified Health Centers (FQHCs) and FQHC Look-Alikes",
+      " Institutions of higher education",
+      " Hospitals and health systems with a demonstrated community benefit mission",
+      "For-profit entities are not eligible to apply. Applicants must demonstrate that their proposed service",
+      "area includes at least one Health Professional Shortage Area (HPSA) or Medically Underserved",
+      "Area/Population (MUA/MUP) as designated by HRSA."
+    ],
+    "verdict_rationale": "Eligibility criteria extracted; manual review required to confirm applicant qualifies.",
+    "page_ref": "p. 3"
+  },
+  "sections": [
+    {
+      "name": "Application and Submission Information",
+      "word_limit": null,
+      "page_limit": 50,
+      "required": true,
+      "page_ref": "p. 4"
+    },
+    {
+      "name": "Review and Selection Process",
+      "word_limit": null,
+      "page_limit": null,
+      "required": false,
+      "page_ref": "p. 5"
+    },
+    {
+      "name": "Award Administration Information",
+      "word_limit": null,
+      "page_limit": null,
+      "required": false,
+      "page_ref": "p. 6"
+    },
+    {
+      "name": "Required Attachments",
+      "word_limit": null,
+      "page_limit": 1,
+      "required": true,
+      "page_ref": "p. 6"
+    },
+    {
+      "name": "Application Timeline",
+      "word_limit": null,
+      "page_limit": null,
+      "required": false,
+      "page_ref": "p. 7"
+    }
+  ],
+  "evaluation_criteria": [
+    {
+      "name": "The maximum total score is",
+      "weight": 100,
+      "page_ref": "p. 5"
+    },
+    {
+      "name": "Criterion 1: Statement of Need",
+      "weight": 25,
+      "page_ref": "p. 5"
+    },
+    {
+      "name": "Criterion 2: Approach",
+      "weight": 35,
+      "page_ref": "p. 5"
+    },
+    {
+      "name": "Criterion 3: Organizational Capacity",
+      "weight": 20,
+      "page_ref": "p. 5"
+    },
+    {
+      "name": "Criterion 4: Sustainability",
+      "weight": 20,
+      "page_ref": "p. 5"
+    }
+  ],
+  "compliance_flags": {
+    "sam_gov_required": true,
+    "uei_required": true,
+    "plain_writing_act": true,
+    "section_508": true,
+    "cfr_200": true,
+    "single_audit": true,
+    "lobbying_restrictions": true
+  },
+  "attachments": [
+    "Attachment A: Project Abstract (1 page)",
+    "Attachment B: Logic Model",
+    "Attachment C: Organizational Chart",
+    "Attachment D: Proof of Nonprofit Status (IRS Determination Letter)",
+    "Attachment E: Letters of Support from Community Partners",
+    "Attachment F: Indirect Cost Rate Agreement or de minimis rate justification",
+    "Attachment G: Certification Regarding Lobbying (Form SF-LLL if applicable)"
+  ],
+  "timeline": [
+    {
+      "event": "Anticipated Project Start Date",
+      "date": "2026-11-01"
+    },
+    {
+      "event": "Anticipated Award Notifications",
+      "date": "2026-09-30"
+    },
+    {
+      "event": "Application Deadline",
+      "date": "2026-06-15"
+    },
+    {
+      "event": "Letter of Intent (optional but encouraged)",
+      "date": "2026-04-15"
+    },
+    {
+      "event": "Technical Assistance Webinar",
+      "date": "2026-03-20"
+    }
+  ],
+  "risk_flags": [],
+  "extraction_meta": {
+    "extracted_at": "2026-04-25T01:20:21Z",
+    "extractor_version": "0.1.0",
+    "source_pdf_sha256": "fd7163c936de1976f00edbf14bf78e9bedc4333675cbdd391b49777825ecc574"
+  }
+}

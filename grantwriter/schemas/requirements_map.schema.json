@@ -3,7 +3,230 @@
   "$id": "https://grantvine.dev/schemas/requirements_map.schema.json",
   "title": "RequirementsMap",
   "type": "object",
-  "required": [],
-  "properties": {},
-  "additionalProperties": false
+  "required": [
+    "rfp_title",
+    "funder",
+    "funder_type",
+    "deadline",
+    "eligibility",
+    "sections",
+    "evaluation_criteria",
+    "compliance_flags",
+    "attachments",
+    "timeline",
+    "risk_flags",
+    "extraction_meta"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "rfp_title": {
+      "type": "string",
+      "description": "Full title of the RFP or NOFO as it appears on the cover page."
+    },
+    "funder": {
+      "type": "string",
+      "description": "Name of the funding organization, e.g. 'HRSA', 'Ford Foundation', 'California Endowment'."
+    },
+    "funder_type": {
+      "type": "string",
+      "enum": ["federal", "foundation", "state", "corporate", "intermediary"],
+      "description": "Category of the funding organization."
+    },
+    "deadline": {
+      "type": "string",
+      "description": "Application deadline as ISO 8601 date (YYYY-MM-DD) or date-time.",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?([+-]\\d{2}:\\d{2}|Z)?)?$"
+    },
+    "eligibility": {
+      "type": "object",
+      "description": "Eligibility assessment for the applying organization.",
+      "required": ["eligible", "criteria", "verdict_rationale", "page_ref"],
+      "additionalProperties": false,
+      "properties": {
+        "eligible": {
+          "type": "boolean",
+          "description": "Whether the organization meets eligibility requirements."
+        },
+        "criteria": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "List of eligibility criteria extracted from the RFP."
+        },
+        "verdict_rationale": {
+          "type": "string",
+          "description": "Explanation of the eligibility determination, including any ambiguities."
+        },
+        "page_ref": {
+          "type": "string",
+          "description": "Page citation in the source PDF where eligibility criteria appear."
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "description": "Required and optional narrative sections with word/page limits.",
+      "items": {
+        "type": "object",
+        "required": ["name", "word_limit", "page_limit", "required", "page_ref"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Section name as it appears in the RFP."
+          },
+          "word_limit": {
+            "type": ["integer", "null"],
+            "minimum": 1,
+            "description": "Maximum word count for this section, or null if not specified."
+          },
+          "page_limit": {
+            "type": ["integer", "null"],
+            "minimum": 1,
+            "description": "Maximum page count for this section, or null if not specified."
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Whether this section is mandatory."
+          },
+          "page_ref": {
+            "type": "string",
+            "description": "Page citation in the source PDF where this section's requirements appear."
+          }
+        }
+      }
+    },
+    "evaluation_criteria": {
+      "type": "array",
+      "description": "Scoring rubric criteria with weights.",
+      "items": {
+        "type": "object",
+        "required": ["name", "weight", "page_ref"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the evaluation criterion."
+          },
+          "weight": {
+            "description": "Point weight (integer 0-100) or scale descriptor (e.g. '1-5 scale').",
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "page_ref": {
+            "type": "string",
+            "description": "Page citation in the source PDF where this criterion is defined."
+          }
+        }
+      }
+    },
+    "compliance_flags": {
+      "type": "object",
+      "description": "Boolean flags for federal and other compliance requirements.",
+      "required": [
+        "sam_gov_required",
+        "uei_required",
+        "plain_writing_act",
+        "section_508",
+        "cfr_200",
+        "single_audit",
+        "lobbying_restrictions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sam_gov_required": {
+          "type": "boolean",
+          "description": "Whether SAM.gov registration is required."
+        },
+        "uei_required": {
+          "type": "boolean",
+          "description": "Whether a Unique Entity Identifier (UEI) is required."
+        },
+        "plain_writing_act": {
+          "type": "boolean",
+          "description": "Whether Plain Writing Act (5 USC 301) compliance is referenced."
+        },
+        "section_508": {
+          "type": "boolean",
+          "description": "Whether Section 508 accessibility compliance is required."
+        },
+        "cfr_200": {
+          "type": "boolean",
+          "description": "Whether 2 CFR 200 (Uniform Guidance) applies."
+        },
+        "single_audit": {
+          "type": "boolean",
+          "description": "Whether the Single Audit Act threshold applies."
+        },
+        "lobbying_restrictions": {
+          "type": "boolean",
+          "description": "Whether lobbying restrictions (Byrd Amendment) are cited."
+        }
+      }
+    },
+    "attachments": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "List of required attachment names or labels."
+    },
+    "timeline": {
+      "type": "array",
+      "description": "Reverse-chronological list of key milestones and deadlines.",
+      "items": {
+        "type": "object",
+        "required": ["event", "date"],
+        "additionalProperties": false,
+        "properties": {
+          "event": {
+            "type": "string",
+            "description": "Name or description of the milestone."
+          },
+          "date": {
+            "type": "string",
+            "description": "ISO 8601 date or date-time for this event.",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?([+-]\\d{2}:\\d{2}|Z)?)?$"
+          },
+          "notes": {
+            "type": "string",
+            "description": "Optional clarifying notes about this timeline event."
+          }
+        }
+      }
+    },
+    "risk_flags": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Author-flagged ambiguities, extraction gaps, or concerns requiring manual review."
+    },
+    "extraction_meta": {
+      "type": "object",
+      "description": "Metadata about the extraction process.",
+      "required": ["extracted_at", "extractor_version", "source_pdf_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "extracted_at": {
+          "type": "string",
+          "description": "ISO 8601 date-time when extraction was performed.",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?([+-]\\d{2}:\\d{2}|Z)?$"
+        },
+        "extractor_version": {
+          "type": "string",
+          "description": "Semantic version of the extractor (e.g. '0.1.0').",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "source_pdf_sha256": {
+          "type": "string",
+          "description": "SHA-256 hex digest of the source PDF file.",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
 }

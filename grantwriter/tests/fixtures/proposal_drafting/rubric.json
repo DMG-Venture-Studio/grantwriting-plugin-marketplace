@@ -1,0 +1,26 @@
+{
+  "rubric_id": "test-rubric-fictional",
+  "scale": "100-point",
+  "criteria": [
+    {
+      "name": "Need",
+      "max": 25,
+      "keywords": ["need", "disparity", "barrier", "underserved-by-system"]
+    },
+    {
+      "name": "Approach",
+      "max": 35,
+      "keywords": ["activities", "methodology", "evidence-based", "stages"]
+    },
+    {
+      "name": "Capacity",
+      "max": 20,
+      "keywords": ["staff", "experience", "track record", "infrastructure"]
+    },
+    {
+      "name": "Sustainability",
+      "max": 20,
+      "keywords": ["sustainability", "diversification", "earned revenue", "partnership"]
+    }
+  ]
+}

@@ -2,8 +2,206 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://grantvine.dev/schemas/section_draft.schema.json",
   "title": "SectionDraft",
+  "description": "A section-level proposal draft produced by the proposal-drafting skill, grounded in OKB facts and scored against a funder rubric.",
   "type": "object",
-  "required": [],
-  "properties": {},
-  "additionalProperties": false
+  "required": [
+    "section_type",
+    "funder_ref",
+    "program_ref",
+    "version",
+    "created_at",
+    "body_markdown",
+    "word_count",
+    "target_word_limit",
+    "rubric_self_score",
+    "claims_needing_verification",
+    "deficit_framing_flags",
+    "reading_level",
+    "provenance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "section_type": {
+      "type": "string",
+      "enum": [
+        "needs_statement",
+        "program_description",
+        "evaluation_plan",
+        "sustainability",
+        "org_capacity",
+        "logic_model_narrative",
+        "dei_statement",
+        "past_performance_narrative"
+      ],
+      "description": "The grant section type being drafted."
+    },
+    "funder_ref": {
+      "type": "string",
+      "description": "OKB FunderProfile id referencing the target funder.",
+      "minLength": 1
+    },
+    "program_ref": {
+      "type": ["string", "null"],
+      "description": "OKB Program id. Null for org-level sections (e.g., dei_statement)."
+    },
+    "version": {
+      "type": "string",
+      "description": "Semantic version of this draft, starting at 0.1.0.",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "created_at": {
+      "type": "string",
+      "description": "ISO 8601 timestamp when this draft was created.",
+      "format": "date-time"
+    },
+    "body_markdown": {
+      "type": "string",
+      "description": "The actual draft text in Markdown format."
+    },
+    "word_count": {
+      "type": "integer",
+      "description": "Number of whitespace-delimited words in body_markdown.",
+      "minimum": 0
+    },
+    "target_word_limit": {
+      "type": ["integer", "null"],
+      "description": "Word limit from the RequirementsMap. Null if no limit specified.",
+      "minimum": 0
+    },
+    "rubric_self_score": {
+      "type": "array",
+      "description": "Per-criterion self-score against the funder rubric.",
+      "items": {
+        "type": "object",
+        "required": ["criterion", "score", "max", "rationale", "quoted_evidence"],
+        "additionalProperties": false,
+        "properties": {
+          "criterion": {
+            "type": "string",
+            "description": "Name of the rubric criterion.",
+            "minLength": 1
+          },
+          "score": {
+            "type": "number",
+            "description": "Numeric score awarded for this criterion.",
+            "minimum": 0
+          },
+          "max": {
+            "type": "number",
+            "description": "Maximum possible score for this criterion.",
+            "minimum": 0
+          },
+          "rationale": {
+            "type": "string",
+            "description": "Explanation of why this score was assigned."
+          },
+          "quoted_evidence": {
+            "type": "string",
+            "description": "A passage from body_markdown that supports this score (may be empty if no evidence found)."
+          }
+        }
+      }
+    },
+    "claims_needing_verification": {
+      "type": "array",
+      "description": "Queue of claims extracted from the draft that require human verification before submission.",
+      "items": {
+        "type": "object",
+        "required": ["claim", "claim_type", "candidate_source", "priority"],
+        "additionalProperties": false,
+        "properties": {
+          "claim": {
+            "type": "string",
+            "description": "The verbatim or near-verbatim claim text from the draft.",
+            "minLength": 1
+          },
+          "claim_type": {
+            "type": "string",
+            "enum": ["numeric", "factual", "temporal", "attribution"],
+            "description": "Category of claim."
+          },
+          "candidate_source": {
+            "type": ["string", "null"],
+            "description": "Suggested OKB entity id, URL, or reference to verify this claim. Null if unknown."
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["must_verify", "should_verify", "nice_to_verify"],
+            "description": "Verification urgency: must_verify blocks HITL accept; should_verify warns; nice_to_verify informs."
+          }
+        }
+      }
+    },
+    "deficit_framing_flags": {
+      "type": "array",
+      "description": "Phrases detected in body_markdown that use deficit framing, with suggested replacements.",
+      "items": {
+        "type": "object",
+        "required": ["phrase", "start_offset", "suggested_replacement"],
+        "additionalProperties": false,
+        "properties": {
+          "phrase": {
+            "type": "string",
+            "description": "The deficit-framing phrase found in the draft.",
+            "minLength": 1
+          },
+          "start_offset": {
+            "type": "integer",
+            "description": "Character index in body_markdown where the phrase begins.",
+            "minimum": 0
+          },
+          "suggested_replacement": {
+            "type": "string",
+            "description": "Asset-based replacement phrase from references/deficit-framing-avoidance.md."
+          }
+        }
+      }
+    },
+    "reading_level": {
+      "type": "object",
+      "description": "Flesch-Kincaid reading level assessment.",
+      "required": ["flesch_kincaid_grade", "target_max", "meets_target"],
+      "additionalProperties": false,
+      "properties": {
+        "flesch_kincaid_grade": {
+          "type": "number",
+          "description": "Computed Flesch-Kincaid grade level of body_markdown."
+        },
+        "target_max": {
+          "type": "integer",
+          "description": "Maximum acceptable FK grade level (14 for federal, 16 for foundation)."
+        },
+        "meets_target": {
+          "type": "boolean",
+          "description": "True if flesch_kincaid_grade <= target_max."
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "description": "Traceable provenance of the draft's inputs.",
+      "required": ["okb_facts_used", "requirements_map_path"],
+      "additionalProperties": false,
+      "properties": {
+        "okb_facts_used": {
+          "type": "array",
+          "description": "List of OKB entity ids used to ground this draft.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requirements_map_path": {
+          "type": ["string", "null"],
+          "description": "Relative or absolute path to the RequirementsMap JSON used. Null if no RFP analysis was run."
+        },
+        "prior_drafts_referenced": {
+          "type": "array",
+          "description": "Paths to prior draft files consulted when writing this draft.",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
 }

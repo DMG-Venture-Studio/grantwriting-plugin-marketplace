@@ -1,9 +1,82 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://grantvine.dev/schemas/disclosure_log.schema.json",
-  "title": "DisclosureLog",
+  "title": "DisclosureLogEntry",
   "type": "object",
-  "required": [],
-  "properties": {},
-  "additionalProperties": false
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "timestamp_utc",
+    "tool_name",
+    "skill",
+    "section",
+    "user",
+    "funder_ref",
+    "application_id",
+    "input_summary_hash",
+    "output_summary_hash",
+    "policy_profile",
+    "action_type"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUID v4 uniquely identifying this log event."
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 date-time with Z suffix indicating the moment the tool ran.",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"
+    },
+    "tool_name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The grantwriter tool that ran, e.g. 'proposal-drafting', 'rfp-analysis'."
+    },
+    "skill": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The skill that handled the event. In v0.1 this equals tool_name."
+    },
+    "section": {
+      "type": ["string", "null"],
+      "description": "The proposal section being worked on, e.g. 'needs_statement'. Null for non-section operations."
+    },
+    "user": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Operator identifier. Defaults to 'default' when not configured."
+    },
+    "funder_ref": {
+      "type": ["string", "null"],
+      "description": "The funder_id of the FunderProfile entity in the OKB, or null when funder is unknown."
+    },
+    "application_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The active application identifier. May be a slug or UUID."
+    },
+    "input_summary_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 hex digest of a short summary of the input passed to the tool."
+    },
+    "output_summary_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 hex digest of a short summary of the output produced by the tool."
+    },
+    "policy_profile": {
+      "type": "string",
+      "enum": ["permissive", "disclosure_required", "restrictive", "nih_style"],
+      "description": "The funder policy profile active at the time of this event."
+    },
+    "action_type": {
+      "type": "string",
+      "enum": ["summary", "extract", "draft", "tone_adapt", "review", "validate", "report", "other"],
+      "description": "The class of action performed by the tool."
+    }
+  }
 }

@@ -30,44 +30,15 @@ file, then commit the change with a dated file name.
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from pathlib import Path
-from typing import Any
 
-try:
-    from urllib.request import urlopen
-    from urllib.error import URLError
-    _HAS_URLLIB = True
-except ImportError:  # pragma: no cover
-    _HAS_URLLIB = False
-
-
-def load_json_file(path: Path) -> list | dict | None:
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        print(f"ERROR: cannot load '{path}': {exc}", file=sys.stderr)
-        return None
-
-
-def _as_funder_map(snapshot: Any) -> dict[str, dict]:
-    """Index a snapshot list by funder_id."""
-    if not isinstance(snapshot, list):
-        return {}
-    return {entry["funder_id"]: entry for entry in snapshot if "funder_id" in entry}
-
-
-def _diff_funders(old: dict, new: dict) -> list[str]:
-    """Return per-field diff lines for two funder dicts."""
-    lines: list[str] = []
-    all_keys = sorted(set(old) | set(new))
-    for key in all_keys:
-        old_val = old.get(key, "<absent>")
-        new_val = new.get(key, "<absent>")
-        if old_val != new_val:
-            lines.append(f"  - {key}: {json.dumps(old_val)} -> {json.dumps(new_val)}")
-    return lines
+from _policy_utils import (
+    as_funder_map,
+    fetch_urls,
+    format_diff_report,
+    load_json_file,
+)
 
 
 def cmd_diff(snapshot_path: Path, candidate_path: Path) -> int:
@@ -76,56 +47,11 @@ def cmd_diff(snapshot_path: Path, candidate_path: Path) -> int:
     if snapshot_data is None or candidate_data is None:
         return 1
 
-    snapshot_map = _as_funder_map(snapshot_data)
-    candidate_map = _as_funder_map(candidate_data)
+    snapshot_map = as_funder_map(snapshot_data)
+    candidate_map = as_funder_map(candidate_data)
 
-    all_ids = sorted(set(snapshot_map) | set(candidate_map))
-    any_diff = False
-
-    for fid in all_ids:
-        old = snapshot_map.get(fid)
-        new = candidate_map.get(fid)
-
-        if old is None:
-            print(f"\n## Funder: {fid} [NEW in candidate]")
-            print(f"  + (not in snapshot)")
-            any_diff = True
-        elif new is None:
-            print(f"\n## Funder: {fid} [REMOVED in candidate]")
-            print(f"  - (present in snapshot, absent in candidate)")
-            any_diff = True
-        else:
-            diff_lines = _diff_funders(old, new)
-            if diff_lines:
-                print(f"\n## Funder: {fid}")
-                for line in diff_lines:
-                    print(line)
-                any_diff = True
-
-    if not any_diff:
-        print("policy_refresh: no differences found between snapshot and candidate.")
-    else:
-        print(
-            "\npolicy_refresh: diff complete. Review changes above and manually update "
-            "the snapshot file if changes are accepted. Do NOT auto-apply."
-        )
-    return 0
-
-
-def cmd_fetch_urls(urls: list[str]) -> int:
-    if not _HAS_URLLIB:
-        print("ERROR: urllib not available", file=sys.stderr)
-        return 1
-    for url in urls:
-        print(f"\n=== {url} ===")
-        try:
-            with urlopen(url, timeout=15) as resp:  # noqa: S310
-                content = resp.read().decode("utf-8", errors="replace")
-            print(content[:4000])
-            if len(content) > 4000:
-                print(f"... [truncated; full length {len(content)} bytes]")
-        except URLError as exc:
-            print(f"FETCH ERROR: {exc}", file=sys.stderr)
+    report, _ = format_diff_report(snapshot_map, candidate_map)
+    print(report)
     return 0
 
 
@@ -169,7 +95,7 @@ def main() -> int:
         did_something = True
 
     if args.online and args.source_urls:
-        result = cmd_fetch_urls(args.source_urls)
+        result = fetch_urls(args.source_urls)
         if result != 0:
             return result
         did_something = True

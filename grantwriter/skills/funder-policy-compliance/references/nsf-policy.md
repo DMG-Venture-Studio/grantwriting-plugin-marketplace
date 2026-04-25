@@ -101,6 +101,64 @@ Example structure:
 
 ---
 
+## PAPPG References: Current Revision and Key AI Sections
+
+The NSF Proposal and Award Policies and Procedures Guide (PAPPG) is updated on a regular cycle. The current revision governing AI use in proposals is **PAPPG 24-1**, effective for proposals submitted on or after January 25, 2024. Key sections relevant to AI use:
+
+- **Chapter II.D.5 — Use of Generative AI**: The dedicated AI section added in PAPPG 24-1. States that proposers "are encouraged to indicate in the project description the extent to which, if any, generative AI technology was used in the preparation of the proposal." This is the operative disclosure provision.
+- **Chapter II.C.1.d — Project Description**: The broader proposal preparation requirements that the AI disclosure section supplements. All project description content must reflect the genuine scientific contributions of the listed investigators.
+- **Chapter II.E — Certifications**: The proposal certifications that the Authorized Organizational Representative signs include attestations to the accuracy of all information. An undisclosed material AI contribution could render this certification misleading.
+- **Chapter XI — Significant Changes and Reporting**: Post-award reporting requirements. NSF has not issued specific guidance on AI disclosure in progress reports, but the accuracy and integrity requirements of the PAPPG extend to all representations to NSF, including post-award reports.
+
+When PAPPG is updated (NSF updates it approximately annually), organizations should review the AI use section for any new provisions. The grantwriter plugin's policy snapshot should be updated whenever PAPPG revision-level changes affect AI policy.
+
+---
+
+## Reviewer-Side AI Policy
+
+NSF Dear Colleague Letter NSF 24-084 establishes a prohibition on reviewer use of non-NSF-approved AI tools. The rationale is peer-review confidentiality: proposals contain unpublished science, preliminary data, and organizational information that are confidential to the applicant. Uploading this information to an external AI system would expose confidential proposal content to a third-party provider.
+
+Key aspects of the reviewer prohibition:
+
+- **What is prohibited**: Using any externally-hosted AI tool (Claude, ChatGPT, Gemini, Copilot, or similar) to process, summarize, critique, or score any application under review.
+- **What is not prohibited**: Using AI tools for general scientific literature review that does not involve application content; using NSF-approved internal tools (if NSF ever designates such tools); using AI for administrative tasks unrelated to the specific application.
+- **"NSF-approved" ambiguity**: NSF has not published a list of approved AI tools. The safe interpretation is that no externally-hosted AI tool is currently approved. Reviewers should treat all external AI as prohibited during active panel assignments.
+- **Organizational implication**: Nonprofit staff who serve as NSF reviewers must understand that the reviewer prohibition is separate from the applicant permission. The same staff member may use AI to prepare their organization's own NSF proposal (with disclosure) but may not use AI to review another organization's NSF proposal when serving as a panelist.
+
+---
+
+## Intellectual Merit and Broader Impacts: AI Implications
+
+NSF's two primary review criteria are Intellectual Merit and Broader Impacts. AI use in preparing proposals interacts with both criteria in specific ways:
+
+**Intellectual Merit**: This criterion evaluates the potential of the proposed activity to advance knowledge. It includes the qualifications of the investigator, the quality of the approach, and the adequacy of the resources. AI use that generates a sophisticated-sounding research approach without reflecting the investigator's genuine expertise creates an authenticity problem under this criterion. An investigator who uses AI to draft a methods section that describes techniques they are not actually qualified to execute is misrepresenting their intellectual merit. Reviewers evaluating intellectual merit are assessing the investigators as much as the proposal text; AI-assisted inflation of apparent expertise is an integrity concern.
+
+**Broader Impacts**: This criterion evaluates the potential to benefit society and contribute to desired societal outcomes. Broader impacts sections often describe community partnerships, educational activities, and dissemination plans. AI use in drafting broader impacts is generally lower-risk than AI use in drafting technical methods, because broader impacts descriptions are less likely to contain technical claims requiring specialized expertise. However, AI may generate generic, template-sounding broader impacts content that experienced reviewers recognize as unsubstantiated. Specific, evidence-based broader impacts statements that reflect the organization's actual community relationships and track record will outperform AI-generated generic language regardless of disclosure.
+
+---
+
+## Data Management Plans and AI Considerations
+
+NSF requires a Data Management Plan (DMP) as a supplementary document for most proposals. If AI is used to draft the DMP:
+
+- **Disclosure scope**: The AI disclosure in the project description should note if AI was also used to draft the DMP. The PAPPG AI section addresses the project description specifically, but the general accuracy obligation covers all proposal documents.
+- **Repository and format specificity**: AI may generate DMP language referencing specific NSF-preferred repositories (NSF Public Access Repository, subject-area repositories) and metadata standards. Verify that the specific repositories and standards named are ones the investigator will actually use.
+- **DMP as a compliance commitment**: The DMP becomes a post-award compliance document. NSF program officers may ask for DMP updates during the award period. An AI-generated DMP that includes commitments the investigator cannot fulfill creates post-award compliance risk.
+
+---
+
+## Senior Personnel Disclosure Forms
+
+NSF proposals include biographical sketches and Current and Pending Support documents for senior personnel. These are not narrative documents where AI drafting is common, but questions arise:
+
+**Biographical sketches**: NSF biographical sketches follow a specific format (NSF-approved SciENcv format is required for most programs). AI may assist in drafting the narrative sections (research contributions, broadening participation activities) but may not generate false credentials, fabricated publications, or inaccurate position histories. Every specific factual claim in a biographical sketch must be accurate and verifiable.
+
+**Current and Pending Support**: This document lists all ongoing and pending funding for each senior person. AI is unlikely to be used in generating this document because it must reflect documented reality. However, if AI is used to help format or describe projects on a current and pending support form, the accuracy requirement applies strictly: incorrect disclosure of funding can constitute a false statement.
+
+**FAQ — Do I need to disclose AI use in the biographical sketch on the AI use statement?** Technically, the PAPPG 24-1 AI disclosure section addresses the project description specifically. However, to be consistent with the spirit of NSF's disclosure policy and to avoid any appearance of incomplete transparency, organizations should include biographical sketch AI assistance in the general disclosure statement.
+
+---
+
 ## Key References
 
 | Item | Detail |
@@ -113,3 +171,6 @@ Example structure:
 | Consequences of non-disclosure | Reputational risk; potential integrity concern |
 | Plugin `draft` action | Permitted |
 | Plugin action requiring disclosure | All AI-assisted actions; disclosure paragraph generated by `disclosure_paragraph.py` |
+| PAPPG revision | 24-1 (effective January 25, 2024); check for updates annually |
+| Intellectual Merit implication | AI-generated methods without genuine investigator expertise is an integrity concern |
+| Broader Impacts implication | AI-generic language underperforms specific evidence-based content |

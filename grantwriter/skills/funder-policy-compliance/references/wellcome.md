@@ -105,6 +105,58 @@ For Wellcome applications:
 
 ---
 
+## Wellcome's Two-Pillar Funding Model: Discovery vs. Translation
+
+Wellcome organises its research funding around two broad strategic pillars. Understanding which pillar a grant falls under helps calibrate AI-use risk:
+
+**Discovery Research**: This pillar funds fundamental biomedical, health, and humanities research aimed at generating new knowledge. Grant schemes in this pillar include Wellcome Discovery Awards (formerly Senior Research Fellowships), Early Career Awards, and Collaborative Awards. Proposals in this pillar contain substantial scientific hypothesis-setting, experimental design, and theoretical framing. AI use in drafting the scientific rationale or experimental approach carries the highest integrity risk because reviewers are assessing the intellectual originality of the proposed science. Attribution of AI-generated ideas — even though Wellcome does not mandate attribution at the level DOE does — is good practice here, because reviewers evaluating Discovery proposals are scientists who will scrutinize whether the intellectual content reflects the investigators' genuine expertise.
+
+**Translation and Societal Impact**: This pillar funds research translation activities — clinical trials, implementation science, policy engagement, and health equity programs. Grant schemes here include Wellcome Leap programs, Translation Awards, and various global health initiatives. Proposals in this pillar describe programmatic activities, clinical protocols, and dissemination plans. AI use in drafting these sections is generally lower-risk for the intellectual authenticity concern, but clinical protocol language requires particularly careful verification: AI may generate clinically plausible but technically incorrect trial design descriptions.
+
+---
+
+## Clinical Research Adjacency Rules
+
+Many Wellcome-funded projects involve clinical research or research with human participants. AI use in preparing proposals that involve clinical research requires additional care:
+
+- **Clinical trial protocols**: Wellcome proposals for clinical trials must describe the trial design, patient population, endpoints, and safety monitoring. AI-generated clinical protocol language may use correct terminology but describe inappropriate designs (e.g., wrong comparator, inadequate sample size rationale, missing safety board structure). Every clinical design element must be reviewed by a qualified clinical researcher before submission.
+- **Human subjects descriptions**: Proposals involving research with human participants must accurately describe consent procedures, participant protections, and data governance. AI may generate generic language that does not reflect the applicant's specific IRB/ethics committee approvals or planned procedures. Inaccurate descriptions of participant protections are a serious integrity concern that could affect Wellcome's ethics review of the application.
+- **Regulatory compliance statements**: Some Wellcome-funded clinical research involves EU or UK regulatory frameworks (MHRA, EMA). AI may generate compliance statements that reference the wrong regulatory body or describe requirements inaccurately. Regulatory compliance language must be verified by someone with appropriate regulatory expertise.
+
+---
+
+## Wellcome Grant Application (WGA) Workflow Stages
+
+The Wellcome Grant Application process proceeds through defined stages, and AI disclosure obligations apply at each relevant stage:
+
+1. **Expression of Interest (EoI)**: Some Wellcome schemes begin with an EoI. AI use in preparing the EoI narrative is subject to the same disclosure requirement as the full application. If AI was used in the EoI, this should be noted; the disclosure does not carry forward automatically to the full application — applicants must disclose again at each stage.
+2. **Full Application**: The primary stage where the complete scientific case, team details, budget, and lay summary are submitted. This is the main stage governed by Wellcome's AI policy. The application form includes the AI disclosure question.
+3. **Interview / Panel Presentation**: For schemes that proceed to interview, the presenting team speaks to the application content. If AI was used substantively in preparing the written application, the interviewers' ability to discuss the content fluently and accurately will be critical. Reviewers may probe deeply into AI-assisted sections; investigators must be fully conversant with all content regardless of how it was drafted.
+4. **Post-Award Reporting**: Wellcome's grant conditions require periodic progress reports. The same disclosure and verification principles that apply to the application extend to progress reports by analogy with other major funders.
+
+---
+
+## Rebuttal Process and AI-Disclosure Impact
+
+Some Wellcome grant schemes include a rebuttal stage, where applicants can respond to reviewer comments before a final funding decision. How does AI disclosure affect the rebuttal?
+
+- **Rebuttals are statements by the investigators**: The rebuttal is typically a brief document (1-2 pages) in which the applicant responds to specific reviewer concerns. This document should represent the investigators' genuine thinking and not be substantially AI-generated. Using AI to draft a rebuttal that then presents positions the investigators cannot defend in interview is a high-risk strategy.
+- **Disclosure in rebuttals**: Wellcome has not published specific guidance on AI use in rebuttal documents. By analogy with the application policy, if AI is used to draft the rebuttal, this should be disclosed. However, given the short length and the directly responsive nature of rebuttal documents, AI use should be limited to editing for clarity rather than substantive drafting.
+- **Consistency between application and rebuttal**: If the original application disclosed AI use and the rebuttal addresses reviewer comments about, for example, the experimental design, the rebuttal should reflect the investigators' own understanding of the design — not AI-generated alternative explanations. Inconsistency between application-stage AI-assisted content and interview-stage investigator responses can undermine the application's credibility.
+
+---
+
+## Cross-Jurisdiction Considerations for Non-UK Organizations
+
+Wellcome funds research internationally. Non-UK organizations (including US nonprofits) may apply to certain Wellcome schemes directly or as consortium partners. Cross-jurisdiction considerations include:
+
+- **Governing law**: Wellcome grant agreements are governed by English law. Disputes and compliance matters are handled under UK legal frameworks. Non-UK applicants should be aware that their contractual obligations to Wellcome are governed by English law, not US law.
+- **GDPR applicability**: Wellcome is a UK entity subject to the UK GDPR (which mirrors EU GDPR). If a non-UK applicant uses AI to process personal data of UK or EU individuals (e.g., biographical information about UK-based collaborators), UK GDPR rules on data processing apply. This is analogous to the GDPR consideration in Horizon Europe applications.
+- **Indirect cost rules**: Wellcome has its own indirect cost rules that differ from US federal indirect cost (F&A) frameworks. AI-generated budget narratives that use US federal framing (e.g., references to MTDC bases or federal negotiated rate agreements) will be incorrect for Wellcome applications. Budget sections must be drafted with Wellcome-specific rules in mind.
+- **Currency**: Wellcome awards are typically denominated in GBP. AI-generated budget projections may default to USD. Verify all currency references in any AI-assisted budget narrative.
+
+---
+
 ## Key References
 
 | Item | Detail |
@@ -116,3 +168,7 @@ For Wellcome applications:
 | Accountability | Applicant is fully accountable for all AI-assisted content |
 | Plugin `draft` action | Permitted |
 | Sample disclosure | `examples/wellcome-disclosure-paragraph.md` |
+| Funding pillars | Discovery Research (highest intellectual authenticity risk); Translation and Societal Impact |
+| Clinical adjacency | Clinical protocol and human-subjects language requires qualified human review |
+| WGA stages | EoI → Full Application → Interview → Post-Award; disclose at each stage separately |
+| Non-UK applicants | English law governs; UK GDPR applies; budget uses Wellcome-specific indirect cost rules |

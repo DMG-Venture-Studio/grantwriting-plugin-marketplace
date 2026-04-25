@@ -99,6 +99,74 @@ The `funder-policy-compliance` skill includes this reference as a secondary docu
 
 ---
 
+## Confidentiality Scope: What Reviewers See vs. What They May Share
+
+The NIH peer review confidentiality framework governs all information a reviewer receives in their reviewer role. Understanding the scope of what is protected helps clarify when the AI prohibition applies:
+
+**What reviewers receive and must protect**:
+- The full application package: Specific Aims, Research Strategy (Significance, Innovation, Approach), Human Subjects and Inclusion reports, Vertebrate Animals section, Biographical Sketches for all key personnel, Budget and Budget Justification, Letters of Support, and any other attachments.
+- Scores assigned by other reviewers during the review process, including preliminary scores before the meeting.
+- Comments and critiques written by other assigned reviewers.
+- Discussions that occur during the Study Section or Special Emphasis Panel meeting.
+- The identity of other reviewers assigned to the same application.
+
+**What reviewers may not share with AI tools**:
+All of the above. When a reviewer uploads any portion of an application to an AI system — even a single paragraph from the Specific Aims page — they have shared confidential application content with a third-party system. The scope of the prohibition is not limited to the most sensitive sections; it covers the entire application package and the entire review process communication.
+
+**What is not covered by this confidentiality obligation**:
+- Publicly available information about the applicant's prior publications, institution, or research area (though reviewers should not use AI to research applicants in ways that could introduce bias into the review).
+- General scientific literature that the reviewer consults independently of the application content.
+- The reviewer's own prior knowledge of the scientific field.
+
+---
+
+## Continuous Submission Policy Implications
+
+NIH's Continuous Submission policy allows certain senior investigators (those who have served as reviewers a specified number of times in a defined period) to submit applications outside the standard receipt date windows. This policy intersects with NOT-OD-23-149 in a subtle way:
+
+Investigators who benefit from Continuous Submission eligibility do so because of their service as reviewers. If a reviewer violates NOT-OD-23-149 by using AI on applications they are reviewing, NIH may respond by removing them from the reviewer pool. Loss of reviewer pool membership can affect Continuous Submission eligibility, because eligibility depends on ongoing or recent review service.
+
+For prolific investigators who rely on Continuous Submission for their grant strategy, a NOT-OD-23-149 violation could therefore have downstream effects on their own submission flexibility — in addition to the direct consequences (removal from reviewer pool, possible disqualification of a review). This creates a personal incentive for senior investigators to comply carefully with the reviewer AI prohibition.
+
+---
+
+## Reviewer Roster Transparency
+
+NIH does not publicly disclose the membership of active Study Sections or Special Emphasis Panels during the review period. Reviewer identities are protected to preserve the integrity of the review process and prevent applicants from attempting to contact or influence reviewers. After the review is complete, NIH may make some roster information available, but the timing and completeness vary.
+
+The roster transparency policy is relevant to NOT-OD-23-149 in the following way: if a reviewer uses AI on an application and this is discovered, NIH's investigation will involve identifying who had access to the application — which means the roster record is central to the investigation. Reviewers should assume that their assignment to a review panel is documented and that any breach of confidentiality can be traced.
+
+For applicants: the fact that reviewer identities are not publicly disclosed means that applicants cannot determine who reviewed their application. If an applicant believes their application was subject to a confidentiality breach (for example, they have reason to think a competitor saw their unpublished data through a reviewer), they may contact NIH's Division of Receipt and Referral or the relevant Scientific Review Officer to raise a concern. This is not a formal appeals channel but a reporting mechanism.
+
+---
+
+## Appeals Process
+
+NOT-OD-23-149 itself does not establish an appeals process. The relevant appeals mechanisms are the standard NIH peer review appeal procedures, which apply when an applicant believes their application was not reviewed fairly. If an applicant believes a reviewer used AI in a way that compromised the review:
+
+1. **Contact the Scientific Review Officer (SRO)**: The SRO oversees the review panel. An applicant who has specific evidence of a confidentiality breach (not just suspicion) may bring it to the SRO's attention.
+2. **Request a procedural review**: NIH allows applicants to request a review of alleged procedural errors in the review process. A reviewer's use of AI on confidential application content could constitute a procedural error that affected the fairness of the review.
+3. **Appeals to the Advisory Council**: For applications that receive scores but are not funded, applicants may appeal to the relevant Institute or Center's Advisory Council under specific circumstances. A demonstrated confidentiality breach by a reviewer could be grounds for such an appeal.
+4. **No reconsideration of scientific merit**: NIH's appeals process does not include reconsideration of scientific merit scores by a new panel unless there is a demonstrated procedural error. The mere belief that a reviewer was biased — without evidence of a specific procedural violation — is generally not sufficient grounds for a successful appeal.
+
+For reviewers found to have violated NOT-OD-23-149: there is no formal appeals process described in the notice itself. Reviewers who are removed from the reviewer pool for a violation may be able to make representations to the relevant NIH office, but the notice does not establish a specific appeals right.
+
+---
+
+## FAQ
+
+**Q: I am a reviewer who used AI to summarize an application I was assigned — what do I do now?**
+
+Contact your Scientific Review Officer (SRO) immediately and disclose what occurred. The SRO is the appropriate first point of contact. Be specific: what application did you use AI on, what AI system did you use, what content did you input, and what was the AI's output? Early voluntary disclosure is significantly better than having a breach discovered through other means. NIH's response to a voluntarily disclosed breach by a reviewer who comes forward promptly is likely to be more measured than its response to a breach that is discovered after the fact.
+
+After disclosing to the SRO, your organisation's research integrity officer (or equivalent) should also be notified. Your institution may have independent reporting obligations or response protocols.
+
+You should recuse yourself from the final scoring and discussion of any application you used AI on, if that has not already occurred. Notify the SRO that your score and written critique for that application should be treated as potentially compromised.
+
+Finally, do not use the AI-generated summary or any other AI output from this incident in any further professional activities — delete it if possible, and document that you have done so.
+
+---
+
 ## Key References
 
 | Item | Detail |
@@ -109,6 +177,11 @@ The `funder-policy-compliance` skill includes this reference as a secondary docu
 | Governed actors | Peer reviewers (Study Section members, Special Emphasis Panel members, ad hoc reviewers) |
 | Core prohibition | Uploading application content to AI tools; using AI to draft review critiques |
 | Consequence | Removal from reviewer pool; potential disqualification of review |
+| Confidentiality scope | Entire application package + scores + reviewer comments + panel discussions |
+| Continuous Submission impact | Reviewer pool removal can affect Continuous Submission eligibility |
+| Roster transparency | Reviewer identities protected during review; documented for compliance purposes |
+| Appeals | Contact SRO; procedural review available for demonstrated breaches |
+| Breach response | Disclose to SRO immediately; recuse from affected application; notify institutional RIO |
 
 ---
 

@@ -18,37 +18,10 @@ Exit codes:
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from pathlib import Path
 
-_DEFAULT_SNAPSHOT = (
-    Path(__file__).resolve().parent.parent
-    / "references"
-    / "policy-snapshot-2026-04.json"
-)
-
-
-def load_snapshot(snapshot_path: Path) -> list[dict] | None:
-    try:
-        data = json.loads(snapshot_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        print(f"ERROR: cannot load snapshot '{snapshot_path}': {exc}", file=sys.stderr)
-        return None
-    if not isinstance(data, list):
-        print(
-            f"ERROR: snapshot must be a JSON array, got {type(data).__name__}",
-            file=sys.stderr,
-        )
-        return None
-    return data
-
-
-def find_funder(snapshot: list[dict], funder_id: str) -> dict | None:
-    for entry in snapshot:
-        if entry.get("funder_id") == funder_id:
-            return entry
-    return None
+from _policy_utils import default_snapshot_path, find_funder, load_snapshot
 
 
 def main() -> int:
@@ -62,7 +35,7 @@ def main() -> int:
     parser.add_argument(
         "--snapshot",
         type=Path,
-        default=_DEFAULT_SNAPSHOT,
+        default=default_snapshot_path(),
         help="Path to policy-snapshot JSON (default: references/policy-snapshot-2026-04.json).",
     )
     args = parser.parse_args()

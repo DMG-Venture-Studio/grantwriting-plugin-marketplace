@@ -21,11 +21,8 @@ from pathlib import Path
 
 import pytest
 
-SKILL_DIR = (
-    Path(__file__).resolve().parents[1]
-    / "skills"
-    / "funder-policy-compliance"
-)
+PLUGIN_ROOT = Path(__file__).resolve().parents[1]
+SKILL_DIR = PLUGIN_ROOT / "skills" / "funder-policy-compliance"
 SCRIPTS_DIR = SKILL_DIR / "scripts"
 SNAPSHOT_PATH = SKILL_DIR / "references" / "policy-snapshot-2026-04.json"
 SCHEMA_PATH = (
@@ -280,3 +277,23 @@ def test_policy_refresh_offline_diff_only(tmp_path: Path) -> None:
     assert "MODIFIED NOTE" in output or "notes" in output, (
         f"Expected diff output to mention changed field. stdout: {output!r}"
     )
+
+
+# ---------------------------------------------------------------------------
+# Test 9: example JSONL records all validate against schema
+# ---------------------------------------------------------------------------
+
+def test_example_disclosure_log_records_validate_against_schema() -> None:
+    """All sample records in examples/nih-disclosure-log.jsonl must conform to the schema."""
+    import json
+    from jsonschema import Draft7Validator
+    schema = json.loads((PLUGIN_ROOT / "schemas/disclosure_log.schema.json").read_text())
+    validator = Draft7Validator(schema)
+    log = (PLUGIN_ROOT / "skills/funder-policy-compliance/examples/nih-disclosure-log.jsonl").read_text()
+    errors_total = []
+    for i, line in enumerate(log.strip().splitlines(), 1):
+        record = json.loads(line)
+        errors = list(validator.iter_errors(record))
+        for e in errors:
+            errors_total.append(f"line {i}: {e.message}")
+    assert not errors_total, "schema validation failures: " + "; ".join(errors_total)

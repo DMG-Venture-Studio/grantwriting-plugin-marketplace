@@ -1,22 +1,11 @@
-"""sam_gov_checker.py — Check SAM.gov registration and exclusion status for an EIN.
+"""sam_gov_checker.py — SAM.gov registration and exclusion check for an EIN.
 
-CLI:
-    python sam_gov_checker.py --ein <EIN> [--api-key <KEY>] [--fixture-dir <DIR>]
+CLI: python sam_gov_checker.py --ein <EIN> [--api-key <KEY>] [--fixture-dir <DIR>]
 
-Modes (in priority order):
-    1. Fixture mode: if --fixture-dir or env SAM_GOV_FIXTURE_DIR is set, read
-       <dir>/<sanitized_ein>.json (dashes replaced with underscores).
-       Exit 1 if fixture file is missing.
-    2. Live mode: if --api-key or env SAM_GOV_API_KEY is set, call the SAM.gov
-       Entity Information API.
-       Endpoint: https://api.sam.gov/entity-information/v3/entities
-       Docs: https://open.gsa.gov/api/entity-api/
-    3. Offline mode: emit a stub JSON noting the key is absent; exit 0.
-
-Output: JSON to stdout. Exit 0 on success, 1 on fixture-file error.
-
-The EIN is sanitized by replacing '-' with '_' to form the fixture filename.
-Example: EIN "12-3456789" → fixture file "12_3456789.json".
+Modes: (1) fixture-dir/SAM_GOV_FIXTURE_DIR → read recorded JSON, exit 1 if missing;
+       (2) api-key/SAM_GOV_API_KEY → live SAM.gov API call;
+       (3) offline → stub JSON, exit 0.
+Output: JSON to stdout. EIN dashes are replaced with underscores for fixture filenames.
 """
 
 from __future__ import annotations
@@ -30,19 +19,19 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from urllib.error import URLError, HTTPError
 
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+
+from _rfp_utils import sanitize_ein  # noqa: E402
 
 # SAM.gov Entity Information API v3 endpoint
 # Docs: https://open.gsa.gov/api/entity-api/
 _SAM_GOV_ENDPOINT = "https://api.sam.gov/entity-information/v3/entities"
 
 
-def _sanitize_ein(ein: str) -> str:
-    """Replace dashes with underscores for use as a filename."""
-    return ein.replace("-", "_")
-
-
 def _load_fixture(fixture_dir: Path, ein: str) -> dict:
-    filename = _sanitize_ein(ein) + ".json"
+    filename = sanitize_ein(ein) + ".json"
     fixture_path = fixture_dir / filename
     if not fixture_path.exists():
         raise FileNotFoundError(
@@ -54,13 +43,7 @@ def _load_fixture(fixture_dir: Path, ein: str) -> dict:
 
 
 def _call_sam_gov_api(ein: str, api_key: str) -> dict:
-    """Query SAM.gov Entity Information API for the given EIN.
-
-    Returns a normalized dict with keys:
-        ein, uei, uei_present, excluded, name
-    """
-    # SAM.gov API uses taxpayerIdentificationNumber for EIN lookup.
-    # Strip dashes for the API query (SAM.gov expects digits only in some contexts).
+    """Query SAM.gov Entity Information API; return normalized dict."""
     ein_digits = ein.replace("-", "")
     params = {
         "api_key": api_key,
@@ -140,11 +123,7 @@ def main() -> int:
     parser.add_argument("--api-key", default=None, help="SAM.gov API key (overrides env SAM_GOV_API_KEY)")
     parser.add_argument("--fixture-dir", default=None, help="Directory of recorded JSON fixtures")
     args = parser.parse_args()
-
-    # Resolve api_key from arg or env
     api_key: str | None = args.api_key or os.environ.get("SAM_GOV_API_KEY")
-
-    # Resolve fixture_dir from arg or env
     fixture_dir_str = args.fixture_dir or os.environ.get("SAM_GOV_FIXTURE_DIR")
     fixture_dir: Path | None = Path(fixture_dir_str) if fixture_dir_str else None
 

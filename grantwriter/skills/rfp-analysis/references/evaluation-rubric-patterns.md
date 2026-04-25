@@ -204,3 +204,151 @@ Set a risk flag when:
 - Criteria names are ambiguous or overlap (common in older HRSA NOFOs).
 - Evaluation criteria are described in a table that the PDF extractor cannot parse (scanned
   documents, two-column layouts, complex table formatting).
+
+---
+
+## Anti-Patterns: Rubrics That Change Meaning Across Agencies
+
+The same criterion name can carry fundamentally different meaning and weight depending on
+the agency. Treating a word like "Need," "Approach," or "Capacity" as a stable concept
+across funders is a common extraction and drafting error.
+
+### "Need"
+
+- **HRSA community health:** Need is a discrete section worth 20–30 points (out of 100).
+  Reviewers expect quantitative burden data — HRSA Data Warehouse statistics, county health
+  rankings, primary-care shortage area designations. A narrative description of community
+  suffering without numbers scores low. HRSA defines "need" as demonstrated gap relative
+  to a target population, not organizational motivation.
+
+- **SAMHSA behavioral health:** The analogous criterion is often called "Statement of
+  Need" and weighted similarly (15–25 points). However, SAMHSA reviewers additionally
+  expect GPRA-aligned baseline data — specifically the indicators that will be tracked
+  post-award. A "Need" section that does not foreshadow the evaluation plan is incomplete
+  in SAMHSA terms even if the community statistics are solid.
+
+- **NSF:** NSF has no criterion called "Need." The closest analog is the "Significance"
+  component embedded within Intellectual Merit — but Significance at NSF is about advancing
+  knowledge in a field, not documenting a community health gap. Confusing health-equity
+  framing with NSF's knowledge-advancement framing is a disqualifying mismatch. NSF
+  reviewers are researchers, not program officers concerned with service delivery.
+
+### "Approach"
+
+- **HRSA:** Approach is typically the highest-weighted criterion (30–40 points). Reviewers
+  want a step-by-step implementation narrative: activities, timeline, responsible staff,
+  partners, and how each activity links to an outcome. A vision statement or theory of
+  change that does not specify who does what by when scores poorly.
+
+- **SAMHSA:** "Approach" is embedded within a broad Project Narrative criterion that also
+  covers need, evidence base, and population description. The evidence-base subsection is
+  critical: SAMHSA expects citations to SAMHSA-listed evidence-based practices. An
+  innovative but unlisted practice requires a justification that adds length and risk.
+
+- **NSF:** NSF's "Approach" criterion is about research methodology and technical feasibility.
+  Reviewers are peers evaluating whether the experimental design is sound, the methods are
+  appropriate, and the timeline is realistic for a research project. Community partnerships,
+  outreach activities, and service delivery logistics are irrelevant here and will be
+  ignored or viewed as scope creep.
+
+### "Capacity"
+
+- **HRSA:** Organizational Capacity (15–25 points) focuses on the applying organization's
+  track record with federal grants, relevant staff credentials, facilities, and existing
+  community partnerships. A strong Capacity section lists prior federal awards with amounts
+  and outcomes.
+
+- **SAMHSA:** SAMHSA's equivalent ("Organizational Capability" or "Staff Qualifications")
+  emphasizes lived-experience staff and peer specialists alongside clinical credentials.
+  An all-clinical staff roster without peer support roles is a weakness in SAMHSA
+  behavioral health reviews.
+
+- **NSF:** Capacity at NSF is assessed as "Investigator(s)" — primarily the PI's and
+  co-PI's publication records, prior NSF awards, and institutional support (facilities,
+  equipment access). Organizational track record in service delivery is not relevant.
+  An excellent community health nonprofit with no research publication record would score
+  very low on this criterion in an NSF review.
+
+---
+
+## Reading Committee Composition
+
+Understanding who sits on a review panel changes what you emphasize and how you write.
+
+### Federal Review Panels
+
+Federal grant review panels are assembled by the program office and typically include:
+
+- **Subject-matter experts (2–3 per application):** Researchers, clinicians, or program
+  practitioners with direct expertise in the topic area. They read every section and score
+  each criterion independently before a consensus call. For HRSA and SAMHSA, these are
+  often practicing clinicians, public health professionals, or academics with community
+  health backgrounds. For NIH and NSF, they are active researchers in the relevant field.
+
+- **Statistician or evaluator (not always present, but common in NIH):** Reviews the
+  evaluation design, sample size justification, and data analysis plan. A weak methods
+  section is penalized disproportionately when a statistician is on the panel.
+
+- **Program officer (non-scoring observer):** Present to ensure process integrity and
+  answer procedural questions. The program officer does not score applications in most
+  federal review processes, but their institutional knowledge of the agency's current
+  priorities can shape how the panel interprets borderline cases in the consensus discussion.
+
+- **Reviewer with lived experience (SAMHSA-specific):** SAMHSA increasingly seats
+  reviewers who have personal experience with the behavioral health conditions being
+  addressed. These reviewers evaluate authenticity of community engagement claims and
+  whether the applicant's language is respectful and recovery-oriented.
+
+### Foundation Review
+
+Foundation review processes are more varied and less transparent, but the common structure is:
+
+- **Program officer (primary reader):** The program officer reads every application in
+  their portfolio area and makes a recommendation. Their read is the most influential
+  factor in most foundation decisions. Unlike federal panels, foundation program officers
+  often make or effectively determine the final award decision.
+
+- **Outside reader (sometimes):** Larger foundations may commission an external content
+  expert for complex or technical proposals. This reader typically scores on a rubric and
+  returns comments to the program officer, who weighs them alongside their own assessment.
+
+- **Board committee:** The board's program or grants committee ratifies the program
+  officer's recommendations at regular intervals (quarterly or semi-annually). In practice,
+  boards rarely override a program officer's recommendation unless the grant amount is
+  unusually large or the applicant is unknown to the foundation.
+
+- **Peer organizations (rare):** Some community foundations use participatory grantmaking
+  processes where organizations from the same sector review and score peer applications.
+  If this process is disclosed in the RFP, adjust tone and framing accordingly — a peer
+  reviewer from a similar organization will notice overclaiming and vague partnership language
+  more readily than an external funder.
+
+---
+
+## How Rubric Weights Signal Reviewer Priorities
+
+The point distribution in a rubric is a direct signal of what the funder values most.
+Read weights as instructions, not just scoring buckets:
+
+- **A 35-point Approach criterion** means the reviewer will spend the most time on
+  methodology. A vision statement in that section is insufficient. The reviewer expects
+  a detailed, step-by-step plan with named activities, responsible parties, milestones,
+  and an explicit link from each activity to each outcome. Budget and staffing details
+  that appear in other sections should be echoed here. "We will implement evidence-based
+  X" with no specifics will score in the bottom quartile.
+
+- **A 25-point Need criterion** means burden data must dominate the opening section.
+  If the rubric allocates 25 points to Need and your Need section is one paragraph,
+  you are signaling to the reviewer that you have not read the rubric. Reviewers
+  score against the stated considerations; if the NOFO says "extent and severity of
+  the problem in the target area," provide county-level statistics, not national averages.
+
+- **A 20-point Evaluation criterion** means the reviewer will verify that outcomes are
+  measurable and that a credible data-collection plan exists. If the funder is SAMHSA,
+  this means GPRA measures must be named. If the funder is HRSA, this means the logic
+  model must link activities to short- and long-term outcomes with a timeline.
+
+- **A 10-point Sustainability criterion** means sustainability matters but is not the
+  deciding factor. One page with a concrete plan (diversified funding sources, in-kind
+  support, institutional commitment letters) is sufficient. Do not over-invest narrative
+  effort in a low-weight criterion at the expense of high-weight ones.

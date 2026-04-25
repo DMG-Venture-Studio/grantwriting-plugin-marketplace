@@ -20,6 +20,13 @@ Every skill that produces narrative content — `proposal-drafting`, `budget-nar
 allocation, understand scoring emphasis, and confirm the applicant's eligibility before
 drafting begins. The `RequirementsMap` is the shared contract between analysis and drafting.
 
+This skill is explicitly not a generic "summarize this PDF" task. The schema is the
+contract: every field must be populated or flagged. `page_refs` are non-negotiable — every
+`sections[]` and `evaluation_criteria[]` entry must cite the source page so the grant
+writer can verify the extraction against the original document. `risk_flags` are
+first-class outputs: they are not warnings to be dismissed but gates that stop downstream
+processing until a human confirms the extraction is complete.
+
 The full schema definition is at `references/requirements-map-schema.md` and
 `schemas/requirements_map.schema.json`.
 
@@ -89,6 +96,18 @@ Foundation RFPs use more varied structures. Key differences from federal NOFOs:
 - Two-stage LOI-to-full-proposal process is common; the extracted deadline may be the LOI
   deadline, not the full proposal deadline.
 
+The practical consequence of these differences is that the heuristic extractor will produce
+incomplete maps more often for foundation RFPs than for federal NOFOs. Federal NOFOs
+publish word counts and rubric weights explicitly in labeled sections; the extractor's
+regex patterns are tuned to those structures. Foundation RFPs frequently omit word counts
+entirely, bury evaluation criteria in a cover letter rather than the RFP body, and use
+descriptive section names that the heading-detection heuristic will not recognize. When an
+expected field is missing — no evaluation criteria found, no deadline stated, no sections
+detected — the extractor MUST emit a `risk_flag` rather than guessing or leaving the field
+empty. An empty `evaluation_criteria[]` array with no risk flag is a silent failure; it
+will cause downstream drafting skills to proceed without scoring guidance and produce
+unweighted narratives. Always flag; never silently omit.
+
 Set risk flags explicitly for foundation RFPs where section structure does not match
 the Roman-numeral heuristic. The `risk_flags` array is how the extractor communicates
 its confidence level to the grant writer.
@@ -142,6 +161,19 @@ Before passing the `RequirementsMap` to any downstream skill:
 5. **The JSON must validate against the schema** before hand-off. Run:
    `python skills/rfp-analysis/scripts/requirements_map_validate.py <output.json>`
 
+### Canonical risk-flag strings
+
+The extractor emits these exact strings — match on them verbatim in tests and downstream logic:
+
+- `"eligibility section not found — manual review needed"` — eligibility heading not detected; treat `eligibility.eligible` as UNCONFIRMED regardless of boolean value.
+- `"deadline not parsed — manual review needed"` — no parseable date found; `deadline` is set to sentinel `"1900-01-01"`.
+- `"evaluation_criteria extraction returned 0 items — manual review needed"` — criteria section missing or pattern matched nothing; do not allocate word count by weight.
+- `"sections extraction returned 0 items — manual review needed"` — heading detection failed; sections list contains only the fallback "Narrative (structure not parsed)" entry.
+
+**Policy: any `risk_flag` forces HITL review.** No downstream skill may consume a
+`RequirementsMap` containing `risk_flags` without explicit user confirmation. This is a
+hard gate, not advisory.
+
 These rules are tested in `tests/test_rfp_analysis.py::TestRfpExtractor::test_extracted_requirements_have_page_refs`.
 
 ---
@@ -168,6 +200,34 @@ Ambiguity flags to set explicitly in `verdict_rationale`:
 
 Do not set `eligible: true` and leave `verdict_rationale` blank. A blank rationale
 is a failed self-check.
+
+### OKB org-profile fields checked during eligibility assessment
+
+When the `organizational-knowledge-base` skill cross-checks eligibility, it compares the
+extracted criteria against the following OKB org-profile fields. The `verdict_rationale`
+should name which fields were checked and what was found:
+
+- **EIN match** — the EIN in the OKB must match any EIN referenced in the RFP (e.g., on
+  the SF-424 cover page). Canonical phrasing: `"EIN XX-XXXXXXX confirmed against SF-424
+  cover page."` If no EIN appears in the RFP, note that EIN was not required.
+- **501(c)(3) status** — most federal and foundation RFPs require 501(c)(3) status.
+  Canonical phrasing: `"Organization holds 501(c)(3) status per OKB profile; IRS
+  determination letter on file."` If status is unknown: `"501(c)(3) status not confirmed
+  in OKB; attach IRS determination letter."`.
+- **Program-area alignment** — the OKB stores the organization's primary program areas.
+  Cross-check against the RFP's stated issue area or population. Canonical phrasing:
+  `"Program area [X] aligns with RFP focus on [Y]."` or `"Program area mismatch:
+  RFP targets [Y]; OKB lists primary area as [Z] — confirm fit before proceeding."`.
+- **Geographic restriction match** — compare the OKB service geography against any
+  geographic restriction in the RFP. Canonical phrasing: `"Service area [City/State]
+  falls within RFP geographic restriction [Region]."`.
+- **Budget ceiling** — if the RFP restricts eligibility by budget size, compare against
+  the OKB annual budget. Canonical phrasing: `"Annual budget $X (per OKB) is below the
+  $Y ceiling stated on p. N."` or `"OKB budget not loaded; budget ceiling unconfirmed."`.
+
+If any OKB field is missing or unconfirmed, set `eligible` to `false` provisionally and
+note the gap in `verdict_rationale` so the grant writer knows what to verify before
+the HITL gate is cleared.
 
 ---
 
@@ -207,9 +267,11 @@ After generating and self-checking the `RequirementsMap`:
 - `examples/sample-foundation-requirements-map.md` — Human-readable Markdown summary with manually verified section list.
 
 ### Scripts
-- `scripts/rfp_extractor.py` — PDF-in, RequirementsMap JSON out. CLI: `rfp_extractor.py <pdf-path> <output-json-path>`.
-- `scripts/sam_gov_checker.py` — SAM.gov UEI and exclusion check by EIN. CLI: `sam_gov_checker.py --ein <EIN>`.
-- `scripts/requirements_map_validate.py` — JSON Schema validator. CLI: `requirements_map_validate.py <json-path>`.
+- `scripts/rfp_extractor.py` — heuristic NOFO/RFP extractor.
+- `scripts/sam_gov_checker.py` — UEI/exclusion lookup.
+- `scripts/requirements_map_validate.py` — JSON Schema validator.
+- `scripts/_rfp_utils.py` — shared helpers (regex constants, per-field extractors).
+- `scripts/_build_examples.py` — build-time helper that regenerates the sample PDFs from text content. Run once when the example fixtures are updated.
 
 ---
 

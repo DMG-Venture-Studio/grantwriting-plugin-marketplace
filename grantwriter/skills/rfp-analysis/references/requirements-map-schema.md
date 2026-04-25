@@ -58,9 +58,21 @@ Category of the funder. Must be one of:
 - `"corporate"` — Corporate philanthropy or corporate foundation
 - `"intermediary"` — Re-granting organization or fiscal sponsor acting as the formal funder
 
-**Example:**
+**Disambiguation — state agency re-granting federal money:**
+When a state agency administers a federal block grant or formula grant and issues its own
+RFP to sub-award those funds, the `funder_type` should be `"state"` if the RFP is issued
+under state authority with state eligibility rules, or `"federal"` if the RFP explicitly
+cites a federal program number (CFDA/ALN), requires Grants.gov submission, and follows
+federal compliance rules (2 CFR 200, SAM.gov, UEI). The determining factor is the
+source-of-funds and compliance regime, not simply which entity signed the cover letter.
+When in doubt, check whether the NOFO or RFP cites a federal program number and whether
+SAM.gov registration is required — if yes to both, classify as `"federal"`.
+
+**Examples:**
 ```json
 "funder_type": "federal"
+"funder_type": "state"
+"funder_type": "foundation"
 ```
 
 ---
@@ -172,6 +184,23 @@ Each element represents one scoring criterion from the review rubric.
 **Type:** integer (0–100) OR string — Point value for 100-point rubrics (e.g., `25`),
 or a scale descriptor for other rubrics (e.g., `"1-5 scale"`, `"1-9 NIH scale"`).
 
+**Weight value examples:**
+
+1. **Integer point value** — the criterion is worth a fixed number of points on a 100-point
+   scale: `"weight": 25`. Use an integer whenever the NOFO states a number of points
+   explicitly (e.g., "Approach (35 points)").
+
+2. **Scale descriptor string** — the rubric uses a rating scale rather than absolute points:
+   `"weight": "1-5 scale"`. Use this form when the RFP says reviewers score each criterion
+   on a 1-to-5 scale (or 1-to-9 for NIH). Preserve the scale range exactly as stated in
+   the source document.
+
+3. **Letter-grade rubric** — some foundation rubrics use letter grades (A/B/C/D) or
+   descriptors (Exceptional / Strong / Adequate / Weak). In this case use a string that
+   captures the scale: `"weight": "A–D grade scale"`. Do not attempt to convert letter
+   grades to integers; capture them verbatim and set a risk flag noting the non-numeric
+   rubric so downstream drafting skills know the weights are not additive.
+
 ### `evaluation_criteria[].page_ref`
 **Type:** string — Page citation where this criterion is defined.
 **This field must always be non-empty.** Same rule as `sections[].page_ref`.
@@ -188,6 +217,11 @@ or a scale descriptor for other rubrics (e.g., `"1-5 scale"`, `"1-9 NIH scale"`)
     "name": "Theory of Change Quality",
     "weight": "1-5 scale",
     "page_ref": "p. 7"
+  },
+  {
+    "name": "Mission Alignment",
+    "weight": "A–D grade scale",
+    "page_ref": "p. 3"
   }
 ]
 ```
@@ -211,7 +245,23 @@ or a scale descriptor for other rubrics (e.g., `"1-5 scale"`, `"1-9 NIH scale"`)
 All seven flags are required. Flags default to `false`; set to `true` when the
 corresponding keyword or citation is detected.
 
-**Example:**
+**Worked example — all 7 flags set for a hypothetical HRSA NOFO:**
+
+A typical HRSA community health workforce NOFO includes all of the following in the
+"Federal Requirements" section of the Award Administration Information:
+
+- "Applicants must be registered in SAM.gov prior to submission." → `sam_gov_required: true`
+- "All applicants must have a Unique Entity Identifier (UEI)." → `uei_required: true`
+- "All materials produced under this award must comply with the Plain Writing Act
+  of 2010 (5 U.S.C. 301)." → `plain_writing_act: true`
+- "All electronic deliverables must conform to Section 508 of the Rehabilitation Act." → `section_508: true`
+- "Recipients are subject to the requirements of 2 CFR Part 200 (Uniform Guidance)." → `cfr_200: true`
+- "Organizations expending $750,000 or more in federal awards in a fiscal year are
+  subject to the Single Audit Act." → `single_audit: true`
+- "By signing the application, the applicant certifies that it will comply with the
+  lobbying restrictions in 31 U.S.C. 1352 (Byrd Amendment)." → `lobbying_restrictions: true`
+
+Resulting extraction:
 ```json
 "compliance_flags": {
   "sam_gov_required": true,
@@ -223,6 +273,11 @@ corresponding keyword or citation is detected.
   "lobbying_restrictions": true
 }
 ```
+
+For a typical private foundation RFP, all seven flags are `false` — foundations do not
+impose federal compliance requirements. If any flag is unexpectedly `true` on a foundation
+RFP, verify the source text before accepting the extraction; it may indicate that the
+foundation is re-granting federal funds and the document is a hybrid.
 
 ---
 
@@ -282,21 +337,37 @@ chronological order (most recent event first).
 **Type:** array of strings
 
 Extraction gaps, ambiguities, or concerns that require human review before downstream
-skills consume this map. The extractor sets risk flags automatically for:
+skills consume this map. An empty array `[]` means no extraction gaps were detected
+automatically; it does not mean the map is complete or correct.
 
-- `"evaluation_criteria extraction returned 0 items — manual review needed"`
-- `"sections extraction returned 0 items — manual review needed"`
-- `"deadline not parsed — manual review needed"`
+### Canonical risk-flag strings emitted by the extractor
 
-Grant writers may add additional flags during the HITL review step. An empty array
-`[]` means no extraction gaps were detected; it does not mean the map is complete
-or correct.
+The extractor (`rfp_extractor.py`) emits the following strings verbatim when the
+corresponding condition is detected. Downstream skills and tests match on these exact
+strings — do not paraphrase them when adding flags programmatically:
+
+| Condition | Canonical flag string |
+|---|---|
+| `evaluation_criteria[]` is empty after extraction | `"evaluation_criteria extraction returned 0 items — manual review needed"` |
+| `sections[]` is empty or contains only the fallback entry | `"sections extraction returned 0 items — manual review needed"` |
+| Deadline could not be parsed from the document | `"deadline not parsed — manual review needed"` |
+| Eligibility section heading not found | `"eligibility section not found — manual review needed"` |
+
+The eligibility flag is set by the extractor when no heading matching the eligibility
+pattern is found and the `verdict_rationale` falls back to the not-detected message.
+This flag is not emitted by `_build_risk_flags` but may be added by the grant writer
+during the HITL review step.
+
+Grant writers may append free-text flags during HITL review. Any entry in `risk_flags`
+— whether set by the extractor or by a human reviewer — triggers mandatory HITL review
+before the map may be passed to any downstream skill. The policy is: one flag = full stop.
 
 **Example:**
 ```json
 "risk_flags": [
   "sections extraction returned 0 items — manual review needed",
-  "Eligibility section not detected; verify organization budget ceiling"
+  "eligibility section not found — manual review needed",
+  "Funder type could not be determined; 990-PF review recommended"
 ]
 ```
 

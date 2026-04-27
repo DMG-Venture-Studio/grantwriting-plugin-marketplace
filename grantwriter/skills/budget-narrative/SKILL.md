@@ -60,7 +60,7 @@ Invoke this skill when the user says any of the following:
 
 ## Delegation to Upstream Skills
 
-**Delegate all xlsx file I/O to the upstream `xlsx` skill.** This skill does not
+Delegate xlsx file I/O to the upstream `xlsx` skill. This skill does not
 reinvent xlsx reading, writing, or formula conventions. The upstream `xlsx` skill
 bakes in non-obvious correctness patterns that this skill inherits by reference:
 

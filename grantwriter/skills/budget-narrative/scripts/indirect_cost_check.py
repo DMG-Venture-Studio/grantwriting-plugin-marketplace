@@ -18,53 +18,13 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
 
-def check_indirect(
-    direct_base: float,
-    rate: float,
-    computed_indirect: float,
-    nicra: bool,
-) -> tuple[int, list[str], list[str]]:
-    """Validate indirect cost arithmetic.
-
-    Returns (exit_code, findings, warnings).
-    exit_code: 0 = OK, 1 = arithmetic discrepancy.
-    findings: list of error strings (non-empty means exit 1).
-    warnings: list of advisory strings (do not affect exit code).
-    """
-    findings: list[str] = []
-    warnings: list[str] = []
-
-    expected = round(direct_base * rate, 2)
-    diff = abs(expected - computed_indirect)
-
-    if diff > 1.0:
-        findings.append(
-            f"arithmetic_discrepancy: expected indirect cost "
-            f"${expected:,.2f} (${direct_base:,.2f} x {rate:.4f}) but "
-            f"declared ${computed_indirect:,.2f}; discrepancy is ${diff:,.2f}"
-        )
-
-    if not nicra:
-        de_minimis_rate = 0.10
-        if rate <= de_minimis_rate:
-            warnings.append(
-                f"NOTE: rate {rate:.2%} is at or below the 2 CFR 200.414 de minimis "
-                f"rate of 10%. Organizations without a NICRA may apply the de minimis "
-                f"rate without further documentation. Consider adding --nicra if a "
-                f"federally negotiated rate agreement is on file."
-            )
-        else:
-            warnings.append(
-                f"NOTE: rate {rate:.2%} exceeds the 2 CFR 200.414 de minimis rate "
-                f"of 10% but --nicra was not set. Rates above 10% require a federally "
-                f"negotiated indirect cost rate agreement (NICRA) or a pass-through "
-                f"entity-approved rate. Provide NICRA documentation with this budget."
-            )
-
-    exit_code = 1 if findings else 0
-    return exit_code, findings, warnings
+from _budget_utils import check_indirect_arithmetic, de_minimis_warning  # noqa: E402
 
 
 def main() -> int:
@@ -90,21 +50,19 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    exit_code, findings, warnings = check_indirect(
+    expected, findings = check_indirect_arithmetic(
         direct_base=args.direct_base,
         rate=args.rate,
         computed_indirect=args.computed_indirect,
-        nicra=args.nicra,
     )
 
-    expected = round(args.direct_base * args.rate, 2)
     print(
         f"Indirect check: base=${args.direct_base:,.2f}, rate={args.rate:.4f}, "
         f"expected=${expected:,.2f}, declared=${args.computed_indirect:,.2f}"
     )
 
-    for warning in warnings:
-        print(warning)
+    if not args.nicra:
+        print(de_minimis_warning(args.rate))
 
     if findings:
         for finding in findings:

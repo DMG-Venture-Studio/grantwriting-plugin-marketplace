@@ -20,51 +20,14 @@ Exit codes:
 from __future__ import annotations
 
 import argparse
-import difflib
-import re
 import sys
 from pathlib import Path
 
-# Match explicit [CLAIM: ...] annotations
-_EXPLICIT_CLAIM = re.compile(r"\[CLAIM:\s*([^\]]+)\]", re.IGNORECASE)
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
 
-# Match bare numeric claims: number (with optional comma grouping) + unit word
-_NUMERIC_UNIT = re.compile(
-    r"\b(\d{1,3}(?:,\d{3})*|\d+)"
-    r"\s+"
-    r"(families|youth|people|participants|residents|individuals|clients|"
-    r"children|adults|seniors|households|students|staff|volunteers|members|"
-    r"patients|programs|sites|years|months|weeks|days|hours|percent|%)",
-    re.IGNORECASE,
-)
-
-
-def _extract_claims(text: str) -> list[str]:
-    """Extract both explicit [CLAIM: ...] and bare numeric claims from text."""
-    claims: list[str] = []
-
-    # Explicit annotations
-    for m in _EXPLICIT_CLAIM.finditer(text):
-        claims.append(m.group(1).strip())
-
-    # Bare numeric claims
-    for m in _NUMERIC_UNIT.finditer(text):
-        claims.append(m.group(0).strip())
-
-    # Deduplicate while preserving order
-    seen: set[str] = set()
-    result = []
-    for c in claims:
-        key = c.lower()
-        if key not in seen:
-            seen.add(key)
-            result.append(c)
-    return result
-
-
-def _claim_present(claim: str, text: str) -> bool:
-    """Check whether claim text appears in the after-text (case-insensitive)."""
-    return claim.lower() in text.lower()
+from _tone_utils import claims_dropped, extract_claims, render_diff_md  # noqa: E402
 
 
 def build_diff(before_text: str, after_text: str, strict_claims: bool) -> tuple[str, list[str], int]:
@@ -75,51 +38,9 @@ def build_diff(before_text: str, after_text: str, strict_claims: bool) -> tuple[
         dropped  — list of dropped claim strings
         exit_code — 0 or 1
     """
-    before_lines = before_text.splitlines(keepends=True)
-    after_lines = after_text.splitlines(keepends=True)
-
-    raw_diff = list(difflib.unified_diff(
-        before_lines,
-        after_lines,
-        fromfile="BEFORE",
-        tofile="AFTER",
-    ))
-
-    claims = _extract_claims(before_text)
-    dropped = [c for c in claims if not _claim_present(c, after_text)]
-
-    # Build Markdown output
-    lines_out: list[str] = ["# Tone Shift Diff\n\n"]
-
-    if dropped:
-        lines_out.append("## Dropped Claims\n\n")
-        for claim in dropped:
-            lines_out.append(f"- WARNING: claim dropped: {claim}\n")
-        lines_out.append("\n")
-
-    lines_out.append("## Line-by-Line Changes\n\n")
-    lines_out.append("```diff\n")
-
-    if raw_diff:
-        for line in raw_diff:
-            lines_out.append(line)
-    else:
-        lines_out.append("(no changes)\n")
-
-    lines_out.append("```\n")
-
-    if dropped:
-        lines_out.append("\n## Claim Preservation Report\n\n")
-        lines_out.append(f"**{len(dropped)} claim(s) dropped** from BEFORE that do not appear in AFTER:\n\n")
-        for claim in dropped:
-            lines_out.append(f"- `{claim}` — WARNING: claim dropped\n")
-        if strict_claims:
-            lines_out.append(
-                "\n> STRICT MODE: build fails because claims were dropped. "
-                "Restore the missing claims before replacing the draft.\n"
-            )
-
-    diff_md = "".join(lines_out)
+    claims = extract_claims(before_text)
+    dropped = claims_dropped(claims, after_text)
+    diff_md = render_diff_md(before_text, after_text, dropped, strict_claims)
     exit_code = 1 if (dropped and strict_claims) else 0
     return diff_md, dropped, exit_code
 

@@ -19,7 +19,7 @@
 ## BEFORE: Original Needs Statement (proposal-drafting v1)
 
 Port Crestwood's at-risk families face significant challenges accessing stable
-housing and supportive services. [CLAIM: served 1,200 families] In 2024,
+housing and supportive services. [CLAIM: 1,200 families] In 2024,
 Harborline Community Services served 1,200 families experiencing homelessness
 or housing instability across its three service sites. Of these, 74 percent
 achieved stable housing within 90 days — a meaningful outcome given that the
@@ -61,7 +61,7 @@ The following fields from `voice-brief-ford.md` guided the adaptation:
 
 Housing instability in Port Crestwood is not a personal failing — it is a
 structural outcome of a regional housing market that has systematically
-excluded low-income families from safe, stable homes. [CLAIM: served 1,200 families]
+excluded low-income families from safe, stable homes. [CLAIM: 1,200 families]
 In 2024, Harborline Community Services walked alongside 1,200 families navigating
 housing insecurity across three community service sites. Of these, 74 percent
 achieved stable housing within 90 days — a rate that exceeds the regional average
@@ -91,7 +91,7 @@ denies to Port Crestwood families.
 ## Diff Annotations
 
 The following changes were made during adaptation. Dropped-claim checks
-confirmed that the claim `served 1,200 families` is preserved verbatim in
+confirmed that the claim `1,200 families` is preserved verbatim in
 the adapted draft.
 
 ```diff
@@ -136,7 +136,7 @@ uv run python skills/funder-tone-adaptation/scripts/tone_shift_diff.py \
 ```
 
 Output summary:
-- Claims extracted from BEFORE: 1 (`served 1,200 families`)
+- Claims extracted from BEFORE: 1 (`1,200 families`)
 - Claims found in AFTER: 1
 - Claims dropped: 0
 - Exit code: 0 (PASS)

@@ -13,16 +13,26 @@ import re
 # Claim extraction regexes
 # ---------------------------------------------------------------------------
 
-# Match explicit [CLAIM: ...] annotations
+# Match explicit [CLAIM: ...] annotations — captures the inner text
 _EXPLICIT_CLAIM = re.compile(r"\[CLAIM:\s*([^\]]+)\]", re.IGNORECASE)
 
-# Match bare numeric claims: number (with optional comma grouping) + unit word
+# Match bare numeric claims: integer or decimal number + unit word
+# Covers: "1,200 families", "74 percent", "2.1 percent", "18 FTE", "4 part-time"
 _NUMERIC_UNIT = re.compile(
-    r"\b(\d{1,3}(?:,\d{3})*|\d+)"
+    r"\b(\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)"
     r"\s+"
     r"(families|youth|people|participants|residents|individuals|clients|"
     r"children|adults|seniors|households|students|staff|volunteers|members|"
-    r"patients|programs|sites|years|months|weeks|days|hours|percent|%)",
+    r"patients|programs|sites|years|months|weeks|days|hours|"
+    r"FTE|fellows|interns|counties|"
+    r"part-time|full-time|"
+    r"percent|%|dollars)\b",
+    re.IGNORECASE,
+)
+
+# Match dollar amounts: $125,000  /  $1.5 million  /  $250 thousand
+_DOLLAR_AMOUNT = re.compile(
+    r"\$\d{1,3}(?:,\d{3})*(?:\.\d+)?(?:\s+(?:million|thousand|billion))?",
     re.IGNORECASE,
 )
 
@@ -32,19 +42,22 @@ _NUMERIC_UNIT = re.compile(
 # ---------------------------------------------------------------------------
 
 def extract_claims(text: str) -> list[str]:
-    """Extract both explicit [CLAIM: ...] and bare numeric claims from text."""
-    claims: list[str] = []
+    """Extract explicit [CLAIM: ...], bare numeric, and dollar-amount claims from text."""
+    explicit = [m.group(1).strip() for m in _EXPLICIT_CLAIM.finditer(text)]
+    numeric = [m.group(0).strip() for m in _NUMERIC_UNIT.finditer(text)]
+    dollars = [m.group(0).strip() for m in _DOLLAR_AMOUNT.finditer(text)]
 
-    for m in _EXPLICIT_CLAIM.finditer(text):
-        claims.append(m.group(1).strip())
+    # Suppress numeric/dollar matches that are substrings of an explicit claim
+    # (prevents double-counting when [CLAIM: 1,200 families] also fires numeric rule)
+    all_auto = numeric + dollars
+    filtered = [n for n in all_auto if not any(n in e for e in explicit)]
 
-    for m in _NUMERIC_UNIT.finditer(text):
-        claims.append(m.group(0).strip())
+    combined = explicit + filtered
 
     # Deduplicate while preserving order
     seen: set[str] = set()
-    result = []
-    for c in claims:
+    result: list[str] = []
+    for c in combined:
         key = c.lower()
         if key not in seen:
             seen.add(key)
@@ -92,6 +105,8 @@ def render_diff_md(before_text: str, after_text: str, dropped: list[str], strict
     if raw_diff:
         for line in raw_diff:
             lines_out.append(line)
+        if not lines_out[-1].endswith("\n"):
+            lines_out.append("\n")
     else:
         lines_out.append("(no changes)\n")
 

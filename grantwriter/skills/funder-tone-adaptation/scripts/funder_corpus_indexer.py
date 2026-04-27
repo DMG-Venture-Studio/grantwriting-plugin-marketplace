@@ -54,6 +54,15 @@ _PUNCT_TABLE = str.maketrans("", "", string.punctuation)
 _SENT_SPLIT = re.compile(r"[.!?]+\s+")
 
 
+def _strip_frontmatter(text: str) -> str:
+    """Remove YAML frontmatter (---...---) from the start of a document."""
+    if text.startswith("---"):
+        end = text.find("\n---", 3)
+        if end != -1:
+            return text[end + 4:]
+    return text
+
+
 def _tokenize(text: str) -> list[str]:
     """Lowercase, strip punctuation, split on whitespace, filter stopwords and short tokens."""
     lowered = text.lower()
@@ -107,6 +116,7 @@ def build_index(corpus_dir: Path, top_n: int) -> dict:
         except OSError:
             continue
 
+        text = _strip_frontmatter(text)
         tokens = _tokenize(text)
         freq.update(tokens)
         total_words += len(text.split())

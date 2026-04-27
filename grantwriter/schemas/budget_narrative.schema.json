@@ -3,7 +3,160 @@
   "$id": "https://grantvine.dev/schemas/budget_narrative.schema.json",
   "title": "BudgetNarrative",
   "type": "object",
-  "required": [],
-  "properties": {},
-  "additionalProperties": false
+  "required": [
+    "program_ref",
+    "funder_ref",
+    "cost_principle",
+    "version",
+    "created_at",
+    "total_direct_costs",
+    "total_indirect_costs",
+    "total_budget",
+    "indirect_cost_calc",
+    "line_items",
+    "reconciliation_status",
+    "reconciliation_findings"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "program_ref": {
+      "type": "string",
+      "description": "OKB program id this budget narrative is associated with."
+    },
+    "funder_ref": {
+      "type": "string",
+      "description": "OKB funder profile id this budget narrative is submitted to."
+    },
+    "cost_principle": {
+      "type": "string",
+      "enum": ["2cfr200_federal", "foundation_standard", "custom"],
+      "description": "Cost principle framework governing allowability of costs."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Semver version of this budget narrative document."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 datetime when this budget narrative was created."
+    },
+    "total_direct_costs": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Sum of all direct cost line items."
+    },
+    "total_indirect_costs": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Computed indirect costs."
+    },
+    "total_budget": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Total budget: total_direct_costs + total_indirect_costs."
+    },
+    "indirect_cost_calc": {
+      "type": "object",
+      "required": ["direct_base", "rate", "computed_indirect", "nicra_rate"],
+      "additionalProperties": false,
+      "properties": {
+        "direct_base": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Direct cost base used for indirect rate calculation."
+        },
+        "rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Indirect cost rate as a decimal (0..1)."
+        },
+        "computed_indirect": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Declared computed indirect cost: direct_base * rate."
+        },
+        "nicra_rate": {
+          "type": "boolean",
+          "description": "True if rate is from a federally negotiated indirect cost rate agreement (NICRA)."
+        }
+      }
+    },
+    "line_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "line_id",
+          "category",
+          "description",
+          "amount",
+          "narrative",
+          "referenced_in_program_narrative",
+          "unallowable_flag",
+          "cfr_citation"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "line_id": {
+            "type": "string",
+            "description": "Unique identifier for this line item within the budget."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "personnel",
+              "fringe_benefits",
+              "travel",
+              "equipment",
+              "supplies",
+              "contractual",
+              "other_direct",
+              "indirect"
+            ],
+            "description": "2 CFR 200 object class category for this line item."
+          },
+          "description": {
+            "type": "string",
+            "description": "Human-readable description of the line item as it appears in the spreadsheet."
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Dollar amount for this line item."
+          },
+          "narrative": {
+            "type": "string",
+            "description": "Prose justification linking this line item to a program activity."
+          },
+          "referenced_in_program_narrative": {
+            "type": "boolean",
+            "description": "True if the reconciliation script found this line referenced in the narrative document."
+          },
+          "unallowable_flag": {
+            "type": "boolean",
+            "description": "True if this line item matches an unallowable cost keyword."
+          },
+          "cfr_citation": {
+            "type": ["string", "null"],
+            "description": "2 CFR 200 citation if unallowable_flag is true, otherwise null."
+          }
+        }
+      }
+    },
+    "reconciliation_status": {
+      "type": "string",
+      "enum": ["clean", "discrepancies", "pending"],
+      "description": "Overall reconciliation status after running budget_reconciliation.py."
+    },
+    "reconciliation_findings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of reconciliation finding strings. Empty array if status is clean."
+    }
+  }
 }

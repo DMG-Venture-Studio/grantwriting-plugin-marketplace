@@ -328,4 +328,4 @@ external_factors:
 | skill-transfer-to-daily-life | unverified | Social-emotional outcomes may be survey artifacts, not real behavior change |
 | mentor-network-persists | unverified | Long-term workforce benefits may not materialize if relationships end at program close |
 | families-engage | unverified | Family reinforcement benefits lost if guardian attendance is low |
-| community-social-capital | unverified | Impact-level community effects not measurable without longitudinal tracking |
+| relationships-extend-beyond-program | unverified | Impact-level community effects not measurable without longitudinal tracking |

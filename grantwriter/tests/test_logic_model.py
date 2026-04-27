@@ -163,6 +163,38 @@ class TestValidatorFailsDanglingCrossLink:
             f"Expected finding about dangling activity id. Got:\n{combined}"
         )
 
+    def test_validator_fails_on_dangling_driven_by_outputs(self, tmp_path: Path) -> None:
+        """An outcome with driven_by_outputs pointing at a nonexistent output id must FAIL validation."""
+        # Build a minimal logic model with a dangling driven_by_outputs reference
+        model = {
+            "program_ref": "test-program",
+            "framework": "kellogg",
+            "version": "0.1.0",
+            "created_at": "2026-04-15T00:00:00Z",
+            "inputs": [{"id": "i1", "text": "input", "assumptions": []}],
+            "activities": [{"id": "a1", "text": "activity", "assumptions": []}],
+            "outputs": [{"id": "o1", "text": "output", "assumptions": [], "produced_by_activities": ["a1"]}],
+            "outcomes": {
+                "short_term": [{
+                    "id": "s1", "text": "short term outcome", "assumptions": [],
+                    "driven_by_outputs": ["nonexistent-output-id"]
+                }],
+                "medium_term": [{"id": "m1", "text": "medium", "assumptions": []}],
+                "long_term": [{"id": "l1", "text": "long", "assumptions": []}],
+            },
+            "impact": [{"id": "imp1", "text": "impact", "assumptions": []}],
+            "theory_of_change_narrative": "Inputs lead to activities lead to outputs lead to outcomes lead to impact.",
+            "external_factors": [],
+        }
+        model_path = tmp_path / "bad.json"
+        model_path.write_text(json.dumps(model))
+        result = subprocess.run(
+            ["uv", "run", "python", str(SCRIPTS_DIR / "logic_model_validator.py"), str(model_path)],
+            capture_output=True, text=True, cwd=PLUGIN_ROOT,
+        )
+        assert result.returncode == 1, result.stdout
+        assert "nonexistent-output-id" in result.stdout or "driven_by_outputs" in result.stdout
+
 
 # ---------------------------------------------------------------------------
 # Test 4: Validator fails when an outcome subtype is missing

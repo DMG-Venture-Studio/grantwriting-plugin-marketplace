@@ -118,6 +118,10 @@ outcomes:
           text: Increased post-secondary aspiration, absent removal of financial and systemic barriers, translates into actual enrollment or credentialing activity.
           evidence_ref: null
           strength: unverified
+        - id: mentor-network-persists
+          text: Mentor relationships persist beyond program close — durable enough to provide ongoing support during post-secondary transitions.
+          evidence_ref: null
+          strength: unverified
 impact:
   - id: economic-opportunity
     text: Youth served by the program achieve improved economic outcomes — higher rates of employment, credential attainment, and income stability — relative to comparable peers without mentoring.

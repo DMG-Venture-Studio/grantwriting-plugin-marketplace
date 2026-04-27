@@ -1,6 +1,6 @@
 """assumption_extractor.py — Extract and audit named assumptions from a LogicModel document.
 
-CLI:  python assumption_extractor.py <file.yaml|file.json> [--json] [--strict]
+CLI:  python assumption_extractor.py <file.yaml|file.json|file.md> [--json] [--strict]
 
 Exit 0 = every column item has at least one named assumption.
 Exit 1 = one or more items have an empty assumptions array.
@@ -22,46 +22,11 @@ import json
 import sys
 from pathlib import Path
 
-import yaml
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
 
-STRENGTH_VALUES = ("well-supported", "plausible", "unverified")
-
-
-def _extract_content(text: str) -> str:
-    """If text starts with YAML frontmatter (---...---), return just the frontmatter block.
-    Supports .md files with YAML frontmatter."""
-    if not text.startswith("---"):
-        return text
-    end = text.find("\n---", 3)
-    if end == -1:
-        return text
-    return text[3:end]
-
-
-def _load_file(path: Path) -> dict:
-    """Load JSON or YAML; try JSON first, fall back to YAML.
-    Supports .md files with YAML frontmatter by stripping the frontmatter block."""
-    text = path.read_text(encoding="utf-8")
-    try:
-        return json.loads(text)
-    except json.JSONDecodeError:
-        pass
-    content = _extract_content(text)
-    return yaml.safe_load(content)
-
-
-def _iter_items(model: dict):
-    """Yield (column_label, item_dict) for every column item in the model."""
-    for col in ("inputs", "activities", "outputs", "impact"):
-        for item in model.get(col, []) or []:
-            if isinstance(item, dict):
-                yield col, item
-    outcomes = model.get("outcomes") or {}
-    if isinstance(outcomes, dict):
-        for sub in ("short_term", "medium_term", "long_term"):
-            for item in outcomes.get(sub, []) or []:
-                if isinstance(item, dict):
-                    yield f"outcomes.{sub}", item
+from _logic_utils import STRENGTH_VALUES, iter_items, load_file  # noqa: E402
 
 
 def extract(path: Path, strict: bool = False) -> dict:
@@ -77,7 +42,7 @@ def extract(path: Path, strict: bool = False) -> dict:
         "exit_code": int,
       }
     """
-    model = _load_file(path)
+    model = load_file(path)
     if not isinstance(model, dict):
         return {
             "error": "top-level value must be an object",
@@ -95,7 +60,7 @@ def extract(path: Path, strict: bool = False) -> dict:
     total_items = 0
     dist: dict[str, int] = dict.fromkeys(STRENGTH_VALUES, 0)
 
-    for col, item in _iter_items(model):
+    for col, item in iter_items(model):
         total_items += 1
         item_id = item.get("id", "<unknown>")
         assumptions = item.get("assumptions", []) or []
@@ -117,9 +82,7 @@ def extract(path: Path, strict: bool = False) -> dict:
                         "assumption_id": assum.get("id", "<unknown>"),
                     })
 
-    exit_code = 0
-    if unnamed_items:
-        exit_code = 1
+    exit_code = 1 if unnamed_items else 0
     if strict and unverified_assumptions:
         exit_code = 1
 
@@ -137,7 +100,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="Extract and audit named assumptions from a LogicModel document."
     )
-    parser.add_argument("file", type=Path, help="Path to a .yaml or .json logic model file")
+    parser.add_argument("file", type=Path, help="Path to a .yaml, .json, or .md logic model file")
     parser.add_argument(
         "--json", dest="as_json", action="store_true",
         help="Emit machine-readable JSON report to stdout",
@@ -154,7 +117,6 @@ def main() -> int:
         print(json.dumps(report, indent=2))
         return report["exit_code"]
 
-    # Human-readable output
     for entry in report.get("unnamed_items", []):
         print(f"UNNAMED_ASSUMPTION: {entry['column']}/{entry['item_id']}: assumptions array is empty")
 
@@ -173,8 +135,7 @@ def main() -> int:
         f"plausible={dist.get('plausible', 0)} "
         f"unverified={dist.get('unverified', 0)}"
     )
-    unnamed_count = len(report.get("unnamed_items", []))
-    print(f"Items with no assumptions: {unnamed_count}")
+    print(f"Items with no assumptions: {len(report.get('unnamed_items', []))}")
 
     return report["exit_code"]
 

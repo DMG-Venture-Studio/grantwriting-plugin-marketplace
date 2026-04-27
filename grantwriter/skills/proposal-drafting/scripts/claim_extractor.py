@@ -27,71 +27,23 @@ import re
 import sys
 from pathlib import Path
 
-# ---------------------------------------------------------------------------
-# Patterns
-# ---------------------------------------------------------------------------
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(_SCRIPTS_DIR))
 
-_NUMERIC_UNIT_WORDS = (
-    r"(?:families|family|youth|young people|students|clients|participants|"
-    r"residents|individuals|people|patients|households|organizations|"
-    r"volunteers|mentors|mentees|children|adults|seniors|members|"
-    r"staff|employees|programs|sites|schools|hours|sessions|days|weeks|"
-    r"months|years|dollars|percent|%|grants|awards|proposals|matches)"
+from _drafting_utils import (  # noqa: E402
+    ATTRIBUTION_TRIGGERS,
+    NUMERIC_PATTERN,
+    OKB_CITED_PATTERN,
+    RATE_PATTERN,
+    TEMPORAL_PATTERN,
+    VAGUE_QUANT_PATTERN,
+    claim_priority,
+    extract_okb_ref,
+    has_okb_citation,
+    strip_markdown_keep_okb,
+    strip_okb_annotations,
+    tokenize_sentences,
 )
-_NUMERIC_PATTERN = re.compile(
-    r"\b(\d{1,3}(?:,\d{3})*|\d+)\s*" + _NUMERIC_UNIT_WORDS,
-    re.IGNORECASE,
-)
-
-_TEMPORAL_PATTERN = re.compile(
-    r"\b(?:in|since|as of|by|from|through|until|starting|beginning)\s+(\d{4})\b",
-    re.IGNORECASE,
-)
-
-_RATE_PATTERN = re.compile(
-    r"\b\d+(?:\.\d+)?\s*(?:%|percent)\b",
-    re.IGNORECASE,
-)
-
-_ATTRIBUTION_TRIGGERS = re.compile(
-    r"\b(?:research shows?|studies? (?:show|suggest|indicate|find|demonstrate)|"
-    r"data (?:show|indicate|suggest)|evidence (?:shows?|suggests?|indicates?)|"
-    r"according to|has been shown|proven to|demonstrated to|"
-    r"nationally[,\s]+\w+|literature (?:shows?|suggests?))\b",
-    re.IGNORECASE,
-)
-
-_OKB_CITED_PATTERN = re.compile(r"\[OKB-CITED:\s*([^\]]+)\]")
-
-_VAGUE_QUANT_PATTERN = re.compile(
-    r"\b(?:decades? of (?:experience|service|work)|"
-    r"years? of (?:experience|service|work|expertise)|"
-    r"long(?:-|\s)standing|long history|extensive experience|"
-    r"proven track record|many years)\b",
-    re.IGNORECASE,
-)
-
-
-def _strip_markdown_keep_okb(text: str) -> str:
-    """Remove Markdown formatting but preserve [OKB-CITED: ...] annotations."""
-    text = re.sub(r"```[\s\S]*?```", " ", text)
-    text = re.sub(r"`[^`]+`", " ", text)
-    text = re.sub(r"^#{1,6}\s+", "", text, flags=re.MULTILINE)
-    text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
-    text = re.sub(r"\*{1,3}|_{1,3}", "", text)
-    # Keep [OKB-CITED: ...] intact — do NOT strip
-    return text
-
-
-def _strip_okb_annotations(text: str) -> str:
-    """Remove [OKB-CITED: ...] from display text."""
-    return _OKB_CITED_PATTERN.sub("", text).strip()
-
-
-def _tokenize_sentences(text: str) -> list[str]:
-    """Split text into sentences on .!? boundaries."""
-    sentences = re.split(r"(?<=[.!?])\s+", text.strip())
-    return [s.strip() for s in sentences if s.strip()]
 
 
 def _deduplicate(claims: list[dict]) -> list[dict]:
@@ -113,7 +65,7 @@ def extract_claims(text: str) -> list[dict]:
     on the same line as (or immediately following) a claim sentence. Then
     sentence-tokenize each line and apply claim detection.
     """
-    clean = _strip_markdown_keep_okb(text)
+    clean = strip_markdown_keep_okb(text)
     lines = clean.splitlines()
     claims: list[dict] = []
 
@@ -122,72 +74,61 @@ def extract_claims(text: str) -> list[dict]:
         if not line:
             continue
 
-        # Detect OKB annotation on this line
-        has_okb = bool(_OKB_CITED_PATTERN.search(line))
-        okb_ref = None
-        if has_okb:
-            m = _OKB_CITED_PATTERN.search(line)
-            okb_ref = m.group(1).strip() if m else None
+        has_okb = has_okb_citation(line)
+        okb_ref = extract_okb_ref(line) if has_okb else None
 
-        # Sentence-tokenize the line (minus OKB annotation for matching purposes)
-        line_for_sentences = line
-        sentences = _tokenize_sentences(line_for_sentences)
+        sentences = tokenize_sentences(line)
 
         for sentence in sentences:
-            # Skip sentences that are purely OKB annotation
             if re.match(r"^\[OKB-CITED:", sentence.strip()):
                 continue
 
-            display = _strip_okb_annotations(sentence).strip()
+            display = strip_okb_annotations(sentence).strip()
             if not display:
                 continue
 
             # 1. Numeric claims (numbers + unit words)
-            if _NUMERIC_PATTERN.search(sentence):
-                priority = "should_verify" if has_okb else "must_verify"
+            if NUMERIC_PATTERN.search(sentence):
                 claims.append({
                     "claim": display,
                     "claim_type": "numeric",
                     "candidate_source": okb_ref,
-                    "priority": priority,
+                    "priority": claim_priority(has_okb),
                 })
                 continue
 
             # 2. Rate/percentage claims
-            if _RATE_PATTERN.search(sentence):
-                priority = "should_verify" if has_okb else "must_verify"
+            if RATE_PATTERN.search(sentence):
                 claims.append({
                     "claim": display,
                     "claim_type": "numeric",
                     "candidate_source": okb_ref,
-                    "priority": priority,
+                    "priority": claim_priority(has_okb),
                 })
                 continue
 
             # 3. Temporal claims
-            if _TEMPORAL_PATTERN.search(sentence):
-                priority = "should_verify" if has_okb else "must_verify"
+            if TEMPORAL_PATTERN.search(sentence):
                 claims.append({
                     "claim": display,
                     "claim_type": "temporal",
                     "candidate_source": okb_ref,
-                    "priority": priority,
+                    "priority": claim_priority(has_okb),
                 })
                 continue
 
             # 4. Attribution/factual claims
-            if _ATTRIBUTION_TRIGGERS.search(sentence):
-                priority = "should_verify" if has_okb else "must_verify"
+            if ATTRIBUTION_TRIGGERS.search(sentence):
                 claims.append({
                     "claim": display,
                     "claim_type": "attribution",
                     "candidate_source": okb_ref,
-                    "priority": priority,
+                    "priority": claim_priority(has_okb),
                 })
                 continue
 
             # 5. Vague quantitative claims
-            if _VAGUE_QUANT_PATTERN.search(sentence):
+            if VAGUE_QUANT_PATTERN.search(sentence):
                 claims.append({
                     "claim": display,
                     "claim_type": "factual",
@@ -198,9 +139,7 @@ def extract_claims(text: str) -> list[dict]:
 
             # 6. Pure OKB-cited sentence (no other match above)
             if has_okb:
-                # Only emit if the sentence itself has substantive claim content
-                # (not just the annotation residue)
-                stripped = _strip_okb_annotations(sentence).strip()
+                stripped = strip_okb_annotations(sentence).strip()
                 if len(stripped.split()) > 3:
                     claims.append({
                         "claim": stripped,

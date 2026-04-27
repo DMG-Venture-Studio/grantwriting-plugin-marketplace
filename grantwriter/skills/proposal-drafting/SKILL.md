@@ -65,7 +65,9 @@ proceeding.
 
 Use this pattern when a RequirementsMap from `rfp-analysis` is available. It produces the
 most rubric-aligned drafts because every structural decision is anchored to documented
-funder requirements.
+funder requirements. The trade-off is that heavy anchoring to the RequirementsMap can
+produce prose that is accurate but dry — prioritize accuracy over vividness when funder
+scoring criteria are explicit and weighted.
 
 Structure the drafting context as follows:
 
@@ -103,7 +105,10 @@ Structure the drafting context as follows:
 - State the section type, approximate word target, and any available rubric criteria.
 - Request the draft, followed by a self-score against each rubric criterion.
 
-Run the same three post-processing scripts as in Pattern 1.
+Run the same three post-processing scripts as in Pattern 1. The trade-off with this
+pattern is that persona-driven drafts are more vivid and persuasive but are more prone
+to drifting from OKB facts — flag any sentence whose claim is not traceable to a specific
+OKB entity id before presenting the draft at the HITL gate.
 
 ## Anti-Deficit Framing Rules
 
@@ -120,6 +125,17 @@ in HUD CFR 578.3, "underserved populations" in HRSA grant guidance) may be used 
 eligibility sections where required by the funder's application format. When using a
 regulatory term, add a note in the draft: `[REGULATORY TERM: cite the specific regulation]`
 so the reviewer understands the context.
+
+**Regulatory-necessity exception.** Some deficit phrases appear verbatim in funder
+language — for example, "at-risk youth" is used in HUD CoC NOFOs and federal
+continuum-of-care reporting requirements, and "underserved populations" appears throughout
+HRSA grant guidance. When the deficit phrase is the funder's own term drawn from the NOFO,
+authorizing legislation, or CFR definition section, document the citation explicitly and
+use the funder's term once in the eligibility or definitions section with a footnote or
+bracketed note (e.g., `[REGULATORY TERM: HUD CFR 578.3]`) pointing to context language
+elsewhere in the proposal that reframes the population using asset-based framing. Do not
+substitute a paraphrase in a section where the funder's scoring rubric expects the exact
+regulatory term — doing so can create an eligibility mismatch that reviewers flag.
 
 See `references/deficit-framing-avoidance.md` for the full substitution table, parsing
 contract, and guidance on when regulatory exceptions apply.
@@ -178,6 +194,9 @@ drafts (it affects both Plain Writing Act compliance and program officer readabi
 For federal applications, active voice and shorter sentences are the primary levers for
 FK grade reduction. Passive voice and polysyllabic nominalization ("the implementation of
 evidence-based programmatic interventions") are the primary causes of over-target scores.
+Long sentences with multiple clauses joined by "and", "but", or semicolons inflate the
+FK grade quickly — break them into two shorter sentences before running the score check
+rather than rewriting them after the fact, which often introduces new errors.
 
 ## Hand-off
 
@@ -226,6 +245,12 @@ The HITL gate cannot be bypassed if any of the following conditions remain open:
    block accept unless the user explicitly overrides, citing regulatory necessity.
 3. **Missing required schema fields.** The SectionDraft must pass schema validation
    (`schemas/section_draft.schema.json`) before being presented for accept.
+
+Override workflow: if the user explicitly overrides a deficit-framing flag — for example,
+citing regulatory necessity for a HUD CoC term — the override note is recorded as a new
+entry in `claims_needing_verification[]` with `claim_type: "factual"` and
+`priority: "should_verify"`, so that the `funder-tone-adaptation` skill in the next stage
+knows the term is intentional and does not re-flag or paraphrase it during voice alignment.
 
 Revision workflow: the user selects Revise, provides specific guidance, and the draft
 returns to the top of this skill's instruction loop. After revision, re-run all three

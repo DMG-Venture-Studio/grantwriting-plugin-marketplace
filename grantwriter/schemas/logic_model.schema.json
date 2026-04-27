@@ -2,8 +2,212 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://grantvine.dev/schemas/logic_model.schema.json",
   "title": "LogicModel",
+  "description": "Five-column W.K. Kellogg-style logic model with named assumptions and a theory-of-change narrative.",
   "type": "object",
-  "required": [],
-  "properties": {},
-  "additionalProperties": false
+  "required": [
+    "program_ref",
+    "framework",
+    "version",
+    "created_at",
+    "inputs",
+    "activities",
+    "outputs",
+    "outcomes",
+    "impact",
+    "theory_of_change_narrative",
+    "external_factors"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "program_ref": {
+      "type": "string",
+      "description": "OKB Program id (kebab-case, matches programs/<id>.yaml)",
+      "minLength": 1
+    },
+    "framework": {
+      "type": "string",
+      "enum": ["kellogg", "wk_kellogg", "layered", "custom"],
+      "description": "Logic-model framework variant in use"
+    },
+    "version": {
+      "type": "string",
+      "description": "Semver string for this logic model document",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "created_at": {
+      "type": "string",
+      "description": "ISO 8601 creation timestamp",
+      "format": "date-time"
+    },
+    "inputs": {
+      "type": "array",
+      "description": "Resources the program needs to operate",
+      "items": { "$ref": "#/definitions/ColumnItem" }
+    },
+    "activities": {
+      "type": "array",
+      "description": "What the program does with its inputs",
+      "items": { "$ref": "#/definitions/ColumnItem" }
+    },
+    "outputs": {
+      "type": "array",
+      "description": "Direct, countable products of activities",
+      "items": { "$ref": "#/definitions/OutputItem" }
+    },
+    "outcomes": {
+      "type": "object",
+      "description": "Changes in knowledge, skills, attitudes, or conditions — tiered by horizon",
+      "required": ["short_term", "medium_term", "long_term"],
+      "additionalProperties": false,
+      "properties": {
+        "short_term": {
+          "type": "array",
+          "description": "Outcomes expected within 1–2 years",
+          "items": { "$ref": "#/definitions/OutcomeItem" }
+        },
+        "medium_term": {
+          "type": "array",
+          "description": "Outcomes expected within 3–5 years",
+          "items": { "$ref": "#/definitions/OutcomeItem" }
+        },
+        "long_term": {
+          "type": "array",
+          "description": "Outcomes expected within 5–10 years",
+          "items": { "$ref": "#/definitions/OutcomeItem" }
+        }
+      }
+    },
+    "impact": {
+      "type": "array",
+      "description": "Broad, long-horizon community or systemic changes the program contributes to",
+      "items": { "$ref": "#/definitions/ColumnItem" }
+    },
+    "theory_of_change_narrative": {
+      "type": "string",
+      "description": "Paragraph-level prose linking the five columns causally, with every causal arrow paired with a named assumption",
+      "minLength": 1
+    },
+    "external_factors": {
+      "type": "array",
+      "description": "Context conditions the program does not control but which affect outcomes (housing market, policy environment, etc.)",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "definitions": {
+    "Assumption": {
+      "type": "object",
+      "description": "A named assumption that underlies a causal claim",
+      "required": ["id", "text", "evidence_ref", "strength"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Kebab-case identifier, e.g. 'landlords-will-mediate'",
+          "pattern": "^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$"
+        },
+        "text": {
+          "type": "string",
+          "description": "Full sentence stating the assumption",
+          "minLength": 1
+        },
+        "evidence_ref": {
+          "type": ["string", "null"],
+          "description": "Citation or OKB reference supporting the assumption; null if unverified"
+        },
+        "strength": {
+          "type": "string",
+          "enum": ["well-supported", "plausible", "unverified"],
+          "description": "Confidence in the assumption: well-supported = multiple peer-reviewed studies; plausible = practitioner consensus or single study; unverified = logical but no empirical grounding"
+        }
+      }
+    },
+    "ColumnItem": {
+      "type": "object",
+      "description": "A single cell in the inputs, activities, or impact column",
+      "required": ["id", "text", "assumptions"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Kebab-case identifier unique within this logic model",
+          "pattern": "^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$"
+        },
+        "text": {
+          "type": "string",
+          "description": "Short description of the item (1–2 sentences)",
+          "minLength": 1
+        },
+        "assumptions": {
+          "type": "array",
+          "description": "Named assumptions that this item depends on",
+          "items": { "$ref": "#/definitions/Assumption" }
+        }
+      }
+    },
+    "OutputItem": {
+      "type": "object",
+      "description": "A direct, countable product of activities; optionally cross-linked to producing activities",
+      "required": ["id", "text", "assumptions"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Kebab-case identifier",
+          "pattern": "^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$"
+        },
+        "text": {
+          "type": "string",
+          "description": "Short description",
+          "minLength": 1
+        },
+        "assumptions": {
+          "type": "array",
+          "description": "Named assumptions",
+          "items": { "$ref": "#/definitions/Assumption" }
+        },
+        "produced_by_activities": {
+          "type": "array",
+          "description": "Optional list of activity ids that produce this output",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "OutcomeItem": {
+      "type": "object",
+      "description": "A change in knowledge, skills, attitudes, or conditions; optionally cross-linked to outputs that drive it",
+      "required": ["id", "text", "assumptions"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Kebab-case identifier",
+          "pattern": "^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$"
+        },
+        "text": {
+          "type": "string",
+          "description": "Short description",
+          "minLength": 1
+        },
+        "assumptions": {
+          "type": "array",
+          "description": "Named assumptions",
+          "items": { "$ref": "#/definitions/Assumption" }
+        },
+        "driven_by_outputs": {
+          "type": "array",
+          "description": "Optional list of output ids that drive this outcome",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
 }

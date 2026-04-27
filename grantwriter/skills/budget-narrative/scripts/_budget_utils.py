@@ -21,44 +21,60 @@ _CHECKLIST_PATH = _SKILL_DIR / "references" / "unallowable-costs-checklist.md"
 
 # Fallback inline table if the file is absent (keeps tests self-contained)
 _FALLBACK_UNALLOWABLE = [
-    ("alcohol", "2 CFR 200.423"),
-    ("lobbying", "2 CFR 200.450"),
-    ("entertainment", "2 CFR 200.438"),
-    ("fines", "2 CFR 200.441"),
-    ("penalties", "2 CFR 200.441"),
-    ("donations", "2 CFR 200.434"),
-    ("bad debt", "2 CFR 200.426"),
+    {"keyword": "alcohol", "cfr_citation": "2 CFR 200.423", "why": ""},
+    {"keyword": "lobbying", "cfr_citation": "2 CFR 200.450", "why": ""},
+    {"keyword": "entertainment", "cfr_citation": "2 CFR 200.438", "why": ""},
+    {"keyword": "fines", "cfr_citation": "2 CFR 200.441", "why": ""},
+    {"keyword": "penalties", "cfr_citation": "2 CFR 200.441", "why": ""},
+    {"keyword": "donations", "cfr_citation": "2 CFR 200.434", "why": ""},
+    {"keyword": "bad debt", "cfr_citation": "2 CFR 200.426", "why": ""},
 ]
 
 
-def load_unallowable() -> list[tuple[str, str]]:
+def load_unallowable() -> list[dict]:
     """Parse the unallowable-costs-checklist.md table.
 
     Expects a Markdown table with columns: keyword | cfr_citation | why_unallowable
-    Returns list of (keyword_lower, cfr_citation) tuples.
+    Returns list of dicts with keys: keyword (lowercased), cfr_citation, why.
     Falls back to _FALLBACK_UNALLOWABLE if the file is missing or unparseable.
+
+    Column positions are resolved by header name, not by index, so inserting a
+    column into the checklist table will not silently produce wrong citations.
     """
     if not _CHECKLIST_PATH.exists():
         return _FALLBACK_UNALLOWABLE
 
-    entries: list[tuple[str, str]] = []
+    rows: list[dict] = []
     text = _CHECKLIST_PATH.read_text(encoding="utf-8")
+    headers: dict[str, int] | None = None
     for line in text.splitlines():
         line = line.strip()
         if not line.startswith("|"):
             continue
-        parts = [p.strip() for p in line.strip("|").split("|")]
-        if len(parts) < 2:
+        # Skip alignment/separator rows (only contain |, -, :, space)
+        if all(c in "|-: " for c in line):
             continue
-        keyword = parts[0].lower()
-        citation = parts[1]
-        # Skip header row and separator rows
-        if not keyword or keyword.startswith("-") or keyword == "keyword":
+        parts = [c.strip() for c in line.strip("|").split("|")]
+        if headers is None:
+            headers = {h.lower(): i for i, h in enumerate(parts)}
             continue
-        if citation and not citation.startswith("-"):
-            entries.append((keyword, citation))
+        if "keyword" not in headers or "cfr_citation" not in headers:
+            continue
+        kw_idx = headers["keyword"]
+        cf_idx = headers["cfr_citation"]
+        wh_idx = headers.get("why_unallowable", -1)
+        if kw_idx >= len(parts) or cf_idx >= len(parts):
+            continue
+        keyword = parts[kw_idx].lower()
+        if not keyword:
+            continue
+        rows.append({
+            "keyword": keyword,
+            "cfr_citation": parts[cf_idx],
+            "why": parts[wh_idx] if 0 <= wh_idx < len(parts) else "",
+        })
 
-    return entries if entries else _FALLBACK_UNALLOWABLE
+    return rows if rows else _FALLBACK_UNALLOWABLE
 
 
 # ---------------------------------------------------------------------------
@@ -94,6 +110,11 @@ def parse_budget_sheet(xlsx_path: Path) -> tuple[list[dict], float | None]:
     """
     # Pass 1: formula pass — find total row and read D/E
     wb_f = openpyxl.load_workbook(str(xlsx_path), data_only=False)
+    if "Budget" not in wb_f.sheetnames:
+        raise ValueError(
+            f"Workbook must contain a sheet named 'Budget' (found: {wb_f.sheetnames}). "
+            "Rename your sheet or use --sheet to specify."
+        )
     ws_f = wb_f["Budget"]
 
     total_row_idx: int | None = None
@@ -174,11 +195,19 @@ def compute_totals_discrepancy(
     """Return (computed_sum, findings) for arithmetic total check.
 
     computed_sum: sum of all line item amounts (D*E).
-    findings: non-empty if total_cell_value differs from computed_sum by > $1.
+    findings: non-empty if total_cell_value differs from computed_sum by > $1,
+      OR if total_cell_value is None (unevaluated formula) — emits an
+      arithmetic_warning rather than a hard arithmetic_discrepancy.
     """
     computed_sum = round(sum(item["amount"] for item in line_items), 2)
     findings: list[str] = []
-    if total_cell_value is not None:
+    if total_cell_value is None:
+        findings.append(
+            f"arithmetic_warning: TOTAL cell contains an unevaluated formula. "
+            f"Re-open the workbook in Excel/Sheets and confirm the cached total "
+            f"matches the line-item sum (computed: ${computed_sum:,.2f}) before submission."
+        )
+    else:
         diff = abs(total_cell_value - computed_sum)
         if diff > 1.0:
             findings.append(

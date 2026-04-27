@@ -96,8 +96,9 @@ def _build_simple_narrative(path: Path, content: str) -> None:
 class TestReconciliationPassesCleanPair:
     def test_reconciliation_passes_clean_pair(self) -> None:
         """Given the bundled federal-budget.xlsx + federal-budget-narrative.md,
-        budget_reconciliation.py exits 0 with 'clean' status and no findings.
-        Every line item must be referenced; totals must match; no unallowables.
+        budget_reconciliation.py exits 0 with 'clean' status and no hard findings.
+        Every line item must be referenced; no unallowables. An arithmetic_warning
+        for the unevaluated formula TOTAL cell is expected and does not affect status.
         """
         assert FEDERAL_XLSX.exists(), f"Example not found: {FEDERAL_XLSX}"
         assert FEDERAL_NARRATIVE.exists(), f"Example not found: {FEDERAL_NARRATIVE}"
@@ -118,8 +119,13 @@ class TestReconciliationPassesCleanPair:
             f"Expected status 'clean', got {report['reconciliation_status']!r}.\n"
             f"Findings: {report['reconciliation_findings']}"
         )
-        assert report["reconciliation_findings"] == [], (
-            f"Expected no findings, got: {report['reconciliation_findings']}"
+        # Only arithmetic_warning findings are allowed (not hard failures)
+        hard_findings = [
+            f for f in report["reconciliation_findings"]
+            if not f.startswith("arithmetic_warning")
+        ]
+        assert hard_findings == [], (
+            f"Expected no hard findings, got: {hard_findings}"
         )
         # All 12 lines should be referenced
         unreferenced = [
@@ -389,4 +395,117 @@ class TestIndirectCostCheckWarnsDeMinimusProxy:
         # Should still confirm arithmetic is OK
         assert "OK" in combined, (
             f"Expected 'OK' confirmation even with de minimis warning. Got:\n{combined}"
+        )
+
+
+# ---------------------------------------------------------------------------
+# Test 8 (C-1): Formula TOTAL cell emits arithmetic_warning, status stays clean
+# ---------------------------------------------------------------------------
+
+class TestReconciliationWarnsOnUnverifiableTotal:
+    def test_reconciliation_warns_on_unverifiable_total(self) -> None:
+        """Formula-driven TOTAL cell produces an arithmetic_warning finding
+        but reconciliation_status remains 'clean' (warning is not a hard failure).
+        """
+        assert FEDERAL_XLSX.exists(), f"Example not found: {FEDERAL_XLSX}"
+        assert FEDERAL_NARRATIVE.exists(), f"Example not found: {FEDERAL_NARRATIVE}"
+
+        result = _run(RECONCILIATION, str(FEDERAL_XLSX), str(FEDERAL_NARRATIVE))
+
+        assert result.returncode == 0, (
+            f"Expected exit 0 (arithmetic_warning is not a hard failure), "
+            f"got {result.returncode}.\nstdout: {result.stdout}\nstderr: {result.stderr}"
+        )
+
+        out = json.loads(result.stdout)
+        assert any("arithmetic_warning" in f for f in out["reconciliation_findings"]), (
+            f"Expected arithmetic_warning finding; got {out['reconciliation_findings']}"
+        )
+        assert out["reconciliation_status"] == "clean", (
+            f"Expected status 'clean' with only an arithmetic_warning; "
+            f"got {out['reconciliation_status']!r}"
+        )
+
+
+# ---------------------------------------------------------------------------
+# Test 9 (C-2): Indirect costs included in total_budget for federal example
+# ---------------------------------------------------------------------------
+
+class TestReconciliationIncludesIndirectInTotal:
+    def test_reconciliation_includes_indirect_in_total(self) -> None:
+        """Federal example must include indirect costs in total_budget.
+        Expected: total_direct=210000, total_indirect=23100, total_budget=233100.
+        """
+        assert FEDERAL_XLSX.exists(), f"Example not found: {FEDERAL_XLSX}"
+        assert FEDERAL_NARRATIVE.exists(), f"Example not found: {FEDERAL_NARRATIVE}"
+
+        result = _run(RECONCILIATION, str(FEDERAL_XLSX), str(FEDERAL_NARRATIVE))
+
+        out = json.loads(result.stdout)
+        assert out["total_indirect_costs"] > 0, (
+            f"Expected indirect > 0; got {out['total_indirect_costs']}"
+        )
+        assert out["total_budget"] == pytest.approx(
+            out["total_direct_costs"] + out["total_indirect_costs"], abs=1.0
+        ), (
+            f"total_budget should equal direct + indirect; "
+            f"got direct={out['total_direct_costs']} "
+            f"indirect={out['total_indirect_costs']} "
+            f"total={out['total_budget']}"
+        )
+        assert out["total_direct_costs"] == pytest.approx(210000.0, abs=1.0), (
+            f"Expected total_direct_costs=210000; got {out['total_direct_costs']}"
+        )
+        assert out["total_indirect_costs"] == pytest.approx(23100.0, abs=1.0), (
+            f"Expected total_indirect_costs=23100; got {out['total_indirect_costs']}"
+        )
+        assert out["total_budget"] == pytest.approx(233100.0, abs=1.0), (
+            f"Expected total_budget=233100; got {out['total_budget']}"
+        )
+
+
+# ---------------------------------------------------------------------------
+# Test 10 (I-3): --nicra flag suppresses de minimis advisory
+# ---------------------------------------------------------------------------
+
+class TestIndirectCostCheckNicraFlagSuppressesDeMinimusWarning:
+    def test_indirect_cost_check_nicra_flag_suppresses_de_minimis_warning(self) -> None:
+        """An organization with NICRA at 11% should pass without a de-minimis advisory."""
+        result = _run(
+            INDIRECT_CHECK,
+            "--direct-base", "210000",
+            "--rate", "0.11",
+            "--computed-indirect", "23100",
+            "--nicra",
+        )
+        assert result.returncode == 0, result.stderr
+        combined = result.stdout + result.stderr
+        assert "de minimis" not in combined.lower(), (
+            f"Expected no de minimis advisory with --nicra; got:\n{combined}"
+        )
+
+
+# ---------------------------------------------------------------------------
+# Test 11 (I-4): Missing 'Budget' sheet produces a clear error, not a KeyError
+# ---------------------------------------------------------------------------
+
+class TestReconciliationClearErrorOnMissingBudgetSheet:
+    def test_reconciliation_clear_error_on_missing_budget_sheet(self, tmp_path: Path) -> None:
+        """A workbook without a 'Budget' sheet must produce a clear error, not a KeyError."""
+        wb = openpyxl.Workbook()
+        wb.active.title = "Wrong"
+        bad_xlsx = tmp_path / "bad.xlsx"
+        wb.save(str(bad_xlsx))
+        narrative = tmp_path / "narr.md"
+        narrative.write_text("# Empty\n", encoding="utf-8")
+
+        result = _run(RECONCILIATION, str(bad_xlsx), str(narrative))
+
+        assert result.returncode != 0, (
+            f"Expected non-zero exit for missing Budget sheet; got 0.\n"
+            f"stdout: {result.stdout}\nstderr: {result.stderr}"
+        )
+        err_out = result.stderr + result.stdout
+        assert "Budget" in err_out and "sheet" in err_out.lower(), (
+            f"Expected clear error mentioning 'Budget' and 'sheet'; got:\n{err_out}"
         )

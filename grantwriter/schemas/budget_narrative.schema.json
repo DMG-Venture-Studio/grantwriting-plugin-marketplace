@@ -129,7 +129,7 @@
           },
           "narrative": {
             "type": "string",
-            "description": "Prose justification linking this line item to a program activity."
+            "description": "Prose justification linking this line to a program activity. Populated by the AI drafting layer (proposal-drafting), not by budget_reconciliation.py — the reconciliation script emits an empty string here as a placeholder for the AI to fill."
           },
           "referenced_in_program_narrative": {
             "type": "boolean",

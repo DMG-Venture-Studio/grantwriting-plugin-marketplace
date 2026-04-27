@@ -107,12 +107,13 @@ def strip_markdown(text: str) -> str:
     return text
 
 
-def flesch_kincaid_grade(text: str) -> float:
+def flesch_kincaid_grade(text: str) -> float | None:
     """Compute the Flesch-Kincaid Grade Level for the given text.
 
     Formula: 0.39 * (words/sentences) + 11.8 * (syllables/words) - 15.59
 
-    Returns 0.0 if the text contains no words or sentences.
+    Returns None if the text contains fewer than 5 prose words (not enough
+    content to compute a meaningful reading level).
     """
     clean = strip_markdown(text)
     sentences = tokenize_sentences(clean)
@@ -121,8 +122,8 @@ def flesch_kincaid_grade(text: str) -> float:
     n_sentences = len(sentences)
     n_words = len(words)
 
-    if n_sentences == 0 or n_words == 0:
-        return 0.0
+    if n_sentences == 0 or n_words < 5:
+        return None
 
     n_syllables = sum(count_syllables(w) for w in words)
 
@@ -213,7 +214,7 @@ def score_criteria(rubric: dict, draft_text: str, max_evidence_chars: int = 200)
 
         matched = 0
         for kw in keywords:
-            pattern = r"\b" + re.escape(kw.replace("-", r"[\-\s]?")) + r"\b"
+            pattern = r"\b" + re.escape(kw) + r"\b"
             if re.search(pattern, draft_lower):
                 matched += 1
 
@@ -223,7 +224,7 @@ def score_criteria(rubric: dict, draft_text: str, max_evidence_chars: int = 200)
         quoted = ""
         for sent in sentences:
             sent_lower = sent.lower()
-            if any(re.search(r"\b" + re.escape(kw.replace("-", r"[\-\s]?")) + r"\b", sent_lower)
+            if any(re.search(r"\b" + re.escape(kw) + r"\b", sent_lower)
                    for kw in keywords):
                 quoted = sent.strip()[:max_evidence_chars]
                 break
@@ -252,24 +253,33 @@ def score_criteria(rubric: dict, draft_text: str, max_evidence_chars: int = 200)
 # ---------------------------------------------------------------------------
 
 def detect_deficit_framing(draft_text: str, avoidance_pairs: list[tuple[str, str]]) -> list[dict]:
-    """Detect deficit-framing phrases in the draft and emit flags with offsets."""
-    flags: list[dict] = []
-    draft_lower = draft_text.lower()
+    """Detect deficit-framing phrases in the draft and emit flags with offsets.
 
-    for avoid, replacement in avoidance_pairs:
-        avoid_lower = avoid.lower()
-        start = 0
-        while True:
-            idx = draft_lower.find(avoid_lower, start)
-            if idx == -1:
-                break
+    Longer phrases are matched first so that "at-risk youth" produces a single
+    flag rather than two overlapping flags ("at-risk youth" + "at-risk").
+    Any subsequent match whose span overlaps an already-emitted flag is skipped.
+    """
+    flags: list[dict] = []
+    occupied: list[tuple[int, int]] = []  # (start, end) of already-emitted flags
+
+    # Build a lookup from phrase -> replacement, sorted longest-first
+    table: dict[str, str] = {avoid: replacement for avoid, replacement in avoidance_pairs}
+    sorted_phrases = sorted(table.keys(), key=len, reverse=True)
+
+    for phrase in sorted_phrases:
+        replacement = table[phrase]
+        for match in re.finditer(re.escape(phrase), draft_text, flags=re.IGNORECASE):
+            start, end = match.start(), match.end()
+            if any(s <= start < e or s < end <= e for s, e in occupied):
+                continue
             flags.append({
-                "phrase": draft_text[idx: idx + len(avoid)],
-                "start_offset": idx,
+                "phrase": match.group(),
+                "start_offset": start,
                 "suggested_replacement": replacement,
             })
-            start = idx + len(avoid)
+            occupied.append((start, end))
 
+    flags.sort(key=lambda f: f["start_offset"])
     return flags
 
 

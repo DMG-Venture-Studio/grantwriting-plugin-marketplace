@@ -25,11 +25,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
 _SCRIPTS_DIR = Path(__file__).resolve().parent
-sys.path.insert(0, str(_SCRIPTS_DIR))
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
 
 from _drafting_utils import flesch_kincaid_grade  # noqa: E402
 
@@ -59,6 +61,25 @@ def main() -> int:
 
     grade = flesch_kincaid_grade(text)
     target = args.target_grade if args.target_grade is not None else _DEFAULT_TARGET_FEDERAL
+
+    if grade is None:
+        word_count = len(re.findall(r"[a-zA-Z]+(?:'[a-zA-Z]+)*", text))
+        print(
+            "WARNING: draft has fewer than 5 prose words; cannot compute reading level",
+            file=sys.stderr,
+        )
+        if args.json_output:
+            result = {
+                "flesch_kincaid_grade": None,
+                "target_max": target,
+                "meets_target": False,
+                "word_count": word_count,
+            }
+            print(json.dumps(result))
+        else:
+            print("FK Grade: N/A  [FAIL] (draft has fewer than 5 prose words)")
+        return 1
+
     meets = grade <= target
 
     if args.json_output:

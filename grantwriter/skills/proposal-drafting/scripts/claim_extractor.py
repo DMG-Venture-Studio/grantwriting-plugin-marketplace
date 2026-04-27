@@ -28,7 +28,8 @@ import sys
 from pathlib import Path
 
 _SCRIPTS_DIR = Path(__file__).resolve().parent
-sys.path.insert(0, str(_SCRIPTS_DIR))
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
 
 from _drafting_utils import (  # noqa: E402
     ATTRIBUTION_TRIGGERS,
@@ -58,6 +59,41 @@ def _deduplicate(claims: list[dict]) -> list[dict]:
     return result
 
 
+def _has_okb_citation_for_line(lines: list[str], line_idx: int) -> bool:
+    """Check if line ``line_idx`` itself or the next non-empty line is an OKB annotation.
+
+    The next non-empty line qualifies only when it is a *standalone* annotation
+    (starts with ``[OKB-CITED:`` and ends with ``]``) with no other text on that
+    line — matching the convention used in the example files.
+    """
+    if "[OKB-CITED:" in lines[line_idx]:
+        return True
+    for j in range(line_idx + 1, min(line_idx + 3, len(lines))):
+        s = lines[j].strip()
+        if not s:
+            continue
+        if s.startswith("[OKB-CITED:") and s.endswith("]"):
+            return True
+        # Any other content interrupts the look-ahead
+        return False
+    return False
+
+
+def _get_okb_ref_for_line(lines: list[str], line_idx: int) -> str | None:
+    """Return the OKB reference ID for line ``line_idx`` or its next-line annotation."""
+    ref = extract_okb_ref(lines[line_idx])
+    if ref:
+        return ref
+    for j in range(line_idx + 1, min(line_idx + 3, len(lines))):
+        s = lines[j].strip()
+        if not s:
+            continue
+        if s.startswith("[OKB-CITED:") and s.endswith("]"):
+            return extract_okb_ref(s)
+        return None
+    return None
+
+
 def extract_claims(text: str) -> list[dict]:
     """Extract all verifiable claims from draft text.
 
@@ -69,13 +105,13 @@ def extract_claims(text: str) -> list[dict]:
     lines = clean.splitlines()
     claims: list[dict] = []
 
-    for line in lines:
+    for line_idx, line in enumerate(lines):
         line = line.strip()
         if not line:
             continue
 
-        has_okb = has_okb_citation(line)
-        okb_ref = extract_okb_ref(line) if has_okb else None
+        has_okb = _has_okb_citation_for_line(lines, line_idx)
+        okb_ref = _get_okb_ref_for_line(lines, line_idx) if has_okb else None
 
         sentences = tokenize_sentences(line)
 

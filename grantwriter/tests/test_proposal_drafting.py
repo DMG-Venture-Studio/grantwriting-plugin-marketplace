@@ -8,6 +8,10 @@ Tests:
   5. test_claim_extractor_pulls_numeric_claims
   6. test_claim_extractor_categorizes_priority
   7. test_deficit_framing_flag_detection
+  8. test_self_score_handles_hyphenated_keywords  (C1 regression)
+  9. test_reading_level_check_fails_on_empty_draft  (I1 regression)
+  10. test_deficit_framing_no_double_count_overlapping_phrases  (I2 regression)
+  11. test_claim_extractor_next_line_okb_annotation  (I3 regression)
 """
 from __future__ import annotations
 
@@ -325,3 +329,78 @@ class TestClaimExtractor:
             assert isinstance(flag.get("start_offset"), int), (
                 f"Flag missing integer start_offset: {flag}"
             )
+
+
+# ---------------------------------------------------------------------------
+# Regression tests (fixes C1, I1, I2, I3)
+# ---------------------------------------------------------------------------
+
+class TestRegressions:
+    def test_self_score_handles_hyphenated_keywords(self, tmp_path: Path) -> None:
+        """C1: A draft containing 'evidence-based' must produce non-zero score for the Approach criterion."""
+        rubric_path = tmp_path / "rubric.json"
+        rubric_path.write_text(json.dumps({
+            "rubric_id": "test",
+            "scale": "100-point",
+            "criteria": [{"name": "Approach", "max": 35, "keywords": ["evidence-based", "methodology"]}]
+        }))
+        draft_path = tmp_path / "draft.md"
+        draft_path.write_text("# Approach\n\nWe use evidence-based methodology validated by peer-reviewed research.\n")
+        out_path = tmp_path / "out.json"
+        result = subprocess.run(
+            ["uv", "run", "python", str(SCRIPTS_DIR / "self_score.py"),
+             "--rubric", str(rubric_path), "--draft", str(draft_path), "--out", str(out_path)],
+            capture_output=True, text=True, cwd=PLUGIN_ROOT,
+        )
+        assert result.returncode == 0, result.stderr
+        score = json.loads(out_path.read_text())["rubric_self_score"][0]
+        assert score["score"] > 0, f"hyphenated keyword 'evidence-based' should match; got {score}"
+
+    def test_reading_level_check_fails_on_empty_draft(self, tmp_path: Path) -> None:
+        """I1: Empty draft should fail the reading-level gate with exit code 1."""
+        draft = tmp_path / "empty.md"
+        draft.write_text("")
+        result = subprocess.run(
+            ["uv", "run", "python", str(SCRIPTS_DIR / "reading_level_check.py"),
+             "--draft", str(draft), "--target-grade", "99", "--json"],
+            capture_output=True, text=True, cwd=PLUGIN_ROOT,
+        )
+        assert result.returncode == 1, f"empty draft should fail the gate; got exit {result.returncode}"
+
+    def test_deficit_framing_no_double_count_overlapping_phrases(self, tmp_path: Path) -> None:
+        """I2: 'at-risk youth' should produce exactly 1 flag, not 2 (no overlap with 'at-risk')."""
+        draft = tmp_path / "overlap_draft.md"
+        draft.write_text("Our program serves at-risk youth in the community.")
+        out = tmp_path / "overlap_score.json"
+        result = subprocess.run(
+            ["uv", "run", "python", str(SCRIPTS_DIR / "self_score.py"),
+             "--rubric", str(RUBRIC_JSON), "--draft", str(draft), "--out", str(out)],
+            capture_output=True, text=True, cwd=PLUGIN_ROOT,
+        )
+        assert result.returncode == 0, result.stderr
+        flags = json.loads(out.read_text())["deficit_framing_flags"]
+        at_risk_flags = [f for f in flags if "at-risk" in f["phrase"].lower()]
+        assert len(at_risk_flags) == 1, (
+            f"Expected exactly 1 flag for 'at-risk youth' (not 2 overlapping flags); got: {at_risk_flags}"
+        )
+
+    def test_claim_extractor_next_line_okb_annotation(self, tmp_path: Path) -> None:
+        """I3: OKB annotation on the next line should classify the claim as should_verify."""
+        draft = tmp_path / "next_line_okb.md"
+        draft.write_text(
+            "We served 450 youth through our mentoring program.\n"
+            "[OKB-CITED: program-data-2024]\n"
+        )
+        out = tmp_path / "next_line_claims.json"
+        result = subprocess.run(
+            ["uv", "run", "python", str(SCRIPTS_DIR / "claim_extractor.py"),
+             "--draft", str(draft), "--out", str(out)],
+            capture_output=True, text=True, cwd=PLUGIN_ROOT,
+        )
+        assert result.returncode == 0, result.stderr
+        claims = json.loads(out.read_text())
+        numeric = [c for c in claims if "450" in c["claim"]]
+        assert numeric, f"Expected claim containing '450'; got: {claims}"
+        assert numeric[0]["priority"] == "should_verify", (
+            f"Claim with next-line OKB annotation should be should_verify; got {numeric[0]['priority']}"
+        )

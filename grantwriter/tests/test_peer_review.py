@@ -6,6 +6,7 @@ Tests:
   3. test_rubric_score_persona_difference        — federal overall_score < foundation overall_score
   4. test_rubric_score_emits_prioritized_revisions — sub-60% criteria get must_fix / should_fix entries
   5. test_rubric_score_overall_within_max        — overall_score <= overall_max == sum(per_criterion max)
+  6. test_rubric_score_warns_on_zero_coverage    — zero-coverage draft warns + prepends [zero-coverage]
 """
 from __future__ import annotations
 
@@ -130,6 +131,10 @@ class TestRubricScorePersonaDifference:
         federal_score = federal_memo["overall_score"]
         foundation_score = foundation_memo["overall_score"]
 
+        assert federal_score > 0, (
+            "test fixture must produce non-zero federal score; "
+            "otherwise persona-difference invariant is vacuous"
+        )
         assert federal_score < foundation_score, (
             f"Expected federal overall_score ({federal_score}) < "
             f"foundation overall_score ({foundation_score}). "
@@ -226,3 +231,34 @@ class TestRubricScoreOverallWithinMax:
         assert overall_score == computed_score, (
             f"overall_score ({overall_score}) != sum of per_criterion scores ({computed_score})."
         )
+
+
+# ---------------------------------------------------------------------------
+# Test 6: zero-coverage draft warns and prepends [zero-coverage] to tone_summary
+# ---------------------------------------------------------------------------
+
+SCRIPTS_DIR = SKILL_DIR / "scripts"
+
+
+class TestRubricScoreZeroCoverage:
+    def test_rubric_score_warns_on_zero_coverage(self, tmp_path: Path) -> None:
+        """Zero-coverage draft must warn and prepend zero-coverage marker to tone_summary."""
+        rubric_path = tmp_path / "rubric.json"
+        rubric_path.write_text(json.dumps({
+            "rubric_id": "test",
+            "scale": "100-point",
+            "criteria": [{"name": "Need", "max": 25, "keywords": ["zzznotinanydraft"]}]
+        }))
+        draft_path = tmp_path / "draft.md"
+        draft_path.write_text("# Empty draft\n\nNothing about the topic.\n")
+        out_path = tmp_path / "memo.json"
+        result = subprocess.run(
+            ["uv", "run", "python", str(SCRIPTS_DIR / "rubric_score.py"),
+             "--rubric", str(rubric_path), "--draft", str(draft_path),
+             "--persona", "skeptical_federal_po", "--funder-ref", "test", "--out", str(out_path)],
+            capture_output=True, text=True, cwd=str(PLUGIN_ROOT),
+        )
+        assert result.returncode == 0
+        assert "zero keyword coverage" in result.stderr.lower()
+        memo = json.loads(out_path.read_text())
+        assert memo["tone_summary"].startswith("[zero-coverage]")

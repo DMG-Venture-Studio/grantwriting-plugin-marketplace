@@ -92,6 +92,20 @@ def build_memo(
     prioritized_revisions = build_prioritized_revisions(per_criterion, criteria)
     tone_summary = PERSONA_TONE_TEMPLATES.get(persona, PERSONA_TONE_TEMPLATES["custom"])
 
+    # C1: warn when zero coverage collapses the persona-difference invariant
+    if overall_score == 0 and overall_max > 0:
+        print(
+            "WARNING: zero keyword coverage on this draft; persona-difference invariant does not apply",
+            file=sys.stderr,
+        )
+        tone_summary = f"[zero-coverage] {tone_summary}"
+
+    # I1: strip private keys (prefixed with "_") before serializing
+    clean_per_criterion = [
+        {k: v for k, v in entry.items() if not k.startswith("_")}
+        for entry in per_criterion
+    ]
+
     memo: dict = {
         "persona": persona,
         "funder_ref": funder_ref,
@@ -99,7 +113,7 @@ def build_memo(
         "version": SCHEMA_VERSION,
         "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "draft_ref": draft_ref,
-        "per_criterion_scores": per_criterion,
+        "per_criterion_scores": clean_per_criterion,
         "overall_score": overall_score,
         "overall_max": overall_max,
         "prioritized_revisions": prioritized_revisions,

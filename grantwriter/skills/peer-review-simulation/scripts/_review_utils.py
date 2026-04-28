@@ -17,7 +17,7 @@ _DRAFTING_SCRIPTS = _PLUGIN_ROOT / "skills" / "proposal-drafting" / "scripts"
 if str(_DRAFTING_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_DRAFTING_SCRIPTS))
 
-from _drafting_utils import score_criteria, tokenize_sentences  # noqa: E402
+from _drafting_utils import tokenize_sentences  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -111,6 +111,16 @@ def score_criterion_with_persona(
     max_pts = criterion.get("max", 0)
     keywords = criterion.get("keywords", [])
 
+    if not isinstance(max_pts, (int, float)):
+        return {
+            "criterion": name if name else "<unnamed>",
+            "score": 0,
+            "max": 0,
+            "quoted_passages": [f"[Invalid rubric: 'max' must be numeric, got {type(max_pts).__name__}]"],
+            "assessment": "Cannot score: criterion 'max' is not a number.",
+            "_missed_keywords": [],
+        }
+
     if not keywords:
         return {
             "criterion": name,
@@ -118,6 +128,7 @@ def score_criterion_with_persona(
             "max": max_pts,
             "quoted_passages": ["No keywords defined; criterion cannot be scored automatically."],
             "assessment": "No keywords defined for this criterion.",
+            "_missed_keywords": [],
         }
 
     draft_lower = draft_text.lower()
@@ -169,6 +180,7 @@ def score_criterion_with_persona(
         "max": max_pts,
         "quoted_passages": passages,
         "assessment": assessment,
+        "_missed_keywords": missed_kws,
     }
 
 
@@ -206,16 +218,7 @@ def build_prioritized_revisions(per_criterion: list[dict], rubric_criteria: list
         if pct >= REVISION_THRESHOLD:
             continue
 
-        all_kws = kw_by_name.get(criterion, [])
-        # Identify missed keywords by checking assessment text
-        # (simpler: re-derive from assessment)
-        if "weaker on" in entry["assessment"]:
-            missed_part = entry["assessment"].split("weaker on")[-1]
-            missed_kws = [kw.strip().rstrip(".") for kw in missed_part.split(",")]
-        elif "None of the expected" in entry["assessment"]:
-            missed_kws = all_kws
-        else:
-            missed_kws = []
+        missed_kws = entry.get("_missed_keywords", kw_by_name.get(criterion, []))
 
         if missed_kws:
             revision_text = (

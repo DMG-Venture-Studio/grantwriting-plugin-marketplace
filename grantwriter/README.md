@@ -92,14 +92,23 @@ Two hooks run automatically on every Claude Code tool invocation within this plu
 
 ## Installation
 
-```
-cc --plugin-dir ./grantwriter
-```
-
-Development setup:
+This plugin is distributed via the `grantvine` marketplace. Inside Claude Code:
 
 ```
-cd grantwriter
+/plugin marketplace add DMG-Venture-Studio/grantwriting-plugin-marketplace
+/plugin install grantwriter@grantvine
+```
+
+To test a local checkout against an unpublished branch, point the marketplace at a local path:
+
+```
+/plugin marketplace add /path/to/grantvine_npo
+/plugin install grantwriter@grantvine
+```
+
+Development setup (run from the `grantwriter/` directory):
+
+```
 uv sync
 uv run pytest
 ```

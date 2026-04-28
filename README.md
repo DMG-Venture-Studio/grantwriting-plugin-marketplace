@@ -39,10 +39,18 @@ uv run python scripts/validate_plugin.py      # confirm structural invariants
 bash scripts/e2e-dryrun.sh                    # end-to-end smoke
 ```
 
-Install locally as a Claude Code plugin:
+Install from this marketplace inside Claude Code:
 
-```bash
-cc --plugin-dir ./grantwriter
+```
+/plugin marketplace add DMG-Venture-Studio/grantwriting-plugin-marketplace
+/plugin install grantwriter@grantvine
+```
+
+To test a local checkout before publishing changes:
+
+```
+/plugin marketplace add /path/to/grantvine_npo
+/plugin install grantwriter@grantvine
 ```
 
 ## Layout

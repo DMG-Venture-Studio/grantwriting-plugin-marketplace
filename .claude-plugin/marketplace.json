@@ -1,0 +1,19 @@
+{
+  "name": "grantvine",
+  "owner": {
+    "name": "DMG Venture Studio",
+    "url": "https://github.com/DMG-Venture-Studio"
+  },
+  "plugins": [
+    {
+      "name": "grantwriter",
+      "source": "./grantwriter",
+      "description": "Grant-writing toolkit for Claude Code — skills, agents, and commands for drafting, budgeting, compliance reporting, boilerplate curation, and funder-policy-aware disclosure.",
+      "version": "0.1.0",
+      "category": "grant_writing",
+      "author": {
+        "name": "DMG Venture Studio"
+      }
+    }
+  ]
+}

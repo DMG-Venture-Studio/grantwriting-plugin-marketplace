@@ -322,22 +322,20 @@ def build_samhsa_block_grant(output_path: Path) -> None:
 
     doc.add_heading("3. Remediation Narrative for Not Achieved Targets", level=2)
     doc.add_paragraph(
-        "CRWI-02 (Crisis response time): Not Achieved. Achieved 91% within-15-minute "
-        "response against a target of 95% (4 percentage points below target). "
-        "Contributing factors: two staff vacancies in the overnight shift during Q1 FY2025 "
-        "and higher-than-projected call volume in November 2024 (143% of forecast). "
-        "Remediation actions implemented: (a) contracted with an answering service to cover "
-        "overnight gaps effective December 2024; (b) revised call routing protocol to reduce "
-        "hold time. Q4 FY2025 response rate improved to 94.2%; full target recovery projected "
-        "for FY2026."
+        "CRWI-02 (Crisis response time): Not Achieved. The program achieved a 91% "
+        "within-15-minute response rate against a target of 95%. Two overnight staff "
+        "vacancies in Q1 FY2025 reduced coverage. Call volume in November 2024 was "
+        "143% of forecast. Two remediation steps were taken. First, an answering service "
+        "was contracted to cover overnight gaps starting December 2024. Second, the call "
+        "routing protocol was revised to cut hold time. The Q4 FY2025 rate recovered to "
+        "94.2%. Full target recovery is projected for FY2026."
     )
     doc.add_paragraph(
-        "CRWI-03 (Session completion): Not Achieved. Achieved 138 participants completing "
-        "four or more wellness sessions against a target of 150 (8% below target). "
-        "Analysis of enrollment cohort data (aggregate, de-identified) indicates higher "
-        "attrition after session 2 for participants enrolled in October–November. "
-        "Remediation: motivational check-in calls added after session 2 beginning January "
-        "2025; early data shows retention improvement of approximately 12 percentage points."
+        "CRWI-03 (Session completion): Not Achieved. The program reached 138 participants "
+        "completing four or more wellness sessions. The target was 150. That is 8% below "
+        "target. Cohort data show higher dropout after session 2 for October and November "
+        "enrollees. Starting January 2025, staff added a motivational call after session 2. "
+        "Early results show retention improved by about 12 percentage points."
     )
 
     doc.add_heading("4. Expenditure Report", level=2)

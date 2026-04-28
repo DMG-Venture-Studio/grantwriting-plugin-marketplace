@@ -311,25 +311,23 @@ class TestSection508LintFlagsTableWithoutHeaderRow:
 
 
 # ---------------------------------------------------------------------------
-# Test 6: Section 508 lint — passes clean doc
+# Test 6: Section 508 lint — passes all 3 clean example docs (parametrized)
 # ---------------------------------------------------------------------------
 
 class TestSection508LintPassesCleanDoc:
-    def test_section_508_lint_passes_clean_doc(self) -> None:
-        """The bundled hrsa-nccpr-sample.docx (built clean) must pass lint
-        with exit 0 and 'OK: passed'.
-        """
-        assert HRSA_DOCX.exists(), f"Example docx not found: {HRSA_DOCX}"
-
-        result = _run(SECTION_508_LINT, str(HRSA_DOCX))
-
-        assert result.returncode == 0, (
-            f"Expected exit 0 for clean doc, got {result.returncode}.\n"
-            f"stdout: {result.stdout}\nstderr: {result.stderr}"
+    @pytest.mark.parametrize("docx_name", [
+        "hrsa-nccpr-sample.docx",
+        "samhsa-block-grant-sample.docx",
+        "foundation-final-report-sample.docx",
+    ])
+    def test_section_508_lint_passes_clean_doc(self, docx_name: str) -> None:
+        """All three bundled example docx files must pass section 508 lint."""
+        docx_path = PLUGIN_ROOT / "skills/compliance-reporting/examples" / docx_name
+        result = subprocess.run(
+            ["uv", "run", "python", str(SCRIPTS_DIR / "section_508_lint.py"), str(docx_path)],
+            capture_output=True, text=True, cwd=PLUGIN_ROOT,
         )
-        assert "OK" in result.stdout, (
-            f"Expected 'OK' in stdout.\nGot:\n{result.stdout}"
-        )
+        assert result.returncode == 0, f"{docx_name} failed lint: {result.stdout}{result.stderr}"
 
 
 # ---------------------------------------------------------------------------

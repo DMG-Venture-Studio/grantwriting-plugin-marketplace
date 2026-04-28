@@ -26,6 +26,13 @@ import sys
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
+# Ensure sibling scripts directory is importable regardless of working dir
+# ---------------------------------------------------------------------------
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+
+# ---------------------------------------------------------------------------
 # Dependency imports
 # ---------------------------------------------------------------------------
 try:
@@ -36,93 +43,16 @@ except ImportError:
           file=sys.stderr)
     sys.exit(2)
 
+from _compliance_utils import (
+    extract_body_text,
+    flesch_kincaid_grade,
+    table_has_header_row,
+)
+
 
 # ---------------------------------------------------------------------------
-# Helpers
+# Image alt-text extraction
 # ---------------------------------------------------------------------------
-
-def _extract_body_text(doc) -> str:
-    """Return all paragraph text joined with spaces for readability analysis."""
-    parts = []
-    for para in doc.paragraphs:
-        text = para.text.strip()
-        if text:
-            parts.append(text)
-    return " ".join(parts)
-
-
-def _flesch_kincaid_grade(text: str) -> float:
-    """Compute Flesch-Kincaid grade level using the standard formula.
-
-    FK Grade = 0.39 * (words/sentences) + 11.8 * (syllables/words) - 15.59
-    Returns 0.0 if text is too short to analyse meaningfully.
-    """
-    sentences = [s.strip() for s in re.split(r'[.!?]+', text) if s.strip()]
-    words_raw = re.findall(r"[a-zA-Z']+", text)
-    if not sentences or not words_raw:
-        return 0.0
-
-    n_sentences = len(sentences)
-    n_words = len(words_raw)
-    n_syllables = sum(_count_syllables(w) for w in words_raw)
-
-    if n_words == 0:
-        return 0.0
-
-    grade = (0.39 * (n_words / n_sentences)) + (11.8 * (n_syllables / n_words)) - 15.59
-    return round(grade, 2)
-
-
-def _count_syllables(word: str) -> int:
-    """Approximate syllable count for an English word."""
-    word = word.lower().strip("'")
-    if not word:
-        return 0
-    # Count vowel groups
-    count = len(re.findall(r'[aeiouy]+', word))
-    # Silent 'e' at end
-    if word.endswith('e') and len(word) > 2:
-        count -= 1
-    # Every word has at least 1 syllable
-    return max(1, count)
-
-
-def _cell_is_bold(cell) -> bool:
-    """Return True if the first non-empty paragraph in a cell has any bold run."""
-    for para in cell.paragraphs:
-        if para.text.strip():
-            for run in para.runs:
-                if run.bold:
-                    return True
-            # Also check style name
-            if para.style and para.style.name.startswith("Heading"):
-                return True
-    return False
-
-
-def _table_has_header_row(table) -> bool:
-    """Heuristic: the table has a header row if the first row's cells are bold
-    or use a Heading style, OR if the tblHeader XML property is set on the first row.
-    """
-    if not table.rows:
-        return False
-
-    first_row = table.rows[0]
-
-    # Check XML tblHeader property (docx repeat-header-row flag)
-    trPr = first_row._tr.find(qn('w:trPr'))
-    if trPr is not None:
-        tblHeader = trPr.find(qn('w:tblHeader'))
-        if tblHeader is not None:
-            return True
-
-    # Heuristic: at least one cell in first row has bold text or Heading style
-    for cell in first_row.cells:
-        if _cell_is_bold(cell):
-            return True
-
-    return False
-
 
 def _get_image_alt_text(inline_shape) -> str:
     """Extract alt text from an inline shape's XML drawing element.
@@ -130,9 +60,7 @@ def _get_image_alt_text(inline_shape) -> str:
     python-docx exposes InlineShape objects; alt text lives in
     wp:docPr/@title or wp:docPr/@descr attributes.
     """
-    # Access the underlying XML element of the inline shape
     element = inline_shape._inline
-    # Look for wp:docPr element
     doc_pr = element.find(qn('wp:docPr'))
     if doc_pr is None:
         return ""
@@ -161,12 +89,7 @@ def lint_document(docx_path: Path) -> list[str]:
     # ------------------------------------------------------------------
     # Check 1: Inline images must have non-empty alt text
     # ------------------------------------------------------------------
-    for section in doc.sections:
-        pass  # sections don't hold inline shapes directly
-
-    # Gather inline shapes from the document body
-    inline_shapes = doc.inline_shapes
-    for i, shape in enumerate(inline_shapes):
+    for i, shape in enumerate(doc.inline_shapes):
         alt = _get_image_alt_text(shape)
         if not alt:
             findings.append(
@@ -178,7 +101,7 @@ def lint_document(docx_path: Path) -> list[str]:
     # Check 2: Tables must have a header row
     # ------------------------------------------------------------------
     for t_idx, table in enumerate(doc.tables):
-        if not _table_has_header_row(table):
+        if not table_has_header_row(table):
             findings.append(
                 f"Table {t_idx + 1} does not have a header row. "
                 "The first row must use bold text or a Heading style for Section 508 compliance."
@@ -205,9 +128,9 @@ def lint_document(docx_path: Path) -> list[str]:
     # ------------------------------------------------------------------
     # Check 4: Plain Writing Act proxy — Flesch-Kincaid grade <= 14
     # ------------------------------------------------------------------
-    body_text = _extract_body_text(doc)
+    body_text = extract_body_text(doc)
     if body_text:
-        fk = _flesch_kincaid_grade(body_text)
+        fk = flesch_kincaid_grade(body_text)
         if fk > 14.0:
             findings.append(
                 f"Plain Writing Act proxy: Flesch-Kincaid grade level is {fk:.1f} "

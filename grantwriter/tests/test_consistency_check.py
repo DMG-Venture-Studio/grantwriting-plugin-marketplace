@@ -7,11 +7,14 @@ Tests:
   4. test_contradiction_finder_proposed_resolution_references_okb
   5. test_claim_extractor_symlink_works
   6. test_consistency_report_validates_against_schema
+  7. test_canonical_value_selects_most_recent_by_date
+  8. test_contradiction_finder_flags_temporal_inconsistency
 """
 from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -309,4 +312,110 @@ class TestConsistencyReportValidatesAgainstSchema:
         assert errors == [], (
             "ConsistencyReport does not validate against schema:\n"
             + "\n".join(f"  {e.json_path}: {e.message}" for e in errors)
+        )
+
+
+# ---------------------------------------------------------------------------
+# Test 7: canonical value picks most-recent submitted_at, not max()
+# ---------------------------------------------------------------------------
+
+class TestCanonicalValueMostRecent:
+    def test_canonical_value_selects_most_recent_by_date(
+        self, tmp_path: Path
+    ) -> None:
+        """When two applications disagree on a number, OKB canonical update must
+        come from the LATER submitted_at, not the larger number."""
+        apps_dir = tmp_path / "apps"
+        apps_dir.mkdir()
+
+        # App 1: submitted earlier, larger number
+        a1 = apps_dir / "older"
+        a1.mkdir()
+        (a1 / "manifest.json").write_text(json.dumps({
+            "application_id": "older-app",
+            "funder_ref": "ford",
+            "submitted_at": "2025-06-01T00:00:00Z",
+        }), encoding="utf-8")
+        (a1 / "draft.md").write_text("We served 2,000 families in 2024.\n", encoding="utf-8")
+
+        # App 2: submitted later, smaller number (correction)
+        a2 = apps_dir / "newer"
+        a2.mkdir()
+        (a2 / "manifest.json").write_text(json.dumps({
+            "application_id": "newer-app",
+            "funder_ref": "ford",
+            "submitted_at": "2026-04-01T00:00:00Z",
+        }), encoding="utf-8")
+        (a2 / "draft.md").write_text("We served 1,500 families in 2024.\n", encoding="utf-8")
+
+        out_path = tmp_path / "report.json"
+        result = subprocess.run(
+            ["uv", "run", "python", str(SCRIPTS_DIR / "contradiction_finder.py"),
+             "--apps", str(apps_dir), "--window-months", "24", "--out", str(out_path)],
+            capture_output=True, text=True, cwd=PLUGIN_ROOT,
+        )
+        assert out_path.exists(), (
+            f"report not written; returncode={result.returncode}\n"
+            f"stdout={result.stdout}\nstderr={result.stderr}"
+        )
+        report = json.loads(out_path.read_text(encoding="utf-8"))
+        updates = report["okb_canonical_updates"]
+        assert len(updates) >= 1, f"expected at least 1 OKB update; got {updates}"
+        # The canonical value must be 1,500 (from the newer app), not 2,000
+        canonical = updates[0]["new_value"]
+        assert "1500" in canonical.replace(",", "") or "1,500" in canonical, (
+            f"canonical should be 1,500 (from newer app); got {canonical!r}"
+        )
+
+
+# ---------------------------------------------------------------------------
+# Test 8: temporal inconsistency is flagged
+# ---------------------------------------------------------------------------
+
+class TestTemporalInconsistency:
+    def test_contradiction_finder_flags_temporal_inconsistency(
+        self, tmp_path: Path
+    ) -> None:
+        """Apps that disagree on a year ('since 2018' vs 'since 2022') should
+        flag temporal_inconsistency."""
+        apps_dir = tmp_path / "apps"
+        apps_dir.mkdir()
+
+        a1 = apps_dir / "app-a"
+        a1.mkdir()
+        (a1 / "manifest.json").write_text(json.dumps({
+            "application_id": "app-a",
+            "funder_ref": "ford",
+            "submitted_at": "2026-04-01T00:00:00Z",
+        }), encoding="utf-8")
+        (a1 / "draft.md").write_text(
+            "Harborline has served families since 2018.\n", encoding="utf-8"
+        )
+
+        a2 = apps_dir / "app-b"
+        a2.mkdir()
+        (a2 / "manifest.json").write_text(json.dumps({
+            "application_id": "app-b",
+            "funder_ref": "rwjf",
+            "submitted_at": "2026-04-15T00:00:00Z",
+        }), encoding="utf-8")
+        (a2 / "draft.md").write_text(
+            "Harborline has served families since 2022.\n", encoding="utf-8"
+        )
+
+        out_path = tmp_path / "report.json"
+        result = subprocess.run(
+            ["uv", "run", "python", str(SCRIPTS_DIR / "contradiction_finder.py"),
+             "--apps", str(apps_dir), "--out", str(out_path)],
+            capture_output=True, text=True, cwd=PLUGIN_ROOT,
+        )
+        assert out_path.exists(), (
+            f"report not written; returncode={result.returncode}\n"
+            f"stdout={result.stdout}\nstderr={result.stderr}"
+        )
+        report = json.loads(out_path.read_text(encoding="utf-8"))
+        contras = report["contradictions"]
+        assert any(c.get("claim_type") == "temporal_inconsistency" for c in contras), (
+            f"expected at least one temporal_inconsistency; "
+            f"got {[c.get('claim_type') for c in contras]}"
         )

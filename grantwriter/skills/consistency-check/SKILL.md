@@ -114,7 +114,8 @@ Every file in this skill by relative path:
 - `references/tonal-inconsistency-patterns.md` — Catalog of tonal inconsistency patterns (register drift, evidence-style flip, persona drift, deficit-framing shift), when each is acceptable, and when it is a red flag requiring reconciliation.
 - `examples/consistency-report.md` — A complete worked example of a `ConsistencyReport` for the fictional Harborline Youth Center, showing two applications with a youth-served disagreement and the proposed OKB resolution.
 - `scripts/claim_extractor.py` — Symlink to `../../proposal-drafting/scripts/claim_extractor.py`. Extracts verifiable claims (numeric, temporal, attribution, factual) from a Markdown draft. Shared with the `proposal-drafting` skill; do not duplicate.
-- `scripts/contradiction_finder.py` — Primary script. Walks an application directory, calls `claim_extractor` on each draft, cross-compares claims, and outputs a `ConsistencyReport` JSON document.
+- `scripts/_consistency_utils.py` — Shared helpers: claim extraction, severity bands, calendar-month window check, filesystem walking, pair-comparison logic, field-path inference, and OKB-update builder. Imported by `contradiction_finder.py`; no line-count limit.
+- `scripts/contradiction_finder.py` — Primary script. Orchestrates `walk_apps`, `compare_app_pair`, `find_tonal_inconsistencies`, and `build_okb_updates` from `_consistency_utils.py`, then outputs a `ConsistencyReport` JSON document.
 
 ## HITL gate
 

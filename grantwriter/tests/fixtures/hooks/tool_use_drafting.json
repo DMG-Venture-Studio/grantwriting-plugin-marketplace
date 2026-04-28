@@ -1,8 +1,10 @@
 {
-  "tool": "Bash",
-  "tool_name": "proposal-drafting",
-  "command": "uv run python skills/proposal-drafting/scripts/draft.py --section executive_summary --funder foundation-xyz",
-  "cwd": "/workspace/grant-app",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "uv run python skills/proposal-drafting/scripts/draft.py --section executive_summary --funder foundation-xyz",
+    "cwd": "/workspace/grant-app"
+  },
+  "session_id": "test-session-003",
   "context": {
     "section": "executive_summary",
     "funder": "foundation-xyz"

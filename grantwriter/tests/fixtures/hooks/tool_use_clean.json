@@ -1,9 +1,8 @@
 {
-  "tool": "Bash",
   "tool_name": "Bash",
-  "command": "uv run python skills/proposal-drafting/scripts/draft.py data/budget.xlsx --section financials",
-  "cwd": "/workspace/grant-app",
-  "context": {
-    "section": "financials"
-  }
+  "tool_input": {
+    "command": "uv run python skills/proposal-drafting/scripts/draft.py data/budget.xlsx --section financials",
+    "cwd": "/workspace/grant-app"
+  },
+  "session_id": "test-session-002"
 }

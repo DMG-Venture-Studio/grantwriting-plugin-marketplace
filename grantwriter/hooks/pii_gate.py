@@ -27,6 +27,7 @@ if str(_PLUGIN_ROOT) not in sys.path:
     sys.path.insert(0, str(_PLUGIN_ROOT))
 
 from hooks._hook_utils import (  # noqa: E402
+    _resolve_tool_input,
     extract_paths_from_payload,
     is_beneficiary_path,
     paired_deid_log_recent,
@@ -55,7 +56,9 @@ See: skills/pii-deidentification/SKILL.md
 
 def _involves_drafting_tool(payload: dict) -> bool:
     """Return True if the payload command invokes a known drafting skill."""
-    command = payload.get("command", "")
+    from hooks._hook_utils import _resolve_tool_input
+    p = _resolve_tool_input(payload)
+    command = p.get("command", "")
     if not isinstance(command, str):
         return False
     return any(tool in command for tool in _DRAFTING_TOOLS)

@@ -70,13 +70,14 @@ def test_pii_gate_blocks_on_beneficiary_path_without_log(tmp_path: Path) -> None
     (data_dir / "beneficiary_intake.csv").write_text("id,name\n1,Alice\n")
 
     payload = {
-        "tool": "Bash",
         "tool_name": "Bash",
-        "command": (
-            f"uv run python skills/proposal-drafting/scripts/draft.py "
-            f"{data_dir / 'beneficiary_intake.csv'} --section needs_statement"
-        ),
-        "cwd": str(tmp_path),
+        "tool_input": {
+            "command": (
+                f"uv run python skills/proposal-drafting/scripts/draft.py "
+                f"{data_dir / 'beneficiary_intake.csv'} --section needs_statement"
+            ),
+            "cwd": str(tmp_path),
+        },
     }
 
     result = _run_hook(PII_GATE, payload)
@@ -101,13 +102,14 @@ def test_pii_gate_passes_when_paired_log_recent(tmp_path: Path) -> None:
     log.write_text(json.dumps({"deidentified": True, "rows": 1}))
 
     payload = {
-        "tool": "Bash",
         "tool_name": "Bash",
-        "command": (
-            f"uv run python skills/proposal-drafting/scripts/draft.py "
-            f"{csv_path} --section needs_statement"
-        ),
-        "cwd": str(tmp_path),
+        "tool_input": {
+            "command": (
+                f"uv run python skills/proposal-drafting/scripts/draft.py "
+                f"{csv_path} --section needs_statement"
+            ),
+            "cwd": str(tmp_path),
+        },
     }
 
     result = _run_hook(PII_GATE, payload)
@@ -135,13 +137,14 @@ def test_pii_gate_blocks_when_paired_log_stale(tmp_path: Path) -> None:
     os.utime(log, (stale_time, stale_time))
 
     payload = {
-        "tool": "Bash",
         "tool_name": "Bash",
-        "command": (
-            f"uv run python skills/proposal-drafting/scripts/draft.py "
-            f"{csv_path} --section needs_statement"
-        ),
-        "cwd": str(tmp_path),
+        "tool_input": {
+            "command": (
+                f"uv run python skills/proposal-drafting/scripts/draft.py "
+                f"{csv_path} --section needs_statement"
+            ),
+            "cwd": str(tmp_path),
+        },
     }
 
     result = _run_hook(PII_GATE, payload)
@@ -162,13 +165,14 @@ def test_pii_gate_passes_for_non_beneficiary_path(tmp_path: Path) -> None:
     (data_dir / "budget.xlsx").write_bytes(b"PK\x03\x04")  # minimal placeholder
 
     payload = {
-        "tool": "Bash",
         "tool_name": "Bash",
-        "command": (
-            f"uv run python skills/proposal-drafting/scripts/draft.py "
-            f"{data_dir / 'budget.xlsx'} --section financials"
-        ),
-        "cwd": str(tmp_path),
+        "tool_input": {
+            "command": (
+                f"uv run python skills/proposal-drafting/scripts/draft.py "
+                f"{data_dir / 'budget.xlsx'} --section financials"
+            ),
+            "cwd": str(tmp_path),
+        },
     }
 
     result = _run_hook(PII_GATE, payload)
@@ -178,7 +182,77 @@ def test_pii_gate_passes_for_non_beneficiary_path(tmp_path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# 5. Disclosure append — writes a valid event
+# 5. PII gate — stale dir log + fresh per-file log → pass (C2 regression)
+# ---------------------------------------------------------------------------
+
+def test_pii_gate_passes_when_per_file_log_fresh_despite_stale_dir_log(
+    tmp_path: Path,
+) -> None:
+    """Exit 0 when deidentification_log.json is stale but per-file log is fresh.
+
+    Regression for C2: paired_deid_log_recent must continue checking all
+    candidates instead of returning early on the first stale hit.
+    """
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    csv_path = data_dir / "beneficiary_intake.csv"
+    csv_path.write_text("id,name\n1,Alice\n")
+
+    # Stale directory-level log.
+    dir_log = data_dir / "deidentification_log.json"
+    dir_log.write_text(json.dumps({"deidentified": True, "rows": 1}))
+    stale_time = time.time() - 25 * 3600
+    os.utime(dir_log, (stale_time, stale_time))
+
+    # Fresh per-file log (legacy name).
+    per_file_log = data_dir / "beneficiary_intake.deidentified_log.json"
+    per_file_log.write_text(json.dumps({"deidentified": True, "rows": 1}))
+
+    payload = {
+        "tool_name": "Bash",
+        "tool_input": {
+            "command": (
+                f"uv run python skills/proposal-drafting/scripts/draft.py "
+                f"{csv_path} --section needs_statement"
+            ),
+            "cwd": str(tmp_path),
+        },
+    }
+
+    result = _run_hook(PII_GATE, payload)
+    assert result.returncode == 0, (
+        f"Expected exit 0 (fresh per-file log), got {result.returncode}\n"
+        f"stderr={result.stderr}"
+    )
+
+
+# ---------------------------------------------------------------------------
+# 6. PII gate — real runtime payload format smoke test (C1 regression)
+# ---------------------------------------------------------------------------
+
+def test_pii_gate_fires_on_real_runtime_payload_format(tmp_path: Path) -> None:
+    """Verify the gate triggers when payload uses the runtime's tool_input wrapper."""
+    csv = tmp_path / "data" / "beneficiary_intake.csv"
+    csv.parent.mkdir(parents=True)
+    csv.write_text("subject_id,name\n1,test\n")
+    payload = {
+        "tool_name": "Bash",
+        "tool_input": {
+            "command": f"uv run python skills/proposal-drafting/scripts/self_score.py --draft {csv}"
+        },
+    }
+    result = subprocess.run(
+        [sys.executable, str(PII_GATE)],
+        input=json.dumps(payload), capture_output=True, text=True,
+    )
+    assert result.returncode == 2, (
+        f"expected BLOCK on beneficiary path; got exit {result.returncode}, stderr: {result.stderr}"
+    )
+    assert "deidentif" in result.stderr.lower()
+
+
+# ---------------------------------------------------------------------------
+# 7. Disclosure append — writes a valid event
 # ---------------------------------------------------------------------------
 
 def test_disclosure_append_writes_event(tmp_path: Path) -> None:
@@ -187,17 +261,17 @@ def test_disclosure_append_writes_event(tmp_path: Path) -> None:
     app_dir.mkdir()
 
     payload = {
-        "tool": "Bash",
-        "tool_name": "proposal-drafting",
-        "command": "uv run python skills/proposal-drafting/scripts/draft.py --section needs_statement",
-        "cwd": str(tmp_path),
+        "tool_name": "Bash",
+        "tool_input": {
+            "command": "uv run python skills/proposal-drafting/scripts/draft.py --section needs_statement",
+            "cwd": str(tmp_path),
+        },
         "context": {"section": "needs_statement"},
     }
 
     env = {"GRANTWRITER_APPLICATION_DIR": str(app_dir)}
     log_path = app_dir / "disclosure_log.jsonl"
 
-    # Ensure log does not exist before.
     assert not log_path.exists()
 
     result = _run_hook(DISCLOSURE_APPEND, payload, env=env)
@@ -211,7 +285,6 @@ def test_disclosure_append_writes_event(tmp_path: Path) -> None:
 
     event = json.loads(lines[0])
 
-    # Validate required fields are present.
     required_fields = [
         "event_id", "timestamp_utc", "tool_name", "skill", "section",
         "user", "funder_ref", "application_id", "input_summary_hash",
@@ -220,7 +293,6 @@ def test_disclosure_append_writes_event(tmp_path: Path) -> None:
     for field in required_fields:
         assert field in event, f"Missing field: {field}"
 
-    # Validate against schema if jsonschema is available.
     schema = _load_schema()
     if schema is not None:
         errors = _validate_event(event, schema)
@@ -228,30 +300,29 @@ def test_disclosure_append_writes_event(tmp_path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# 6. Disclosure append — skips silently without active application dir
+# 8. Disclosure append — skips silently without active application dir
 # ---------------------------------------------------------------------------
 
 def test_disclosure_append_skips_silently_without_application_dir(tmp_path: Path) -> None:
     """Exit 0 without writing any file when no application dir can be resolved."""
     payload = {
-        "tool": "Bash",
-        "tool_name": "rfp-analysis",
-        "command": "uv run python skills/rfp-analysis/scripts/extract.py rfp.pdf",
-        "cwd": str(tmp_path),
+        "tool_name": "Bash",
+        "tool_input": {
+            "command": "uv run python skills/rfp-analysis/scripts/extract.py rfp.pdf",
+            "cwd": str(tmp_path),
+        },
     }
 
-    # Explicitly unset GRANTWRITER_APPLICATION_DIR and ensure no .grantwriter sentinel exists.
     env = {k: v for k, v in os.environ.items() if k != "GRANTWRITER_APPLICATION_DIR"}
 
     result = _run_hook(DISCLOSURE_APPEND, payload, env=env)
     assert result.returncode == 0
 
-    # Nothing should have been written in tmp_path.
     assert not (tmp_path / "disclosure_log.jsonl").exists()
 
 
 # ---------------------------------------------------------------------------
-# 7. Disclosure append — action_type heuristic
+# 9. Disclosure append — action_type heuristic
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("tool_name,expected_action", [
@@ -270,10 +341,11 @@ def test_disclosure_append_action_type_heuristic(
     app_dir.mkdir()
 
     payload = {
-        "tool": "Bash",
-        "tool_name": tool_name,
-        "command": f"uv run python skills/{tool_name}/scripts/run.py",
-        "cwd": str(tmp_path),
+        "tool_name": "Bash",
+        "tool_input": {
+            "command": f"uv run python skills/{tool_name}/scripts/run.py",
+            "cwd": str(tmp_path),
+        },
     }
 
     env = {"GRANTWRITER_APPLICATION_DIR": str(app_dir)}
@@ -283,10 +355,14 @@ def test_disclosure_append_action_type_heuristic(
     log_path = app_dir / "disclosure_log.jsonl"
     assert log_path.exists()
     lines = [l for l in log_path.read_text().splitlines() if l.strip()]
-    # Each parametrize call gets its own tmp_path so exactly 1 line.
     assert len(lines) >= 1
     event = json.loads(lines[-1])
     assert event["action_type"] == expected_action, (
         f"tool_name={tool_name!r}: expected action_type={expected_action!r}, "
         f"got {event['action_type']!r}"
+    )
+
+    # Also confirm skill is derived from command, not tool_name="Bash"
+    assert event["skill"] == tool_name, (
+        f"expected skill={tool_name!r}, got {event['skill']!r}"
     )

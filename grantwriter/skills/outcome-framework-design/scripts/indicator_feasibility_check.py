@@ -64,6 +64,7 @@ from _outcome_utils import (  # noqa: E402
     CAPACITY_TIERS,
     compute_feasibility_rating,
     load_indicators,
+    human_output,
 )
 
 
@@ -122,45 +123,6 @@ def run_check(
     return results, has_over_reach
 
 
-def _human_output(capacity: str, results: list[dict]) -> str:
-    """Format results as human-readable text."""
-    lines: list[str] = []
-    lines.append(f"Capacity level: {capacity}")
-    lines.append(f"Indicators evaluated: {len(results)}")
-    lines.append("")
-
-    rating_order = {"over_reach": 0, "stretch": 1, "feasible": 2}
-    sorted_results = sorted(results, key=lambda r: rating_order.get(r["feasibility_rating"], 9))
-
-    for r in sorted_results:
-        flag = "OVER-REACH" if r["feasibility_rating"] == "over_reach" else r["feasibility_rating"].upper()
-        lines.append(
-            f"  [{flag:10s}] {r['id']} | instrument: {r['instrument']} "
-            f"| min_tier: {r['min_tier_required']}"
-        )
-        if r["name"] and r["name"] != r["instrument"]:
-            lines.append(f"              {r['name']}")
-
-    lines.append("")
-    over_reach = [r for r in results if r["feasibility_rating"] == "over_reach"]
-    if over_reach:
-        lines.append(
-            f"FAIL: {len(over_reach)} over_reach indicator(s) detected. "
-            "Review instrument choices or adjust capacity estimate before HITL accept."
-        )
-        lines.append("")
-        lines.append("Over-reach indicators:")
-        for r in over_reach:
-            lines.append(
-                f"  {r['id']}: instrument={r['instrument']} requires "
-                f"capacity>={r['min_tier_required']}, org has {capacity}"
-            )
-    else:
-        lines.append("PASS: All indicators rated feasible or stretch.")
-
-    return "\n".join(lines)
-
-
 def _json_output(capacity: str, results: list[dict]) -> str:
     """Format results as JSON."""
     over_reach = [r for r in results if r["feasibility_rating"] == "over_reach"]
@@ -216,7 +178,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.json_output:
         output = _json_output(args.capacity, results)
     else:
-        output = _human_output(args.capacity, results)
+        output = human_output(args.capacity, results)
 
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)

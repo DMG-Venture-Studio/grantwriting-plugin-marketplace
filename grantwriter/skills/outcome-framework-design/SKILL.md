@@ -164,6 +164,8 @@ protocol required at the HITL gate. For `over_reach`, flag for removal or deferr
 Exit 1 from `indicator_feasibility_check.py` means over-reach indicators exist —
 resolve before proceeding.
 
+The `feasibility_rating` field in a `MeasurementPlan` may be manually escalated above the script's computed value (e.g., a `pre_post_survey` at `mid` capacity that the script flags as `feasible` may be set to `stretch` in the plan if the instrument requires a new protocol, additional training, or workflow integration the org has not previously executed). The script's computed rating is the structural floor; the human editorial override may raise but never lower it. Downstream skills (`proposal-drafting`, `compliance-reporting`) should treat the `feasibility_rating` in the plan as authoritative, but flag any case where the schema-stored rating is BELOW the script-computed rating as a possible underestimation.
+
 ---
 
 ## Disaggregation Defaults

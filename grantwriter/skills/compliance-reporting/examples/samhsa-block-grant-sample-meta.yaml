@@ -1,0 +1,43 @@
+application_id: SAMHSA-MHBG-FY2025-CRWI
+attachments:
+- examples/samhsa-block-grant-sample.docx
+compliance_flags:
+  pii_check_passed: true
+  plain_writing_act: true
+  section_508: true
+  signoffs_present:
+  - program_director
+  - finance_director
+created_at: '2025-12-01T00:00:00Z'
+narrative_sections:
+  certification: Authorized representative certifies compliance with all block grant
+    requirements.
+  program_summary: Fictional SAMHSA MHBG illustration for plugin training.
+period_end: '2025-09-30'
+period_start: '2024-10-01'
+placeholders: []
+plan_vs_actual:
+- actual: 214
+  indicator_id: CRWI-01
+  indicator_name: Adults served with wellness navigation
+  target: 200
+  unit: participants
+  variance: 14
+  variance_pct: 0.07
+- actual: 0.91
+  indicator_id: CRWI-02
+  indicator_name: Crisis line calls responded to within 15 minutes
+  target: 0.95
+  unit: percent
+  variance: -0.04
+  variance_pct: -0.042105
+template_id: SAMHSA_block_grant
+variance_explanations:
+- indicator_id: CRWI-01
+  material: false
+  narrative: On target. Achieved 214 participants against a target of 200 (7% above).
+- indicator_id: CRWI-02
+  material: true
+  narrative: Underperformance. Achieved 91% response rate against 95% target. Staff
+    vacancies and elevated call volume in Q1 were primary causes.
+version: 1.0.0

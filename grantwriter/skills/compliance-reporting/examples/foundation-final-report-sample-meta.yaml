@@ -1,0 +1,44 @@
+application_id: NSF-2024-YMI-007
+attachments:
+- examples/foundation-final-report-sample.docx
+compliance_flags:
+  pii_check_passed: true
+  plain_writing_act: true
+  section_508: true
+  signoffs_present:
+  - program_director
+  - finance_director
+created_at: '2026-02-15T00:00:00Z'
+narrative_sections:
+  executive_summary: Northstar Foundation final report for Harborline YMI calendar
+    year 2025.
+  lessons_learned: Mentor recruitment, family engagement scheduling, and workshop
+    arc refined.
+period_end: '2025-12-31'
+period_start: '2025-01-01'
+placeholders: []
+plan_vs_actual:
+- actual: 43
+  indicator_id: YMI-F01
+  indicator_name: Youth participants enrolled
+  target: 40
+  unit: participants
+  variance: 3
+  variance_pct: 0.075
+- actual: 22
+  indicator_id: YMI-F02
+  indicator_name: Family engagement sessions held
+  target: 24
+  unit: sessions
+  variance: -2
+  variance_pct: -0.083333
+template_id: custom_foundation
+variance_explanations:
+- indicator_id: YMI-F01
+  material: true
+  narrative: Overperformance. Achieved 43 participants against target of 40 (+7.5%).
+    Stronger referral pipeline from partner schools.
+- indicator_id: YMI-F02
+  material: false
+  narrative: Near target. Two August sessions cancelled due to low RSVP response.
+version: 1.0.0

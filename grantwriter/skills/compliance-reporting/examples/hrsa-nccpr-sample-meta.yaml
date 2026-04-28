@@ -1,0 +1,44 @@
+application_id: HRSA-24-YMI-0042
+attachments:
+- examples/hrsa-nccpr-sample.docx
+compliance_flags:
+  pii_check_passed: true
+  plain_writing_act: true
+  section_508: true
+  signoffs_present:
+  - program_director
+  - finance_director
+created_at: '2026-07-15T00:00:00Z'
+narrative_sections:
+  compliance: All Notice of Award terms confirmed as met.
+  overview: Harborline Community Services HRSA NCCPR Year 2 mid-year report.
+period_end: '2026-06-30'
+period_start: '2026-01-01'
+placeholders: []
+plan_vs_actual:
+- actual: 72
+  indicator_id: YMI-01
+  indicator_name: Youth enrolled in mentoring
+  target: 100
+  unit: participants
+  variance: -28
+  variance_pct: -0.28
+- actual: 61
+  indicator_id: YMI-02
+  indicator_name: Mentor-mentee matches sustained 6+ months
+  target: 80
+  unit: matches
+  variance: -19
+  variance_pct: -0.2375
+template_id: HRSA_NCCPR
+variance_explanations:
+- indicator_id: YMI-01
+  material: true
+  narrative: Underperformance. Achieved 72 participants against a target of 100 (28%
+    below target). Contributing factors include a six-week hiring delay for the Lead
+    Mentor Coordinator position and reduced school referrals.
+- indicator_id: YMI-02
+  material: true
+  narrative: Underperformance. Achieved 61 sustained matches against a target of 80.
+    Mentors matched during the hiring gap received delayed training.
+version: 1.0.0

@@ -3,7 +3,177 @@
   "$id": "https://grantvine.dev/schemas/compliance_report.schema.json",
   "title": "ComplianceReport",
   "type": "object",
-  "required": [],
-  "properties": {},
-  "additionalProperties": false
+  "required": [
+    "template_id",
+    "application_id",
+    "period_start",
+    "period_end",
+    "version",
+    "created_at",
+    "plan_vs_actual",
+    "variance_explanations",
+    "narrative_sections",
+    "attachments",
+    "placeholders",
+    "compliance_flags"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "template_id": {
+      "type": "string",
+      "enum": [
+        "HRSA_NCCPR",
+        "SAMHSA_block_grant",
+        "SF-425_federal_financial",
+        "custom_foundation"
+      ],
+      "description": "Report template identifier."
+    },
+    "application_id": {
+      "type": "string",
+      "description": "Unique identifier linking this report to the originating award or application."
+    },
+    "period_start": {
+      "type": "string",
+      "format": "date",
+      "description": "ISO 8601 start date of the reporting period (YYYY-MM-DD)."
+    },
+    "period_end": {
+      "type": "string",
+      "format": "date",
+      "description": "ISO 8601 end date of the reporting period (YYYY-MM-DD)."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$",
+      "description": "Semantic version of this report document (e.g. 1.0.0)."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 datetime when this report object was created."
+    },
+    "plan_vs_actual": {
+      "type": "array",
+      "description": "Per-indicator comparison of planned targets against measured actuals.",
+      "items": {
+        "type": "object",
+        "required": [
+          "indicator_id",
+          "indicator_name",
+          "target",
+          "actual",
+          "variance",
+          "variance_pct",
+          "unit"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "indicator_id": {
+            "type": "string",
+            "description": "Machine-readable indicator identifier."
+          },
+          "indicator_name": {
+            "type": "string",
+            "description": "Human-readable indicator name."
+          },
+          "target": {
+            "type": "number",
+            "description": "Planned target value for the reporting period."
+          },
+          "actual": {
+            "type": ["number", "null"],
+            "description": "Measured actual value; null if data not yet available."
+          },
+          "variance": {
+            "type": ["number", "null"],
+            "description": "Computed as actual minus target; null when actual is null."
+          },
+          "variance_pct": {
+            "type": ["number", "null"],
+            "description": "Variance as a fraction of target (e.g. -0.28 = 28% below target); null when actual is null."
+          },
+          "unit": {
+            "type": "string",
+            "description": "Unit of measurement (e.g. participants, hours, percent)."
+          }
+        }
+      }
+    },
+    "variance_explanations": {
+      "type": "array",
+      "description": "Narrative explanations for each indicator variance.",
+      "items": {
+        "type": "object",
+        "required": ["indicator_id", "narrative", "material"],
+        "additionalProperties": false,
+        "properties": {
+          "indicator_id": {
+            "type": "string",
+            "description": "References the indicator_id in plan_vs_actual."
+          },
+          "narrative": {
+            "type": "string",
+            "description": "Prose explanation of variance or TODO placeholder if actual is null."
+          },
+          "material": {
+            "type": "boolean",
+            "description": "True if the variance is significant enough to warrant funder attention."
+          }
+        }
+      }
+    },
+    "narrative_sections": {
+      "type": "object",
+      "description": "Map of section_id to markdown text for each required narrative section.",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "attachments": {
+      "type": "array",
+      "description": "Relative file paths to documents attached to this report (e.g. audit, deidentified outcome data).",
+      "items": {
+        "type": "string"
+      }
+    },
+    "placeholders": {
+      "type": "array",
+      "description": "TODO markers for data that is missing; the skill emits these rather than fabricating values.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "compliance_flags": {
+      "type": "object",
+      "required": [
+        "plain_writing_act",
+        "section_508",
+        "pii_check_passed",
+        "signoffs_present"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "plain_writing_act": {
+          "type": "boolean",
+          "description": "True if the narrative text passed reading-level lint (Flesch-Kincaid grade <= 14)."
+        },
+        "section_508": {
+          "type": "boolean",
+          "description": "True if the output document passed section_508_lint.py with exit 0."
+        },
+        "pii_check_passed": {
+          "type": "boolean",
+          "description": "True if pii-deidentification skill was run on all beneficiary data before this report was generated."
+        },
+        "signoffs_present": {
+          "type": "array",
+          "description": "List of role names whose sign-off has been recorded.",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
 }

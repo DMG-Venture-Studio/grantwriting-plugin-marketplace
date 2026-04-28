@@ -1,0 +1,9 @@
+{
+  "tool": "Bash",
+  "tool_name": "Bash",
+  "command": "uv run python skills/proposal-drafting/scripts/draft.py data/beneficiary_intake.csv --section needs_statement",
+  "cwd": "/workspace/grant-app",
+  "context": {
+    "section": "needs_statement"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "tool": "Bash",
+  "tool_name": "proposal-drafting",
+  "command": "uv run python skills/proposal-drafting/scripts/draft.py --section executive_summary --funder foundation-xyz",
+  "cwd": "/workspace/grant-app",
+  "context": {
+    "section": "executive_summary",
+    "funder": "foundation-xyz"
+  }
+}

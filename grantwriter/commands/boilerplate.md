@@ -10,7 +10,7 @@ Manage the boilerplate library of reusable canonical paragraphs. Four operations
 
 ## Steps
 
-1. Dispatch on the first argument:
+1. Invoke `boilerplate-management` — dispatch on the first argument:
    - **`extract <corpus-path>`** — invoke `boilerplate_extractor.py --corpus <corpus-path>`; write scored candidates for human review.
    - **`retrieve --topic <topic> --word-limit <n>`** — invoke `boilerplate_retriever.py`; return highest-scoring paragraph(s) within `<n>` words.
    - **`update --id <paragraph-id> --source <file>`** — invoke `boilerplate_diff.py`; PAUSE to confirm diff before overwriting canonical record.

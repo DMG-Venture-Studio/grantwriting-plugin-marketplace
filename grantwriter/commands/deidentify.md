@@ -10,7 +10,8 @@ Run the mandatory PII gate on a beneficiary or participant CSV before it enters 
 
 ## Steps
 
-1. Invoke `prohibited_data_detector.py --input <csv-path>` to scan for HIPAA PHI, FTI, and FAFSA data; if any prohibited category is detected, print a refusal citing the applicable regulation and exit with code 2.
+1. Invoke `pii-deidentification` — run the mandatory PII gate on the input CSV.
+   - Invoke `prohibited_data_detector.py --input <csv-path>` to scan for HIPAA PHI, FTI, and FAFSA data; if any prohibited category is detected, print a refusal citing the applicable regulation and exit with code 2.
 2. If clear, invoke `deidentify.py --input <csv-path> --config deidentify.config.yaml`; validate output with `deidentify_validate.py`.
 3. Write `<csv-path-stem>-deidentified.csv` and `<csv-path-stem>-deidentification_log.json` alongside the source file.
 

@@ -10,10 +10,11 @@ Reconcile a budget Excel workbook against its narrative, flag unallowable costs,
 
 ## Steps
 
-1. Invoke `budget_reconciliation.py --workbook <xlsx-path>` to parse line items, check arithmetic, and match each against the narrative; flag unmatched or over-budget items as `FAIL`.
-2. Invoke `indirect_cost_check.py` to verify rate, base, and amount against the negotiated rate agreement in the OKB.
-3. PAUSE — `budget-narrative` HITL gate (§5.5): present the `ReconciliationReport` to the finance officer. Unresolved `FAIL` items block finalization; finance officer must resolve or document exceptions.
-4. Write `applications/<application-id>/budget-narrative.md` and `reconciliation-report.md`.
+1. Invoke `budget-narrative` — reconcile the budget workbook against its narrative.
+   - Invoke `budget_reconciliation.py --workbook <xlsx-path>` to parse line items, check arithmetic, and match each against the narrative; flag unmatched or over-budget items as `FAIL`.
+   - Invoke `indirect_cost_check.py` to verify rate, base, and amount against the negotiated rate agreement in the OKB.
+2. PAUSE — `budget-narrative` HITL gate (§5.5): present the `ReconciliationReport` to the finance officer. Unresolved `FAIL` items block finalization; finance officer must resolve or document exceptions.
+3. Write `applications/<application-id>/budget-narrative.md` and `reconciliation-report.md`.
 
 ## Output
 

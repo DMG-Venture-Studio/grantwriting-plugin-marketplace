@@ -1,6 +1,6 @@
 ---
 description: Cross-reference numeric and factual claims across in-flight and recently-submitted proposals within a rolling time window.
-argument-hint: [--window 12m]
+argument-hint: '[--window 12m]'
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash
 ---
 

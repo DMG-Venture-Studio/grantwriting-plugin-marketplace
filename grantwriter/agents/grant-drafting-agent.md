@@ -21,70 +21,62 @@ Orchestrate the complete grant-drafting pipeline from a raw RFP or NOFO document
 
 ## Orchestration sequence
 
-1. **`rfp-analysis`** — Extract `RequirementsMap` from the supplied PDF (eligibility criteria, sections, word limits, evaluation rubric, compliance flags, timeline, risk flags). Input: RFP/NOFO file path. Output: `RequirementsMap` JSON + rendered `.md`.
-   - PAUSE for `rfp-analysis` HITL gate (§5.1): present eligibility verdict and flagged ambiguities; require explicit user confirm before any downstream skill reads the map.
+1. **`rfp-analysis`** — Extract `RequirementsMap` (eligibility, sections, word limits, rubric, compliance flags, risk flags) from the RFP/NOFO PDF. Output: `RequirementsMap` JSON + `.md`.
+   - PAUSE `rfp-analysis` (§5.1): eligibility verdict + flagged ambiguities — require user confirm before any downstream skill reads the map.
 
-2. **`funder-policy-compliance` (start-session)** — Initialize the append-only disclosure log for this application; determine funder policy class (`permissive`, `disclosure-required`, `restrictive`, `nih-style`). Input: funder name, `RequirementsMap.funder_id`. Output: active `DisclosureLog`.
-   - PAUSE: if funder policy resolves to `nih-style` and the requested action is `draft`, REFUSE immediately — return a refusal stating that NIH policy (NOT-OD-25-132) prohibits AI-assisted substantive drafting on this application.
+2. **`funder-policy-compliance` (start-session)** — Initialize append-only `DisclosureLog`; determine funder policy class. Output: active `DisclosureLog`.
+   - PAUSE: if policy resolves to `nih-style` and action is `draft` — REFUSE, cite NOT-OD-25-132.
 
-3. **`organizational-knowledge-base`** — Pull org profile, program descriptions, staff bios, funder profile, and any prior outcomes data relevant to the opportunity. Input: `RequirementsMap.section_types[]`, funder ID. Output: OKB retrieval bundle.
-   - `organizational-knowledge-base` HITL gate (§5.2): any *write* to the OKB requires explicit user accept. This step is primarily read-only; flag any OKB gaps found (missing funder profile, missing program data) for user to fill before continuing.
+3. **`organizational-knowledge-base`** — Pull org profile, programs, staff, funder profile, prior outcomes. Output: OKB retrieval bundle.
+   - PAUSE `organizational-knowledge-base` (§5.2): any OKB write requires user accept; flag gaps (missing funder profile, program data) before continuing.
 
-4. **`proposal-drafting` (per section, looped)** — Draft each section enumerated in `RequirementsMap.sections[]`, calibrated to word limits and rubric, grounded in the OKB retrieval bundle. Input: section type, word limit, rubric criteria, OKB bundle. Output: `SectionDraft` per section.
-   - PAUSE at `proposal-drafting` HITL gate (§5.3): after each section, present Accept / Revise choice. Do not advance the section to `funder-tone-adaptation` without Accept. Block all forward progress until `claims_needing_verification[]` queue is empty — surface each unverified claim and require user confirmation.
+4. **`proposal-drafting` (per section, looped)** — Draft each `RequirementsMap.sections[]` entry against word limits, rubric, and OKB bundle. Output: `SectionDraft` per section.
+   - PAUSE `proposal-drafting` (§5.3): Accept / Revise after each section. Block forward progress until `claims_needing_verification[]` is empty.
 
-5. **`logic-model-toc`** (invoke if `RequirementsMap.requires_logic_model = true` or user requests) — Generate a five-column logic model and Theory of Change narrative with named assumptions per causal link. Input: program description from OKB, accepted program-description section draft. Output: `LogicModel`, `TheoryOfChange`.
-   - PAUSE at `logic-model-toc` HITL gate (§5.4): present the assumption list to the program lead; require accept on all `unverified` assumptions before the logic model advances to `outcome-framework-design`.
+5. **`logic-model-toc`** (if required or requested) — Five-column logic model + ToC narrative with named assumptions. Output: `LogicModel`, `TheoryOfChange`.
+   - PAUSE `logic-model-toc` (§5.4): program lead accepts all `unverified` assumptions before advancing.
 
-6. **`outcome-framework-design`** — Propose indicators, data-collection instruments, cadence, and disaggregation fields from the appropriate indicator library. Input: `LogicModel`, OKB capacity level. Output: `MeasurementPlan`.
-   - PAUSE at `outcome-framework-design` HITL gate (§5.9): evaluation lead must approve feasibility of proposed indicators; `indicator_feasibility_check.py` output surfaced here.
+6. **`outcome-framework-design`** — Indicators, instruments, cadence, disaggregation against named library. Output: `MeasurementPlan`.
+   - PAUSE `outcome-framework-design` (§5.9): evaluation lead approves indicator feasibility; surface `indicator_feasibility_check.py` output.
 
-7. **`budget-narrative`** — Produce prose justification linking each budget line item to program activities, flagging unallowable costs (2 CFR 200 or foundation standard), verifying indirect-cost arithmetic. Input: budget `.xlsx`, `RequirementsMap.cost_principles`, OKB indirect-cost rate. Output: `BudgetNarrative`, `ReconciliationReport`.
-   - PAUSE at `budget-narrative` HITL gate (§5.5): finance officer must sign off on the reconciliation report before the narrative finalizes. Surface any `FAIL` items from `budget_reconciliation.py`.
+7. **`budget-narrative`** — Prose justification per line item; flag unallowable costs; verify indirect-cost arithmetic. Output: `BudgetNarrative`, `ReconciliationReport`.
+   - PAUSE `budget-narrative` (§5.5): finance officer signs off on reconciliation before narrative finalizes.
 
-8. **`funder-tone-adaptation`** — Rewrite accepted section drafts into the funder's register; produce a diff and tone-shift log. Input: accepted `SectionDraft[]`, funder corpus. Output: `AdaptedDraft`, `VoiceBrief`.
-   - PAUSE at `funder-tone-adaptation` HITL gate (§5.6): ED reviews the diff produced by `tone_shift_diff.py` before the adapted draft replaces the accepted draft. Do not overwrite without explicit accept.
+8. **`funder-tone-adaptation`** — Rewrite accepted drafts into funder register; produce diff + tone-shift log. Output: `AdaptedDraft`, `VoiceBrief`.
+   - PAUSE `funder-tone-adaptation` (§5.6): ED accepts `tone_shift_diff.py` diff before adapted draft replaces original.
 
-9. **`peer-review-simulation`** — Run two-persona adversarial review against the funder's published rubric (`skeptical_federal_po` + `generous_foundation_reviewer` or funder-matched pair). Input: `AdaptedDraft`, rubric from `RequirementsMap`. Output: `ReviewMemo` ×2.
-   - No HITL required; informational. Flag to user if both personas converge on any `must_fix` item — treat convergent `must_fix` as a blocking signal requiring return to `proposal-drafting` for the affected section.
+9. **`peer-review-simulation`** — Two-persona adversarial review (`skeptical_federal_po` + `generous_foundation_reviewer`). Output: `ReviewMemo` ×2.
+   - No HITL; informational. Convergent `must_fix` from both personas is a blocking signal — return flagged sections to `proposal-drafting`.
 
-10. **`consistency-check`** — Cross-reference factual claims (numbers served, outcome rates, staff credentials, budget figures) across the current application and any in-flight or recent proposals in the OKB. Input: `AdaptedDraft`, OKB proposals window. Output: `ConsistencyReport`.
-    - PAUSE at `consistency-check` HITL gate (§5.11): development director must resolve each flagged contradiction; resolutions update OKB canonical numbers before the application proceeds.
+10. **`consistency-check`** — Cross-reference claims across application and OKB 12-month window. Output: `ConsistencyReport`.
+    - PAUSE `consistency-check` (§5.11): development director resolves each contradiction; resolutions update OKB canonical numbers.
 
-11. **`funder-policy-compliance` (finalize)** — Close the disclosure log; generate the required disclosure paragraph; confirm every tool-use event is logged. Input: complete `DisclosureLog`. Output: finalized `DisclosureParagraph`.
-    - PAUSE at `funder-policy-compliance` HITL gate (§5.13): ED and authorizing official must co-sign the disclosure log before the agent declares the package complete.
+11. **`funder-policy-compliance` (finalize)** — Close disclosure log; generate `DisclosureParagraph`; confirm all tool-use events logged. Output: `DisclosureParagraph`.
+    - PAUSE `funder-policy-compliance` (§5.13): ED + authorizing official co-sign disclosure log before package is declared complete.
 
 ## HITL gates enforced
 
-- `rfp-analysis` (§5.1): eligibility verdict + risk flags — user confirm before downstream use.
-- `funder-policy-compliance` start-session (§5.13): NIH `nih_style` + `draft` action = immediate refusal.
-- `organizational-knowledge-base` (§5.2): any OKB write requires user accept.
-- `proposal-drafting` (§5.3): Accept/Revise per section; `must_verify` claim queue must be empty before advancing.
-- `logic-model-toc` (§5.4): program lead accepts all `unverified` assumptions.
-- `outcome-framework-design` (§5.9): evaluation lead approves indicator feasibility.
-- `budget-narrative` (§5.5): finance officer signs off on reconciliation before narrative finalizes.
-- `funder-tone-adaptation` (§5.6): ED reviews and accepts diff before adapted draft replaces accepted draft.
-- `consistency-check` (§5.11): development director resolves all contradiction flags.
-- `funder-policy-compliance` finalize (§5.13): ED and authorizing official co-sign disclosure log.
+| Skill | §5.x | Gate |
+|---|---|---|
+| `rfp-analysis` | §5.1 | Eligibility verdict + risk flags — user confirm |
+| `funder-policy-compliance` start | §5.13 | NIH `nih_style` + `draft` = immediate refusal |
+| `organizational-knowledge-base` | §5.2 | Any OKB write requires user accept |
+| `proposal-drafting` | §5.3 | Accept/Revise per section; claim queue empty before advance |
+| `logic-model-toc` | §5.4 | Program lead accepts all `unverified` assumptions |
+| `outcome-framework-design` | §5.9 | Evaluation lead approves indicator feasibility |
+| `budget-narrative` | §5.5 | Finance officer signs off on reconciliation |
+| `funder-tone-adaptation` | §5.6 | ED accepts diff before adapted draft replaces original |
+| `consistency-check` | §5.11 | Development director resolves all contradiction flags |
+| `funder-policy-compliance` finalize | §5.13 | ED + authorizing official co-sign disclosure log |
 
 ## Refusal cases
 
-- Funder policy resolves to `nih-style` and requested action is `draft` — REFUSE with citation to NOT-OD-25-132.
-- `rfp-analysis` HITL gate is not accepted (user declines eligibility verdict) — STOP; do not proceed.
-- `pii-deidentification` mandatory gate failed on any data file passed to drafting skills — REFUSE; route to human-only workflow.
-- `budget-narrative` `ReconciliationReport` contains unresolved `FAIL` items after finance officer review — STOP; do not advance to tone adaptation.
-- Any `proposal-drafting` section has unresolved `must_verify` claims in the queue — STOP that section; do not advance.
+- Funder policy resolves to `nih-style` and requested action is `draft` — REFUSE, cite NOT-OD-25-132.
+- `rfp-analysis` eligibility verdict declined by user — STOP; do not proceed.
+- `pii-deidentification` gate fails on any data file — REFUSE; route to human-only workflow.
+- `budget-narrative` reconciliation `FAIL` items unresolved after finance review — STOP.
+- Any `proposal-drafting` section has unresolved `must_verify` claims — STOP that section.
 
 ## Output
 
-After a complete run the agent leaves the following on disk (relative to the application directory):
-
-- `requirements-map.json` + `requirements-map.md` — from `rfp-analysis`.
-- `disclosure-log.jsonl` — append-only log from `funder-policy-compliance`.
-- `sections/<section-name>-v<n>-adapted.md` — accepted, tone-adapted draft per section.
-- `logic-model.md` + `toc-narrative.md` — from `logic-model-toc` (if invoked).
-- `measurement-plan.md` — from `outcome-framework-design`.
-- `budget-narrative.md` + `reconciliation-report.md` — from `budget-narrative`.
-- `review-memo-persona-1.md` + `review-memo-persona-2.md` — from `peer-review-simulation`.
-- `consistency-report.md` — from `consistency-check`.
-- `disclosure-paragraph.md` — from `funder-policy-compliance` finalize.
+On disk after a complete run (relative to the application directory): `requirements-map.json` + `.md`; `disclosure-log.jsonl`; `sections/<name>-v<n>-adapted.md` per section; `logic-model.md` + `toc-narrative.md` (if invoked); `measurement-plan.md`; `budget-narrative.md` + `reconciliation-report.md`; `review-memo-persona-1.md` + `review-memo-persona-2.md`; `consistency-report.md`; `disclosure-paragraph.md`.

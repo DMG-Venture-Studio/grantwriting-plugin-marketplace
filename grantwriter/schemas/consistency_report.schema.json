@@ -3,7 +3,224 @@
   "$id": "https://grantvine.dev/schemas/consistency_report.schema.json",
   "title": "ConsistencyReport",
   "type": "object",
-  "required": [],
-  "properties": {},
-  "additionalProperties": false
+  "required": [
+    "window_months",
+    "version",
+    "created_at",
+    "applications_scanned",
+    "claims_by_application",
+    "contradictions",
+    "tonal_inconsistencies",
+    "okb_canonical_updates"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "window_months": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 12,
+      "description": "Number of months back from today to include submitted applications."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$",
+      "description": "Semantic version of the consistency_report schema (e.g. 0.1.0)."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when this report was generated."
+    },
+    "applications_scanned": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["application_id", "funder_ref", "submitted_at", "path"],
+        "additionalProperties": false,
+        "properties": {
+          "application_id": {
+            "type": "string",
+            "description": "Unique identifier for this application."
+          },
+          "funder_ref": {
+            "type": "string",
+            "description": "Reference identifier for the funder (FunderProfile.id or name slug)."
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601 datetime when the application was or will be submitted."
+          },
+          "path": {
+            "type": "string",
+            "description": "Relative or absolute path to the application directory."
+          }
+        }
+      },
+      "description": "List of applications that were evaluated in this report."
+    },
+    "claims_by_application": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["claim", "claim_type", "priority"],
+          "additionalProperties": false,
+          "properties": {
+            "claim": {
+              "type": "string",
+              "description": "The claim text as extracted from the draft."
+            },
+            "claim_type": {
+              "type": "string",
+              "enum": ["numeric", "temporal", "attribution", "factual"],
+              "description": "Category of the extracted claim."
+            },
+            "priority": {
+              "type": "string",
+              "enum": ["must_verify", "should_verify", "nice_to_verify"],
+              "description": "Verification urgency."
+            },
+            "candidate_source": {
+              "type": ["string", "null"],
+              "description": "OKB reference ID cited for this claim, if any."
+            }
+          }
+        }
+      },
+      "description": "Map from application_id to its list of extracted claims."
+    },
+    "contradictions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["claim_type", "severity", "claim_a", "claim_b", "proposed_resolution"],
+        "additionalProperties": false,
+        "properties": {
+          "claim_type": {
+            "type": "string",
+            "enum": [
+              "numeric_disagreement",
+              "temporal_inconsistency",
+              "staffing_change",
+              "outcome_drift",
+              "other"
+            ],
+            "description": "Category of contradiction."
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["high", "medium", "low"],
+            "description": "Severity: high (>50% numeric diff or same-window temporal), medium (10-50%), low (<10%)."
+          },
+          "claim_a": {
+            "type": "object",
+            "required": ["value", "application_id", "source_passage"],
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "string",
+                "description": "The canonical extracted value (number or phrase)."
+              },
+              "application_id": {
+                "type": "string",
+                "description": "Application this claim came from."
+              },
+              "source_passage": {
+                "type": "string",
+                "description": "The source sentence or phrase containing this claim."
+              }
+            }
+          },
+          "claim_b": {
+            "type": "object",
+            "required": ["value", "application_id", "source_passage"],
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "string",
+                "description": "The canonical extracted value (number or phrase)."
+              },
+              "application_id": {
+                "type": "string",
+                "description": "Application this claim came from."
+              },
+              "source_passage": {
+                "type": "string",
+                "description": "The source sentence or phrase containing this claim."
+              }
+            }
+          },
+          "proposed_resolution": {
+            "type": "string",
+            "description": "Recommended action for the development director to resolve this contradiction."
+          }
+        }
+      },
+      "description": "All contradictions found across applications in the window."
+    },
+    "tonal_inconsistencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["pattern", "application_a", "application_b", "note"],
+        "additionalProperties": false,
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "enum": [
+              "register_drift",
+              "evidence_style_flip",
+              "persona_drift",
+              "deficit_framing_shift",
+              "other"
+            ],
+            "description": "Which tonal inconsistency pattern was detected."
+          },
+          "application_a": {
+            "type": "string",
+            "description": "application_id of the first application in the comparison."
+          },
+          "application_b": {
+            "type": "string",
+            "description": "application_id of the second application in the comparison."
+          },
+          "note": {
+            "type": "string",
+            "description": "Human-readable description of the inconsistency and how it manifests."
+          }
+        }
+      },
+      "description": "Tonal inconsistencies detected across applications."
+    },
+    "okb_canonical_updates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["field_path", "old_value", "new_value", "confirmed_by_user"],
+        "additionalProperties": false,
+        "properties": {
+          "field_path": {
+            "type": "string",
+            "description": "Dotted path into the OKB entity (e.g. OutcomesData.youth_served or FunderProfile.past_awards)."
+          },
+          "old_value": {
+            "type": "string",
+            "description": "The existing canonical value, or empty string if not yet set."
+          },
+          "new_value": {
+            "type": "string",
+            "description": "The proposed new canonical value (most-recent assertion wins in v0.1)."
+          },
+          "confirmed_by_user": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether the development director has confirmed this update. Always false in machine-generated reports."
+          }
+        }
+      },
+      "description": "Proposed OKB canonical updates arising from contradictions. Awaiting development director confirmation."
+    }
+  }
 }

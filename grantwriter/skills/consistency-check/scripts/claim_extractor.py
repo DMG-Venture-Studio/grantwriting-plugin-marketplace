@@ -1,0 +1,1 @@
+../../proposal-drafting/scripts/claim_extractor.py

@@ -3,7 +3,127 @@
   "$id": "https://grantvine.dev/schemas/review_memo.schema.json",
   "title": "ReviewMemo",
   "type": "object",
-  "required": [],
-  "properties": {},
-  "additionalProperties": false
+  "required": [
+    "persona",
+    "funder_ref",
+    "rubric_ref",
+    "version",
+    "created_at",
+    "draft_ref",
+    "per_criterion_scores",
+    "overall_score",
+    "overall_max",
+    "prioritized_revisions",
+    "tone_summary"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "persona": {
+      "type": "string",
+      "enum": ["skeptical_federal_po", "generous_foundation_reviewer", "custom"]
+    },
+    "funder_ref": {
+      "type": "string",
+      "description": "OKB FunderProfile id referencing the funder for this review."
+    },
+    "rubric_ref": {
+      "type": ["string", "null"],
+      "description": "Pointer to the RequirementsMap rubric source, or null if no external rubric file was used."
+    },
+    "version": {
+      "type": "string",
+      "description": "Semver of the ReviewMemo schema / scoring script that produced this memo.",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "created_at": {
+      "type": "string",
+      "description": "ISO 8601 timestamp of when this memo was generated.",
+      "format": "date-time"
+    },
+    "draft_ref": {
+      "type": "string",
+      "description": "Pointer to the source SectionDraft that was scored."
+    },
+    "per_criterion_scores": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["criterion", "score", "max", "quoted_passages", "assessment"],
+        "additionalProperties": false,
+        "properties": {
+          "criterion": {
+            "type": "string",
+            "description": "Name of the rubric criterion being scored."
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Points awarded for this criterion."
+          },
+          "max": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Maximum possible points for this criterion."
+          },
+          "quoted_passages": {
+            "type": "array",
+            "description": "Verbatim passages from the draft that informed this score. At least one is required.",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "assessment": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Short rationale (one sentence) explaining the score in terms of keyword and evidence coverage."
+          }
+        }
+      }
+    },
+    "overall_score": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Sum of all per_criterion_scores[*].score values."
+    },
+    "overall_max": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Sum of all per_criterion_scores[*].max values."
+    },
+    "prioritized_revisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["priority", "criterion", "revision"],
+        "additionalProperties": false,
+        "properties": {
+          "priority": {
+            "type": "string",
+            "enum": ["must_fix", "should_fix", "nice_to_fix"]
+          },
+          "criterion": {
+            "type": "string",
+            "description": "Which rubric criterion this revision addresses."
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Concrete revision recommendation describing what to add or strengthen."
+          },
+          "expected_score_lift": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Optional estimated score-point improvement if the revision is implemented."
+          }
+        }
+      }
+    },
+    "tone_summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Two to three sentence persona-flavored overall impression of the draft."
+    }
+  }
 }

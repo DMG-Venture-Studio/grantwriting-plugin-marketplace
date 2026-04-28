@@ -35,14 +35,19 @@ def _compress_text(text: str, max_words: int) -> str:
     """Heuristic compression: keep first sentence, last sentence, and enough
     middle sentences to stay within max_words. Appends [ADAPTED] marker.
     """
+    # Reserve 1 word in budget for the [ADAPTED] marker
+    budget_total = max_words - 1
+
     # Split into sentences (naively on ". ")
     sentences = [s.strip() for s in text.replace("\n", " ").split(". ") if s.strip()]
     if not sentences:
-        return text[:max_words] + " [ADAPTED]"
+        result = " ".join(text.split()[:budget_total])
+        return result + " [ADAPTED]"
 
     if len(sentences) == 1:
         words = sentences[0].split()
-        return " ".join(words[:max_words]) + " [ADAPTED]"
+        result = " ".join(words[:budget_total])
+        return result + " [ADAPTED]"
 
     first = sentences[0]
     last = sentences[-1]
@@ -50,7 +55,7 @@ def _compress_text(text: str, max_words: int) -> str:
     if not first.endswith("."):
         first += "."
 
-    budget = max_words - count_words(first) - count_words(last)
+    budget = budget_total - count_words(first) - count_words(last)
     middle_parts: list[str] = []
     for sent in sentences[1:-1]:
         w = count_words(sent)
@@ -62,6 +67,9 @@ def _compress_text(text: str, max_words: int) -> str:
 
     parts = [first] + middle_parts + [last]
     result = " ".join(parts)
+    assert len(result.split()) + 1 <= max_words, (
+        f"compress_text exceeded budget: {len(result.split()) + 1} > {max_words}"
+    )
     return result + " [ADAPTED]"
 
 
@@ -70,8 +78,12 @@ def retrieve(
     tag: str,
     max_words: int | None = None,
     funder_ref: str | None = None,
+    record_use: bool = True,
 ) -> tuple[str, Path | None]:
     """Find best-matching block; return (adapted_text, source_yaml_path).
+
+    Updates usage_count and last_used_at on the source YAML by default.
+    Pass record_use=False for read-only callers that must not mutate the library.
 
     Returns ("", None) if no block matches.
     """
@@ -116,6 +128,9 @@ def retrieve(
                     found_variant = True
         if not found_variant:
             text = _compress_text(canonical, max_words)
+
+    if record_use:
+        _update_yaml(best_path, load_block_yaml(best_path))
 
     return text, best_path
 
@@ -167,11 +182,6 @@ def main() -> int:
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(text, encoding="utf-8")
-
-    # Write-back usage tracking
-    if source_path:
-        block = load_block_yaml(source_path)
-        _update_yaml(source_path, block)
 
     return 0
 

@@ -1,13 +1,7 @@
-"""boilerplate_diff.py — Compare two versions of a boilerplate block and
-render a Markdown diff annotated as substantive or cosmetic.
+"""boilerplate_diff.py — Compare two boilerplate block versions; render Markdown diff.
 
-CLI:
-    uv run python boilerplate_diff.py --old <yaml-or-md> --new <yaml-or-md> \\
-        [--out <diff.md>]
-
-Substantive: >= 10% character change relative to the old canonical_text length.
-Cosmetic: < 10% character change.
-Exit 0 always (diff is informational).
+CLI: uv run python boilerplate_diff.py --old <yaml-or-md> --new <yaml-or-md> [--out <diff.md>]
+SUBSTANTIVE: >= 10% char change vs old length. COSMETIC: < 10%. Exit 0 always.
 """
 from __future__ import annotations
 
@@ -20,29 +14,9 @@ _SCRIPTS = Path(__file__).resolve().parent
 if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
 
-from _boilerplate_utils import load_block_yaml, strip_frontmatter  # noqa: E402
+from _boilerplate_utils import _char_change_ratio, _load_text  # noqa: E402
 
 SUBSTANTIVE_THRESHOLD = 0.10  # 10% character change
-
-
-def _load_text(path: Path) -> tuple[str, str]:
-    """Return (block_id, canonical_text) from a YAML or Markdown file."""
-    if path.suffix in (".yaml", ".yml"):
-        block = load_block_yaml(path)
-        return block.get("id", path.stem), block.get("canonical_text", "")
-    else:
-        raw = path.read_text(encoding="utf-8")
-        body = strip_frontmatter(raw)
-        return path.stem, body.strip()
-
-
-def _char_change_ratio(old: str, new: str) -> float:
-    """Fraction of characters changed relative to old text length."""
-    if not old:
-        return 1.0 if new else 0.0
-    matcher = difflib.SequenceMatcher(None, old, new)
-    matching = sum(block.size for block in matcher.get_matching_blocks())
-    return 1.0 - (matching / max(len(old), 1))
 
 
 def diff_blocks(old_path: Path, new_path: Path) -> str:

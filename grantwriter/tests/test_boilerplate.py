@@ -490,6 +490,52 @@ class TestDiffCompare:
 
 
 # ---------------------------------------------------------------------------
+# Test 8: retrieve() updates usage_count and last_used_at (library-API write-through)
+# ---------------------------------------------------------------------------
+
+class TestRetrieverWriteThrough:
+    def test_retrieve_updates_usage_count_and_last_used_at(self, tmp_path: Path) -> None:
+        """Library-API retrieve() must update usage_count and last_used_at on disk."""
+        src = SAMPLE_LIBRARY / "capacity.yaml"
+        dst = tmp_path / "capacity.yaml"
+        dst.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+
+        before = yaml.safe_load(dst.read_text(encoding="utf-8"))
+        initial_count = before["usage_count"]
+        initial_last_used = before.get("last_used_at")
+
+        retriever = _load_module("boilerplate_retriever")
+        text, path = retriever.retrieve(tmp_path, tag="capacity")
+
+        assert text, "Expected non-empty text from retrieve()"
+        assert path is not None
+
+        after = yaml.safe_load(dst.read_text(encoding="utf-8"))
+        assert after["usage_count"] == initial_count + 1, (
+            f"Expected usage_count {initial_count + 1}, got {after['usage_count']}"
+        )
+        assert after["last_used_at"] != initial_last_used, (
+            f"Expected last_used_at to be updated from {initial_last_used!r}"
+        )
+
+    def test_retrieve_record_use_false_does_not_mutate(self, tmp_path: Path) -> None:
+        """retrieve(record_use=False) must NOT update usage_count or last_used_at."""
+        src = SAMPLE_LIBRARY / "capacity.yaml"
+        dst = tmp_path / "capacity.yaml"
+        dst.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+
+        before_text = dst.read_text(encoding="utf-8")
+
+        retriever = _load_module("boilerplate_retriever")
+        text, path = retriever.retrieve(tmp_path, tag="capacity", record_use=False)
+
+        assert text, "Expected non-empty text from retrieve()"
+        assert dst.read_text(encoding="utf-8") == before_text, (
+            "retrieve(record_use=False) must not modify the YAML file"
+        )
+
+
+# ---------------------------------------------------------------------------
 # Test 7: extractor assigns tags from content heuristics
 # ---------------------------------------------------------------------------
 

@@ -2,10 +2,11 @@
 
 Imported by boilerplate_extractor, boilerplate_retriever, boilerplate_diff,
 and staleness_scanner. No external dependencies beyond stdlib + pyyaml +
-jsonschema.
+jsonschema + python-dateutil.
 """
 from __future__ import annotations
 
+import difflib
 import json
 import re
 import string
@@ -14,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from dateutil.relativedelta import relativedelta
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -173,26 +175,20 @@ def walk_library(library_dir: Path) -> list[Path]:
     return sorted(library_dir.glob("*.yaml"))
 
 
-def months_since(iso_ts: str | None) -> float | None:
-    """Return approximate months between iso_ts and now.
+def months_since(date_str: str | None, now: datetime | None = None) -> int | None:
+    """Calendar months between date_str and now. Returns 0 if date_str is in the future.
 
-    Returns None if iso_ts is None or unparseable.
+    Returns None if date_str is None or unparseable.
+    Uses dateutil.relativedelta for calendar-accurate month counting.
     """
-    if not iso_ts:
+    if not date_str:
         return None
     try:
-        # Accept both date-time and date-only strings
-        for fmt in ("%Y-%m-%dT%H:%M:%SZ", "%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%d"):
-            try:
-                dt = datetime.strptime(iso_ts[:19], fmt[:len(iso_ts[:19])]) if "T" not in iso_ts else datetime.strptime(iso_ts[:19], "%Y-%m-%dT%H:%M:%S")
-                dt = dt.replace(tzinfo=timezone.utc)
-                break
-            except ValueError:
-                continue
-        else:
-            return None
-        delta = datetime.now(tz=timezone.utc) - dt
-        return delta.days / 30.44
+        if now is None:
+            now = datetime.now(timezone.utc)
+        dt = datetime.fromisoformat(date_str.replace("Z", "+00:00"))
+        delta = relativedelta(now, dt)
+        return max(0, delta.years * 12 + delta.months)
     except Exception:
         return None
 
@@ -299,3 +295,33 @@ def find_okb_contradictions(
                 })
                 break
     return contradictions
+
+
+# ---------------------------------------------------------------------------
+# Diff helpers (moved from boilerplate_diff.py — C1)
+# ---------------------------------------------------------------------------
+
+def _load_text(path: Path) -> tuple[str, str]:
+    """Return (block_id, canonical_text) from a YAML or Markdown file."""
+    if path.suffix in (".yaml", ".yml"):
+        block = load_block_yaml(path)
+        return block.get("id", path.stem), block.get("canonical_text", "")
+    else:
+        raw = path.read_text(encoding="utf-8")
+        body = strip_frontmatter(raw)
+        return path.stem, body.strip()
+
+
+def _char_change_ratio(old: str, new: str) -> float:
+    """Compute character-change ratio relative to OLD text length.
+
+    Returns the fraction of characters in *old* that were changed to produce
+    *new*, measured via difflib matching blocks. A purely additive change of
+    N chars to a block of size M returns a ratio > 0 (some chars must shift).
+    """
+    if not old:
+        return 1.0 if new else 0.0
+    sm = difflib.SequenceMatcher(None, old, new)
+    matching = sum(block.size for block in sm.get_matching_blocks())
+    changed = len(old) - matching
+    return changed / len(old)

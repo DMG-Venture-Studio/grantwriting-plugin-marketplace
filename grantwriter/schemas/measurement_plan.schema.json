@@ -2,8 +2,154 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://grantvine.dev/schemas/measurement_plan.schema.json",
   "title": "MeasurementPlan",
+  "description": "A structured measurement and evaluation plan linking indicators to a logic model and specifying data collection, analysis, and feasibility for a nonprofit program.",
   "type": "object",
-  "required": [],
-  "properties": {},
-  "additionalProperties": false
+  "required": [
+    "program_ref",
+    "library_ref",
+    "version",
+    "created_at",
+    "capacity_level",
+    "indicators",
+    "data_collection_plan",
+    "analysis_plan"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "program_ref": {
+      "type": "string",
+      "description": "OKB Program id matching the id field in the program YAML file."
+    },
+    "library_ref": {
+      "type": "string",
+      "enum": ["IRIS+", "HUD_performance", "SAMHSA_URS", "United_Way_PM", "custom"],
+      "description": "Named indicator library from which indicators are drawn or adapted."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Semver version of this measurement plan document."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp of plan creation."
+    },
+    "capacity_level": {
+      "type": "string",
+      "enum": ["small", "mid", "large"],
+      "description": "Organizational capacity level at time of plan creation. Drives feasibility ratings."
+    },
+    "indicators": {
+      "type": "array",
+      "description": "Array of measurement indicators with operational definitions, instruments, and feasibility ratings.",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "definition",
+          "instrument",
+          "cadence",
+          "disaggregation_fields",
+          "feasibility_rating",
+          "library_ref_id",
+          "tied_to_logic_model_outcome"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique kebab-case indicator id within this plan."
+          },
+          "name": {
+            "type": "string",
+            "description": "Short human-readable indicator name."
+          },
+          "definition": {
+            "type": "string",
+            "description": "Operational definition: what is being measured, how it is calculated, and what counts as a positive result."
+          },
+          "instrument": {
+            "type": "string",
+            "description": "Data collection instrument or method (e.g., pre_post_survey, attendance_log, validated_screener, case_note, administrative_data)."
+          },
+          "cadence": {
+            "type": "string",
+            "enum": ["monthly", "quarterly", "annual", "pre_post", "custom"],
+            "description": "Frequency of data collection."
+          },
+          "disaggregation_fields": {
+            "type": "array",
+            "description": "Fields by which this indicator must be disaggregated (e.g., race_ethnicity, age_band, gender, zip3).",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "feasibility_rating": {
+            "type": "string",
+            "enum": ["feasible", "stretch", "over_reach"],
+            "description": "Feasibility given the organization's capacity_level. feasible = straightforwardly collectible; stretch = possible but requires additional effort; over_reach = exceeds org capacity."
+          },
+          "library_ref_id": {
+            "type": ["string", "null"],
+            "description": "Pointer into the source indicator library (e.g., IRIS+ code PI8316, HUD measure id). Null for custom indicators."
+          },
+          "tied_to_logic_model_outcome": {
+            "type": ["string", "null"],
+            "description": "Id of the logic model outcome this indicator measures. Null if not tied to a named outcome."
+          }
+        }
+      }
+    },
+    "data_collection_plan": {
+      "type": "object",
+      "required": ["responsible_role", "start_date", "quality_assurance_steps"],
+      "additionalProperties": false,
+      "properties": {
+        "responsible_role": {
+          "type": "string",
+          "description": "Staff role responsible for data collection (e.g., 'Data and Evaluation Coordinator')."
+        },
+        "start_date": {
+          "type": "string",
+          "format": "date",
+          "description": "ISO 8601 date on which data collection begins."
+        },
+        "quality_assurance_steps": {
+          "type": "array",
+          "description": "Ordered list of QA steps to ensure data accuracy and completeness.",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "analysis_plan": {
+      "type": "object",
+      "required": ["analysis_cadence", "summary_format", "disaggregation_priorities"],
+      "additionalProperties": false,
+      "properties": {
+        "analysis_cadence": {
+          "type": "string",
+          "description": "How often data are analyzed and reported (e.g., 'quarterly', 'semi-annual', 'annual')."
+        },
+        "summary_format": {
+          "type": "string",
+          "description": "Format of the analysis summary output (e.g., 'dashboard', 'narrative_report', 'spreadsheet', 'mixed')."
+        },
+        "disaggregation_priorities": {
+          "type": "array",
+          "description": "Disaggregation dimensions that will be prioritized in analysis, in priority order.",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
 }

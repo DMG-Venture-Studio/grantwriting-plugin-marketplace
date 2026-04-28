@@ -100,6 +100,8 @@ The `grant-drafting-agent` automates this two-pass run and presents the diff as 
 priority matrix. When operating without the agent, run the `rubric_score.py` script manually
 with each persona flag and compare the `overall_score` fields and `prioritized_revisions` arrays.
 
+When the federal persona scores a criterion below 60% but the foundation persona scores above 80%, the underlying issue is usually rubric-language mismatch (the draft uses foundation-style framing for federal-style criteria), and the fix lives in funder-tone-adaptation rather than additional drafting.
+
 The two-pass pattern is described in the domain playbook as "Pattern 3: The two-persona
 adversarial review" (§3.2). The critical insight from that pattern: requiring each
 persona to name specific quoted passages from the draft before assigning a score forces the
@@ -147,6 +149,8 @@ When no verbatim passage can be found for a criterion, the scorer emits a bracke
 silent null: it tells the grant writer that the criterion is unaddressed in the draft, which
 is exactly the gap that needs to close before submission.
 
+Quoted passages must be byte-exact substrings of the draft — paraphrased quotes are an automatic FAIL because the reviewer is supposed to be reading what the funder reviewer would read.
+
 ## Hand-off
 
 After the `ReviewMemo` is produced, two downstream paths are available:
@@ -190,3 +194,5 @@ The reviewer simulation is a decision-support tool, not an authoritative pass/fa
 When the `proposal-reviewer-agent` is active, it surfaces the memo as a review card and
 routes to revision automatically — but always with an Accept/Override affordance so the grant
 writer can skip a revision recommendation with a documented reason.
+
+If both personas converge on the same prioritized revisions and the must_fix list is non-empty, hand back to proposal-drafting before any tone adaptation; foundation-tone shifts cannot rescue federal-grade gaps.

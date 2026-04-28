@@ -1,0 +1,48 @@
+# FICTIONAL DATA — all content invented for demonstration purposes.
+id: dei
+title: Diversity, Equity, and Inclusion Statement
+canonical_text: >-
+  Harborline Community Services is committed to building an organization that
+  reflects the communities we serve and to addressing the structural inequities
+  that drive the disparities our programs work to reduce. Sixty-five percent of
+  the youth enrolled in our mentoring program identify as youth of color; our
+  food pantry serves a majority-Latino client base; and more than 70% of
+  households in our housing navigation program earn below 50% of the area median
+  income. Our board, leadership team, and front-line staff include people with
+  lived experience of food insecurity, housing instability, and involvement in
+  child welfare systems. We invest in equitable hiring practices, ongoing
+  staff training in anti-racist and trauma-informed approaches, and community
+  advisory processes that ensure program design is co-created with the people
+  we serve.
+tags:
+  - dei
+version: 0.2.0
+created_at: "2022-09-01T00:00:00Z"
+updated_at: "2024-08-01T00:00:00Z"
+last_used_at: "2024-06-20T00:00:00Z"
+usage_count: 9
+contradicts_ids: []
+adapted_variants:
+  - length: short
+    funder_ref: null
+    text: >-
+      Harborline is committed to equity and reflective representation. Our
+      mentoring program is 65% youth of color; our food pantry serves a
+      majority-Latino community; 70%+ of housing clients earn below 50% AMI.
+      Staff, board, and program design all center lived experience.
+    created_at: "2024-01-15T00:00:00Z"
+  - length: medium
+    funder_ref: ford-foundation
+    text: >-
+      Harborline is committed to addressing structural inequities through
+      reflective hiring, equitable program design, and community co-creation.
+      Sixty-five percent of our mentoring youth identify as youth of color; our
+      food pantry serves a majority-Latino client base; and over 70% of housing
+      navigation households earn below 50% AMI. Leadership, staff, and board
+      members include people with lived experience of the challenges our programs
+      address.
+    created_at: "2024-03-05T00:00:00Z"
+provenance:
+  source_proposal_ref: ford-foundation-dei-2023
+  extracted_at: "2022-09-01T00:00:00Z"
+  manual_curation: true

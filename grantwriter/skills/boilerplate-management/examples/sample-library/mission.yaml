@@ -1,0 +1,46 @@
+# FICTIONAL DATA — all content invented for demonstration purposes.
+id: mission
+title: Mission and Organization Overview
+canonical_text: >-
+  Harborline Community Services is a 501(c)(3) nonprofit founded in 2009 and
+  headquartered in Port Crestwood, California. Our mission is to strengthen
+  families and individuals in greater Port Crestwood by providing mentorship,
+  food security, and housing navigation services that build lasting
+  self-sufficiency and community connection. In FY2024, Harborline served more
+  than 900 unique community members through three core programs: the Youth
+  Mentoring Initiative, the Community Food Access Program, and Housing Navigation
+  and Stability Services. With an annual operating budget of $2.1 million and a
+  team of 22 staff across three program sites, Harborline combines direct service
+  with systems advocacy to address the root causes of family instability in our
+  community.
+tags:
+  - mission
+version: 0.3.0
+created_at: "2022-03-01T00:00:00Z"
+updated_at: "2024-08-01T00:00:00Z"
+last_used_at: "2024-07-15T00:00:00Z"
+usage_count: 14
+contradicts_ids: []
+adapted_variants:
+  - length: short
+    funder_ref: null
+    text: >-
+      Harborline Community Services is a Port Crestwood-based 501(c)(3) nonprofit
+      founded in 2009. We deliver mentorship, food security, and housing navigation
+      services to more than 900 community members annually, combining direct
+      service with systems advocacy to build lasting family self-sufficiency.
+    created_at: "2024-01-15T00:00:00Z"
+  - length: medium
+    funder_ref: ford-foundation
+    text: >-
+      Harborline Community Services is a 501(c)(3) nonprofit founded in 2009 in
+      Port Crestwood, California. Our mission is to strengthen families by
+      providing mentorship, food security, and housing navigation services that
+      build lasting self-sufficiency. In FY2024, we served more than 900 unique
+      community members through three core programs, with an operating budget of
+      $2.1 million and 22 staff across three program sites.
+    created_at: "2024-03-10T00:00:00Z"
+provenance:
+  source_proposal_ref: rwjf-health-equity-2022
+  extracted_at: "2022-03-01T00:00:00Z"
+  manual_curation: true

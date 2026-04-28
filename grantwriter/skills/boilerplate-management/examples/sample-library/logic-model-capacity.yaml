@@ -1,0 +1,37 @@
+# FICTIONAL DATA — all content invented for demonstration purposes.
+id: logic-model-capacity
+title: Logic Model Inputs and Capacity Narrative
+canonical_text: >-
+  Harborline brings to this work a set of organizational inputs that underpin
+  program fidelity and outcomes quality: 22 trained staff (including 5 directors
+  with graduate-level credentials), a 7-member board with expertise in public
+  health, finance, law, and community development, three program sites in
+  Port Crestwood, a volunteer corps contributing over 4,200 hours annually,
+  and a grants management infrastructure with 15 years of multi-funder
+  compliance history. These inputs combine to enable the core activities
+  described in this proposal and to sustain outcomes beyond the grant period.
+  Our logic model is grounded in evidence-based frameworks (MENTOR's Elements
+  of Effective Practice, USDA food security measurement, and HUD rapid
+  re-housing guidelines) and is reviewed annually with program staff against
+  outcome data.
+tags:
+  - logic_model
+version: 0.1.0
+created_at: "2023-05-01T00:00:00Z"
+updated_at: "2024-08-01T00:00:00Z"
+last_used_at: "2024-05-30T00:00:00Z"
+usage_count: 5
+contradicts_ids: []
+adapted_variants:
+  - length: short
+    funder_ref: null
+    text: >-
+      Harborline brings 22 trained staff, a 7-member expert board, three program
+      sites, 4,200+ volunteer hours annually, and 15 years of multi-funder
+      compliance experience. Our logic model is grounded in MENTOR, USDA, and
+      HUD evidence-based frameworks and reviewed annually against outcome data.
+    created_at: "2024-01-15T00:00:00Z"
+provenance:
+  source_proposal_ref: hrsa-community-health-2023
+  extracted_at: "2023-05-01T00:00:00Z"
+  manual_curation: true

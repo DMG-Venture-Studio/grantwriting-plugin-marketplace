@@ -1,0 +1,37 @@
+# FICTIONAL DATA — all content invented for demonstration purposes.
+id: evaluation-capacity
+title: Evaluation Capacity and Data Systems
+canonical_text: >-
+  Harborline uses a mixed-methods evaluation approach informed by the American
+  Evaluation Association's Program Evaluation Standards. Each program maintains
+  a theory of change with defined outcome indicators tracked in our program
+  database. For the Youth Mentoring Initiative, we administer pre/post surveys
+  aligned with the CASEL social-emotional learning framework and collect academic
+  standing data through formal data-sharing agreements with the Port Crestwood
+  Unified School District. For food access, we use the USDA 6-item food security
+  module. Housing outcomes are tracked at 30-, 90-, and 180-day intervals.
+  Outcome data is reviewed quarterly by program directors and presented to the
+  board annually. Harborline does not use beneficiary-identified data in external
+  reporting; all outcomes data is de-identified in aggregate before use in grants
+  or publications.
+tags:
+  - evaluation_capacity
+version: 0.1.0
+created_at: "2023-06-01T00:00:00Z"
+updated_at: "2024-08-01T00:00:00Z"
+last_used_at: "2024-07-10T00:00:00Z"
+usage_count: 6
+contradicts_ids: []
+adapted_variants:
+  - length: short
+    funder_ref: null
+    text: >-
+      Harborline evaluates all programs against defined outcome indicators using
+      AEA standards. We track CASEL-aligned social-emotional outcomes for youth,
+      USDA food security metrics for food access, and 30/90/180-day stability for
+      housing clients. All outcomes data is de-identified before external use.
+    created_at: "2024-01-15T00:00:00Z"
+provenance:
+  source_proposal_ref: rwjf-health-equity-2022
+  extracted_at: "2023-06-01T00:00:00Z"
+  manual_curation: true

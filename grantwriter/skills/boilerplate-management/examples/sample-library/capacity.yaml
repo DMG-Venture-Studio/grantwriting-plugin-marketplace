@@ -1,0 +1,48 @@
+# FICTIONAL DATA — all content invented for demonstration purposes.
+id: capacity
+title: Organizational Capacity Statement
+canonical_text: >-
+  Harborline Community Services has a demonstrated track record of managing
+  multi-year, multi-funder grants with strong fiscal controls and program
+  outcomes. Our finance infrastructure includes a full-time Director of Finance
+  and Operations, a 7-member board Finance and Audit Committee, and annual
+  independent audits conducted by a certified public accounting firm. Our FY2023
+  audit received an unmodified opinion with no material weaknesses or significant
+  deficiencies. Harborline maintains active SAM.gov registration (UEI:
+  HCS7XK2NQ4PL), a negotiated indirect cost rate of 12%, and compliance with
+  2 CFR 200 for all federally funded programs. Our program staff includes 5
+  directors with master's-level credentials in social work, public health, and
+  counseling, supported by 13 front-line staff and a robust volunteer program
+  that contributed over 4,200 hours in FY2024.
+tags:
+  - capacity
+version: 0.2.0
+created_at: "2022-06-15T00:00:00Z"
+updated_at: "2024-08-01T00:00:00Z"
+last_used_at: "2024-07-15T00:00:00Z"
+usage_count: 11
+contradicts_ids: []
+adapted_variants:
+  - length: short
+    funder_ref: null
+    text: >-
+      Harborline has 15 years of multi-funder grant management experience with
+      clean annual audits, active SAM.gov registration (UEI: HCS7XK2NQ4PL), a
+      12% negotiated indirect cost rate, and 2 CFR 200 compliance. Our 5
+      master's-level program directors lead a team of 13 front-line staff.
+    created_at: "2024-01-15T00:00:00Z"
+  - length: medium
+    funder_ref: hrsa-maternal-child-health
+    text: >-
+      Harborline Community Services has managed multi-year, multi-funder grants
+      with strong fiscal controls. Our FY2023 independent audit received an
+      unmodified opinion with no material weaknesses. We maintain active SAM.gov
+      registration (UEI: HCS7XK2NQ4PL), a negotiated indirect cost rate of 12%,
+      and full compliance with 2 CFR 200. Our program staff of 18 includes 5
+      directors with master's-level credentials and a volunteer corps that
+      contributed 4,200 hours in FY2024.
+    created_at: "2024-02-20T00:00:00Z"
+provenance:
+  source_proposal_ref: hrsa-community-health-2023
+  extracted_at: "2022-06-15T00:00:00Z"
+  manual_curation: true

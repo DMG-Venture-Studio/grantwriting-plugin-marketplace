@@ -104,6 +104,22 @@ The same rule that applies to federal reporting applies to foundation reporting:
 
 Foundation funders may be more forgiving than federal agencies if an organization reports a lower-than-expected number honestly, but they have long memories for organizations that claimed outcomes that could not be documented during a site visit or follow-up audit. A 2024 Candid survey found that several major foundations had begun requesting source documentation for outcome claims as a condition of renewal — a practice previously associated only with federal grants.
 
+## Timing and Relationship Management
+
+Foundation final reports serve a dual function: compliance (demonstrating stewardship of awarded funds) and relationship cultivation (demonstrating the organization's value as a grantee partner). The timing of final report submission signals organizational competence:
+
+- **On-time submission** (within the window specified in the grant agreement, typically 30–60 days after grant period end) signals organizational discipline. Most foundation program officers track submission timeliness as an informal data point in renewal decisions.
+- **Early submission** (before the deadline) creates an opportunity for a pre-renewal conversation with the program officer, who now has the final report as context.
+- **Late submission** without advance notice is a relationship damage risk, especially with smaller community foundations where the program officer has personal familiarity with each grantee.
+
+If the organization needs additional time to finalize outcome data, reach out to the program officer proactively, explain what data is pending and the expected availability date, and request an extension. Most foundations grant 30–60 day extensions readily when asked in advance; they do not appreciate unexplained late submissions.
+
+## Connecting Final Reports to Next Proposals
+
+The lessons learned section of a final report is structurally the introduction to the next proposal. Program officers at foundations that fund multi-year or renewal grants read final reports alongside the next letter of inquiry or full proposal. Grantees who demonstrate clear-eyed assessment of what worked and what did not — and who articulate a credible plan for improvement — are more compelling renewal candidates than grantees who report uniformly positive outcomes and no operational challenges.
+
+This connection means that the `compliance-reporting` skill and the `proposal-drafting` skill should be invoked in sequence when preparing for a renewal cycle: finalize the final report first, draw the lessons learned into a summary for the OKB, then use those documented learnings as organizational context when drafting the renewal proposal.
+
 ## Integration with This Plugin
 
 When invoking the `compliance-reporting` skill for a foundation final report:

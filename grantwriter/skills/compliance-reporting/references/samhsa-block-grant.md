@@ -116,6 +116,20 @@ Reporting "2 individuals served in this ZIP code who are [demographic group]" ca
 **Failure Mode 4: Ignoring 42 CFR Part 2 when applicable.**
 Programs that receive SAPT BG funds and provide substance use disorder treatment must ensure that no individually-identifiable substance use disorder patient records — even de-identified under HIPAA — flow through AI tools without appropriate authorization. This is a hard stop; the `pii-deidentification` skill's `prohibited_data_detector.py` will flag this category.
 
+## Timing and Deadlines
+
+SAMHSA block grant annual reports are due according to schedules set by each state's behavioral health authority, which in turn must meet SAMHSA's federal reporting deadlines. General patterns:
+
+- **MHBG annual report to state**: typically due 60–90 days after the end of the federal fiscal year (i.e., December–January for an FFY ending September 30).
+- **SAPT BG annual report to state**: similar timeline; many states require submission by December 1.
+- **State submission to SAMHSA**: states submit aggregate data to the Uniform Reporting System (URS) by January 1 following the fiscal year end.
+
+Sub-recipients should confirm their specific deadlines in writing with their state program officer at the start of each fiscal year. Late sub-recipient reports cause states to miss their SAMHSA deadlines, creating friction in the funding relationship that affects future award amounts.
+
+## Coordination with State Technical Assistance
+
+Most state behavioral health authorities provide technical assistance to sub-recipients during the annual reporting cycle, including: report template walk-throughs, data validation support, and one-on-one calls for sub-recipients with complex remediation narratives. Engage with state TA staff early — particularly if the organization anticipates multiple "Not Achieved" indicators — rather than submitting a report that arrives at the state level requiring extensive revision.
+
 ## Reference Links
 
 - SAMHSA Mental Health Block Grant reporting guidance: https://www.samhsa.gov/grants/block-grants/mhbg

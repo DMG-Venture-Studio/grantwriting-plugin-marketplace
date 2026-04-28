@@ -102,6 +102,27 @@ When reporting multiple outcomes, use consistent grammatical structure across al
 **Recommendation 4: Anchor numbers to context.**
 "72 youth" is less informative than "72 of 100 targeted youth (72% of goal)." The percentage and target context appear automatically in variance explanation output from `variance_explainer.py`.
 
+## Additional Plain Language Guidance for Compliance Reports
+
+### Framing Challenges Without Deficit Language
+
+Grant compliance reports often need to explain why targets were missed. The plain language principle of active, specific writing intersects here with the equity principle of asset-based framing. Both principles push toward the same practice: describe what happened, who did what, and what changed — rather than characterizing the community or population as the source of the problem.
+
+**Deficit framing (avoid)**: "The target-population's challenges with transportation barriers led to reduced attendance."
+**Asset-based, specific framing (prefer)**: "48 of the 72 enrolled youth live more than two miles from the program site; Harborline added a weekly shuttle route in March 2026, and attendance improved by 14 percentage points in Q2."
+
+The second formulation is not only more equitable — it is also more informative to a program officer who wants to know what was done about the attendance gap.
+
+### Signature of Human Voice
+
+Federal program officers reading compliance reports develop pattern recognition for AI-assisted writing that has not been edited: uniformly balanced sentence lengths, consistent use of passive constructions in the challenges sections, and absence of organizational specifics. The plain language principle of concrete and specific language is also the remedy for AI homogenization.
+
+Before submission, a program staff member who knows the program should read the narrative aloud. Any sentence that sounds like it could describe any nonprofit's program — rather than this organization's specific program — is a candidate for rewrite. The AI provides structure and compliant language patterns; the human provides the texture.
+
+### Federal Agency Plain Language Review
+
+HRSA and SAMHSA program officers who review compliance reports are themselves trained in plain language principles through OMB-mandated agency programs. Reports that use inflated vocabulary, run-on sentences, or heavy nominalization signal to reviewers that the report was written under time pressure without editorial review. This does not affect the technical compliance of the report, but it does affect readability scores in post-award monitoring systems and the subjective confidence a program officer develops in the reporting organization's management capacity.
+
 ## Integration with This Plugin
 
 The `section_508_lint.py` script implements a proxy check for Plain Writing Act compliance: it computes Flesch-Kincaid grade level on the extracted document body text and emits `FAIL: Plain Writing Act proxy: Flesch-Kincaid grade level is X` if grade > 14.

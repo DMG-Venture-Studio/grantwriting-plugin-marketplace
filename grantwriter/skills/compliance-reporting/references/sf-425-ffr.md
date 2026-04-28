@@ -135,6 +135,24 @@ When a user says "I need to file the federal financial report" or "SF-425 is due
 
 The SF-425 is submitted via the **Payment Management System (PMS)** at https://pms.psc.gov for most DHHS/HHS awards. Some agencies (DOE, NSF, NEA, NEH) use their own grant management systems. The PMS requires individual login credentials for the AOR and specific draw-down permissions; no AI tool should ever receive or store PMS credentials.
 
+## No-Cost Extension Requests
+
+A no-cost extension (NCE) allows a grantee to extend the project period without additional federal funds, providing more time to complete approved activities. NCEs are relevant to the SF-425 because:
+
+- The final SF-425 deadline (120 days after project period end) shifts when an NCE is approved. The new deadline is 120 days after the extended project period end date.
+- An NCE request typically requires documentation of the unobligated balance and a justification for why additional time (rather than funds) is needed.
+- Most HHS agencies allow one automatic NCE of up to 12 months for non-research grants; a second NCE requires prior approval from the grants management officer.
+
+When an NCE is in effect, ensure the `period_end` field in the `ComplianceReport` schema reflects the extended project period end date, not the original end date from the initial Notice of Award.
+
+## Indirect Cost Rate Documentation
+
+Line 10l (Total Indirect Expense) on the SF-425 must be consistent with the organization's approved indirect cost rate documentation:
+
+- If the organization has a federally negotiated indirect cost rate agreement (NICRA), the rate and base must match the NICRA on file with the cognizant federal agency (typically DHHS Division of Cost Allocation for HHS awards).
+- If the organization uses the 10% de minimis rate under 2 CFR 200.414(f), it must not have a current or expired NICRA and must not have previously received a negotiated rate. Switching between the de minimis rate and a negotiated rate within a project period requires prior approval.
+- The `budget-narrative` skill's `indirect_cost_check.py` script validates indirect cost arithmetic; run it before finalizing the SF-425 figures.
+
 ## Reference Links
 
 - SF-425 form and instructions: https://grants.gov/forms/post-award-reporting-forms.html

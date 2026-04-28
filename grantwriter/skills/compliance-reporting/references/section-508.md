@@ -148,3 +148,7 @@ The program director and finance director sign-off required by this skill's HITL
 - Microsoft Word accessibility checker: https://support.microsoft.com/en-us/office/improve-accessibility-with-the-accessibility-checker
 - PAC 3 — PDF Accessibility Checker: https://pdfua.foundation/en/pdf-accessibility-checker-pac/
 - U.S. Access Board (Section 508 standards): https://www.access-board.gov/ict/
+
+## Accessibility as Program Quality
+
+Accessibility compliance is not only a legal requirement; it reflects the organizational values that federal and foundation funders increasingly look for in grantees. A compliance report that is inaccessible to a program officer who uses assistive technology — or to a member of the public who requests it under FOIA — signals that the organization's commitment to inclusion does not extend to its own documents. Building accessibility review into the report production workflow, rather than treating it as a final-step check, reduces rework and demonstrates that accessibility is embedded in organizational practice rather than bolted on. The `section_508_lint.py` script is designed to be run early in the drafting cycle, not only at submission time.

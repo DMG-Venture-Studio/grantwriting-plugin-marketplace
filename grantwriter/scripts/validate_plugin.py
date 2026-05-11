@@ -18,7 +18,7 @@ SKILLS = [
     "logic-model-toc", "budget-narrative", "funder-tone-adaptation",
     "peer-review-simulation", "compliance-reporting", "outcome-framework-design",
     "boilerplate-management", "consistency-check", "pii-deidentification",
-    "funder-policy-compliance",
+    "funder-policy-compliance", "funder-brief-intake",
 ]
 AGENTS = [
     "grant-drafting-agent", "compliance-reporting-agent", "boilerplate-curator-agent",

@@ -1,0 +1,274 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://grantvine.dev/schemas/outreach_envelope.schema.json",
+  "title": "FoundationOutreachEnvelope",
+  "description": "Mirror of the foundation-outreach output contract emitted by upstream npo-catalogue@cce8399. Pins the canonical JSON shape this plugin consumes; do not edit without bumping intake_version and updating SKILL.md. Canonical memo: npo-catalogue/docs/handoffs/2026-05-11-foundation-outreach-contract.md",
+  "type": "object",
+  "required": ["target", "candidates"],
+  "additionalProperties": false,
+  "properties": {
+    "target": {
+      "type": "object",
+      "description": "The applying NPO this candidate list was ranked against.",
+      "required": ["ein"],
+      "additionalProperties": true,
+      "properties": {
+        "ein": {
+          "type": "string",
+          "description": "Target NPO EIN, 9 digits, no hyphens.",
+          "pattern": "^[0-9]{9}$"
+        }
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "description": "Ranked candidate foundations. Bucket order preserved by the emitter; never re-sort during intake.",
+      "items": { "$ref": "#/definitions/Candidate" }
+    }
+  },
+  "definitions": {
+    "Candidate": {
+      "type": "object",
+      "required": ["ein", "structural_match", "prior_relationship", "web_enrichment"],
+      "additionalProperties": false,
+      "properties": {
+        "ein": {
+          "type": "string",
+          "description": "Foundation EIN, 9 digits, no hyphens.",
+          "pattern": "^[0-9]{9}$"
+        },
+        "structural_match": { "$ref": "#/definitions/StructuralMatch" },
+        "prior_relationship": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/definitions/PriorRelationship" }
+          ],
+          "description": "Null if neither direct nor peer history was found."
+        },
+        "web_enrichment": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/definitions/WebEnrichment" }
+          ],
+          "description": "Null if enrichment was never requested. Distinct from {url_status: not_yet_fetched, ...} which means requested-but-pending."
+        }
+      }
+    },
+    "StructuralMatch": {
+      "type": "object",
+      "required": ["score", "rationale", "signals"],
+      "additionalProperties": false,
+      "properties": {
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Host-defined ranking score, 0.0-1.0."
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "description": "1-3 sentence host explanation. Read as the seed for the 'why us, why now' opener."
+        },
+        "signals": {
+          "type": "object",
+          "required": ["ntee_alignment", "geo_distance_miles", "sector_flags", "structural_match_query_id"],
+          "additionalProperties": false,
+          "properties": {
+            "ntee_alignment": {
+              "type": ["string", "null"],
+              "description": "NTEE code, e.g. 'E22'. Null when not applicable."
+            },
+            "geo_distance_miles": {
+              "type": ["number", "null"],
+              "minimum": 0,
+              "description": "Miles between target and foundation. Null when no geocode."
+            },
+            "sector_flags": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "description": "Catalogue directory flags, e.g. ['grants_to_health', 'is_family_foundation']."
+            },
+            "structural_match_query_id": {
+              "type": ["string", "null"],
+              "description": "Opaque host-defined query handle. Null when host did not assign one."
+            }
+          }
+        }
+      }
+    },
+    "PriorRelationship": {
+      "type": "object",
+      "required": ["direct_grants", "peer_grants_summary"],
+      "additionalProperties": false,
+      "properties": {
+        "direct_grants": {
+          "type": "array",
+          "description": "Foundation -> target NPO grants, from grant_network. Empty list means no direct history.",
+          "items": { "$ref": "#/definitions/DirectGrant" }
+        },
+        "peer_grants_summary": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/definitions/PeerGrantsSummary" }
+          ],
+          "description": "Aggregated foundation -> peer NPO history. Null when no peer signal."
+        }
+      }
+    },
+    "DirectGrant": {
+      "type": "object",
+      "required": ["tax_year", "cash_grant_amount", "purpose_of_grant_text"],
+      "additionalProperties": false,
+      "properties": {
+        "tax_year": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2100
+        },
+        "cash_grant_amount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "purpose_of_grant_text": {
+          "type": ["string", "null"],
+          "description": "Verbatim 990 grant-purpose text. Used as a continuity-hook anchor in the brief."
+        }
+      }
+    },
+    "PeerGrantsSummary": {
+      "type": "object",
+      "required": ["peer_definition", "grant_count", "total_amount", "years_active", "example_purpose_text"],
+      "additionalProperties": false,
+      "properties": {
+        "peer_definition": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable peer-bucket definition, e.g. 'ntee_code like E2% AND counterparty_state = NY'."
+        },
+        "grant_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_amount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "years_active": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2100
+          },
+          "description": "Tax years in which the foundation gave to peers."
+        },
+        "example_purpose_text": {
+          "type": ["string", "null"],
+          "description": "One representative grant purpose. High-leverage qualitative input: this is the language the foundation has historically used to describe successful peer grants."
+        }
+      }
+    },
+    "WebEnrichment": {
+      "type": "object",
+      "required": ["url_status", "fetched_at", "fetched_url", "alignment_notes", "deadlines", "deadline_bucket", "submission"],
+      "additionalProperties": false,
+      "properties": {
+        "url_status": {
+          "type": "string",
+          "enum": ["live", "dead", "wrong_target", "uninformative", "not_yet_fetched"]
+        },
+        "fetched_at": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$",
+          "description": "ISO 8601 UTC datetime. Null only when url_status is not_yet_fetched."
+        },
+        "fetched_url": {
+          "type": ["string", "null"],
+          "format": "uri",
+          "description": "May differ from directory.website_url if web-search fallback was used."
+        },
+        "alignment_notes": {
+          "type": ["string", "null"],
+          "description": "Host's qualitative judgment of current-priority alignment. Null when url_status is not 'live'. High-leverage qualitative input: drives alignment_phrases and tone_seed in the brief."
+        },
+        "deadlines": {
+          "type": "array",
+          "description": "Empty list when no deadline found.",
+          "items": { "$ref": "#/definitions/Deadline" }
+        },
+        "deadline_bucket": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/definitions/DeadlineBucket" }
+          ],
+          "description": "Null when url_status is not_yet_fetched."
+        },
+        "submission": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/definitions/Submission" }
+          ],
+          "description": "Null when url_status != 'live' or submission info is absent."
+        }
+      }
+    },
+    "Deadline": {
+      "type": "object",
+      "required": ["name", "date_or_window", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "e.g. 'Spring LOI', 'Annual cycle'."
+        },
+        "date_or_window": {
+          "type": ["string", "null"],
+          "description": "ISO date (YYYY-MM-DD) or descriptive window (e.g. 'Q3 2026'). Null when not applicable."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["fixed", "rolling", "invitation_only", "closed_for_cycle"]
+        }
+      }
+    },
+    "DeadlineBucket": {
+      "type": "string",
+      "enum": [
+        "open_within_30d",
+        "open_30_to_90d",
+        "open_90d_plus",
+        "rolling",
+        "invitation_only",
+        "recently_closed"
+      ]
+    },
+    "Submission": {
+      "type": "object",
+      "required": ["format", "portal_url", "required_content", "ancillary"],
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "type": "string",
+          "enum": ["online_portal", "email", "mail", "unknown"]
+        },
+        "portal_url": {
+          "type": ["string", "null"],
+          "format": "uri"
+        },
+        "required_content": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Verbatim deliverables list. Becomes writing_slots.required_sections."
+        },
+        "ancillary": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Verbatim ancillary list (board resolution, fiscal-sponsor letter). Becomes writing_slots.pre_submission_checklist."
+        }
+      }
+    }
+  }
+}

@@ -42,7 +42,7 @@ The `template_id` field in the `ComplianceReport` schema accepts four values:
 
 **`SF-425_federal_financial`**: Supporting narrative and reconciliation context for the SF-425 Federal Financial Report. The SF-425 form itself is submitted through the Payment Management System (PMS) and cannot be auto-filled by this skill. This template generates the reconciliation tables, unobligated-balance explanations, and budget-modification request narratives that inform SF-425 completion. See `references/sf-425-ffr.md`.
 
-**`custom_foundation`**: Flexible template for private foundation final and interim reports. Adapts the `ComplianceReport` structure to the specific funder's format requirements: program narrative, outcomes-and-evidence section, financial summary, and lessons learned. See `references/foundation-final-report-patterns.md`.
+**`custom_foundation`**: Flexible template for private foundation final and interim reports. Adapts the `ComplianceReport` structure to the specific funder's format requirements: program narrative, outcomes-and-evidence section, financial summary, and lessons learned. See `references/foundation-final-report-patterns.md`. When a writing brief from `funder-brief-intake` exists at `<okb-root>/funders/<ein>-outreach-brief.json`, consult `writing_slots.pre_submission_checklist` for ancillary deliverables (board resolutions, audit attachments, fiscal-sponsor letters) that the report's submission packet must include alongside the narrative.
 
 ## Never-Invent-Numbers Rule
 

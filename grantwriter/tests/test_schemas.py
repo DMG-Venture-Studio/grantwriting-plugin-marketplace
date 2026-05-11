@@ -22,7 +22,7 @@ def test_schema_is_valid_draft7(schema_path: Path) -> None:
     assert "title" in schema
 
 
-def test_all_thirteen_schemas_present() -> None:
+def test_all_schemas_present() -> None:
     expected = {
         "requirements_map.schema.json",
         "okb_entity.schema.json",
@@ -37,6 +37,8 @@ def test_all_thirteen_schemas_present() -> None:
         "deidentification_log.schema.json",
         "disclosure_log.schema.json",
         "voice_brief.schema.json",
+        "outreach_envelope.schema.json",
+        "outreach_writing_brief.schema.json",
     }
     actual = {p.name for p in SCHEMA_FILES}
     assert actual == expected

@@ -56,6 +56,15 @@ Before beginning a draft, confirm all three conditions are met:
    the OKB is present, schema-valid, and contains the relevant organization, program, and
    funder profile records that this draft will reference.
 
+4. **Optional: OutreachWritingBrief.** When the funder was surfaced through
+   `funder-brief-intake`, a brief at `<okb-root>/funders/<ein>-outreach-brief.json` is
+   available. Read its `writing_slots`: `why_us_why_now` seeds the opener,
+   `continuity_hook` (when non-null) adds the prior-grant continuity line,
+   `alignment_phrases` are the foundation's verbatim priority terms to mirror in
+   narrative, and `required_sections` defines the drafting scope (do not draft
+   sections outside this list). `pre_submission_checklist` is handled by
+   `compliance-reporting`, not by this skill.
+
 If any pre-condition is unmet, prompt the user to run the prerequisite skill before
 proceeding.
 

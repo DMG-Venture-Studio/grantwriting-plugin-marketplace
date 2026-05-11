@@ -1,0 +1,202 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://grantvine.dev/schemas/outreach_writing_brief.schema.json",
+  "title": "OutreachWritingBrief",
+  "description": "Per-candidate writing brief emitted by the funder-brief-intake skill. Projects the upstream foundation-outreach Candidate into actionable writing slots and a tone seed. Briefs are emitted only for candidates with url_status in {'live', 'uninformative'}; non-live candidates go to the sidebar instead. Source contract: npo-catalogue@cce8399.",
+  "type": "object",
+  "required": [
+    "funder_ein",
+    "funder_id",
+    "source_envelope_sha256",
+    "source_contract_ref",
+    "intake_version",
+    "last_intake_at",
+    "deadline_bucket",
+    "submit_by",
+    "structural_score",
+    "writing_slots",
+    "tone_seed",
+    "provenance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "funder_ein": {
+      "type": "string",
+      "pattern": "^[0-9]{9}$",
+      "description": "Foundation EIN, 9 digits, no hyphens."
+    },
+    "funder_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "OKB FunderProfile id when known; falls back to 'ein:<ein>' when no curated profile exists yet."
+    },
+    "source_envelope_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 of the canonical JSON of the source Candidate object. Lets downstream verify the brief matches a specific envelope payload."
+    },
+    "source_contract_ref": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Upstream contract pin, e.g. 'npo-catalogue@cce8399 / foundation-outreach'."
+    },
+    "intake_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Semver of the funder-brief-intake skill that produced this brief."
+    },
+    "last_intake_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$",
+      "description": "ISO 8601 UTC datetime when this brief was produced or refreshed."
+    },
+    "deadline_bucket": {
+      "type": "string",
+      "enum": [
+        "open_within_30d",
+        "open_30_to_90d",
+        "open_90d_plus",
+        "rolling",
+        "invitation_only",
+        "recently_closed"
+      ],
+      "description": "Verbatim from upstream web_enrichment.deadline_bucket. Drives pipeline ordering."
+    },
+    "submit_by": {
+      "type": ["string", "null"],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Nearest fixed deadline as ISO date. Null when no fixed deadline (rolling, invitation_only, or descriptive-only windows)."
+    },
+    "structural_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Verbatim from upstream structural_match.score. Used for within-bucket sort."
+    },
+    "writing_slots": {
+      "type": "object",
+      "description": "Field-to-action projection. Each slot maps a contract field to a specific draft-generation use.",
+      "required": [
+        "why_us_why_now",
+        "continuity_hook",
+        "alignment_phrases",
+        "required_sections",
+        "required_sections_complete",
+        "pre_submission_checklist",
+        "submission_format",
+        "portal_url"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "why_us_why_now": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opener framing derived from structural_match.rationale plus alignment_notes. Read by proposal-drafting as the first-paragraph anchor."
+        },
+        "continuity_hook": {
+          "type": ["string", "null"],
+          "description": "Direct-grant continuity language from the most recent prior direct grant's purpose_of_grant_text. Null when no prior direct relationship — 'first-time relationship' is normal."
+        },
+        "alignment_phrases": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Noun-phrase extractions from alignment_notes. These are the specific current-priority phrases the narrative should mirror."
+        },
+        "required_sections": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Verbatim from upstream submission.required_content. Defines proposal-drafting scope: only draft these sections. When empty, consult required_sections_complete: false signals 'scope unknown, fetch program pages'; an empty list with required_sections_complete=true is a genuine zero-section requirement (rare, e.g., invitation-only funders that surface no application format)."
+        },
+        "required_sections_complete": {
+          "type": "boolean",
+          "description": "False when upstream submission.required_content was empty AND url_status is 'live' (homepage-only fetch did not disclose application requirements; caller should fetch program-page details or prompt user for direct contact). True when upstream supplied at least one entry, OR when url_status is 'uninformative' (page is the right foundation but discloses nothing — additional fetches will not help)."
+        },
+        "pre_submission_checklist": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Verbatim from upstream submission.ancillary. Gates the timeline (board resolutions, fiscal-sponsor letters, audits) — not drafted as narrative."
+        },
+        "submission_format": {
+          "type": "string",
+          "enum": ["online_portal", "email", "mail", "unknown"]
+        },
+        "portal_url": {
+          "type": ["string", "null"],
+          "format": "uri"
+        }
+      }
+    },
+    "tone_seed": {
+      "type": "object",
+      "description": "Partial inputs for funder-tone-adaptation's eventual VoiceBrief. Does NOT validate as a VoiceBrief — only the subset of fields the upstream contract honestly provides. The tone-adaptation skill folds this in as one corpus source among many.",
+      "required": [
+        "vocabulary_preferred",
+        "thematic_priorities",
+        "corpus_sources"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "vocabulary_preferred": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Phrases lifted from alignment_notes and peer_grants_summary.example_purpose_text. Tone-adaptation treats these as vocabulary seeds, not authoritative."
+        },
+        "thematic_priorities": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Ordered priorities: sector_flags translated to prose first, then alignment_notes themes. At least one entry — derive from sector_flags as a minimum."
+        },
+        "corpus_sources": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "required": ["type", "path_or_url", "retrieved_at"],
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["published_priorities"],
+                "description": "Always 'published_priorities' for intake-derived seeds. Matches one of voice_brief.schema.json's corpus_sources type values so the tone-adaptation indexer can ingest it unchanged."
+              },
+              "path_or_url": {
+                "type": "string",
+                "minLength": 1,
+                "format": "uri"
+              },
+              "retrieved_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["fetched_url", "fetched_at", "url_status"],
+      "additionalProperties": false,
+      "properties": {
+        "fetched_url": {
+          "type": ["string", "null"],
+          "format": "uri",
+          "description": "From upstream web_enrichment.fetched_url. Null when fetch fell back without a URL."
+        },
+        "fetched_at": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "url_status": {
+          "type": "string",
+          "enum": ["live", "uninformative"],
+          "description": "Briefs are only emitted when the upstream url_status is 'live' or 'uninformative'. Non-live candidates land in the sidebar."
+        }
+      }
+    }
+  }
+}

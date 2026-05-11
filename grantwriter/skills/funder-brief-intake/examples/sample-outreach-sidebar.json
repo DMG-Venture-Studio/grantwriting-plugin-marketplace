@@ -1,0 +1,22 @@
+{
+  "intake_version": "0.1.0",
+  "source_contract_ref": "npo-catalogue@cce8399 / foundation-outreach",
+  "generated_at": "2026-05-09T12:00:00Z",
+  "target_ein": "834471209",
+  "entries": [
+    {
+      "ein": "237192256",
+      "structural_score": 0.64,
+      "url_status": "not_yet_fetched",
+      "deadline_bucket": null,
+      "reason": "candidate listed but not yet enriched; resume in a later turn"
+    },
+    {
+      "ein": "352013140",
+      "structural_score": 0.58,
+      "url_status": "dead",
+      "deadline_bucket": null,
+      "reason": "foundation website unreachable; try direct contact"
+    }
+  ]
+}

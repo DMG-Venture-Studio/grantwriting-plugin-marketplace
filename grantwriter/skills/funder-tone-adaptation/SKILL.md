@@ -83,6 +83,18 @@ risk, not generic language. See `references/ethical-lines.md` for examples.
 rewriting. Set based on the gap between the organization's register and the
 funder's register — see the Intensity Enum section below.
 
+### Optional input: outreach-derived tone seed
+
+When the funder was surfaced through `funder-brief-intake`, a writing brief exists
+at `<okb-root>/funders/<ein>-outreach-brief.json` carrying a `tone_seed` sub-object.
+Treat `tone_seed.corpus_sources[]` as one additional corpus entry to feed into
+`funder_corpus_indexer.py` alongside other sources (annual reports, prior winning
+proposals). Treat `tone_seed.vocabulary_preferred[]` as a vocabulary seed: candidate
+phrases that should be checked against the broader corpus before being promoted into
+`vocabulary.preferred`. The seed is not authoritative — it is one input among many,
+useful when no other corpus has been indexed yet, ignorable when richer corpus
+material is available.
+
 ---
 
 ## Intensity Enum

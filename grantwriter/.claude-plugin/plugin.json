@@ -4,7 +4,7 @@
   "description": "Grant-writing toolkit for Claude Code — skills, agents, and commands for drafting, budgeting, compliance reporting, boilerplate curation, and funder-policy-aware disclosure.",
   "author": { "name": "grantvine", "email": "<fill-before-publish>" },
   "category": "grant_writing",
-  "subcategories": ["drafting", "budget_narrative", "compliance_reporting", "logic_model", "outcome_measurement", "disclosure"],
+  "subcategories": ["drafting", "budget_narrative", "compliance_reporting", "logic_model", "outcome_measurement", "disclosure", "foundation_outreach"],
   "reuses_skills": ["docx", "xlsx", "pptx", "pdf"],
   "requires": {
     "okb": { "kind": "organizational_knowledge_base", "min_schema_version": "1.0" }

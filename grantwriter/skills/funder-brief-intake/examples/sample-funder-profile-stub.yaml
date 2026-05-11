@@ -1,0 +1,22 @@
+id: ein:133957070
+type: FunderProfile
+version: 0.1.0
+updated_at: '2026-05-09T12:00:00Z'
+name: Foundation EIN 133957070
+funder_type: foundation
+priorities:
+- human services
+- health care and health equity
+policy_profile: restrictive
+tone_brief: Foundation's 2026 program priorities explicitly name 'place-based wellness'
+  and 'housing-navigation as a public-health intervention'; Harborline's mission of
+  mentorship plus housing-navigation is a direct match.
+past_awards:
+- year: 2023
+  amount_awarded: 45000
+  project_title: General operating support for housing-navigation services
+contact:
+  url: https://example-foundation.org/grants
+notes:
+- Auto-generated stub from funder-brief-intake. Replace with a curated FunderProfile
+  before relying on this for tone adaptation or compliance.

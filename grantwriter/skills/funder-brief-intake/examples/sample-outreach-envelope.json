@@ -1,0 +1,129 @@
+{
+  "target": {
+    "ein": "834471209"
+  },
+  "candidates": [
+    {
+      "ein": "133957070",
+      "structural_match": {
+        "score": 0.78,
+        "rationale": "Same-county foundation that has funded health-equity organizations every year 2019-2024, with average grants around $50K to mid-size community service providers.",
+        "signals": {
+          "ntee_alignment": "P20",
+          "geo_distance_miles": 3.4,
+          "sector_flags": [
+            "grants_to_human_services",
+            "grants_to_health"
+          ],
+          "structural_match_query_id": "directory:human_services:port-crestwood:50mi"
+        }
+      },
+      "prior_relationship": {
+        "direct_grants": [
+          {
+            "tax_year": 2023,
+            "cash_grant_amount": 45000,
+            "purpose_of_grant_text": "General operating support for housing-navigation services"
+          }
+        ],
+        "peer_grants_summary": {
+          "peer_definition": "ntee_code like P2% AND counterparty_state = NY",
+          "grant_count": 8,
+          "total_amount": 320000,
+          "years_active": [
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024
+          ],
+          "example_purpose_text": "Support for 'place-based community wellness' programming serving 'underserved coastal neighborhoods'"
+        }
+      },
+      "web_enrichment": {
+        "url_status": "live",
+        "fetched_at": "2026-05-09T11:32:01Z",
+        "fetched_url": "https://example-foundation.org/grants",
+        "alignment_notes": "Foundation's 2026 program priorities explicitly name 'place-based wellness' and 'housing-navigation as a public-health intervention'; Harborline's mission of mentorship plus housing-navigation is a direct match.",
+        "deadlines": [
+          {
+            "name": "Spring LOI",
+            "date_or_window": "2026-09-15",
+            "type": "fixed"
+          },
+          {
+            "name": "Full proposal (by invitation only)",
+            "date_or_window": null,
+            "type": "invitation_only"
+          }
+        ],
+        "deadline_bucket": "open_90d_plus",
+        "submission": {
+          "format": "online_portal",
+          "portal_url": "https://example-foundation.org/apply",
+          "required_content": [
+            "LOI (2 pages max)",
+            "Project budget",
+            "Most recent 990"
+          ],
+          "ancillary": [
+            "Board resolution authorizing application",
+            "Most recent audited financial statement"
+          ]
+        }
+      }
+    },
+    {
+      "ein": "237192256",
+      "structural_match": {
+        "score": 0.64,
+        "rationale": "Adjacent-county human-services funder with a multi-year giving pattern to small community providers.",
+        "signals": {
+          "ntee_alignment": "P20",
+          "geo_distance_miles": 12.8,
+          "sector_flags": [
+            "grants_to_human_services"
+          ],
+          "structural_match_query_id": null
+        }
+      },
+      "prior_relationship": null,
+      "web_enrichment": {
+        "url_status": "not_yet_fetched",
+        "fetched_at": null,
+        "fetched_url": null,
+        "alignment_notes": null,
+        "deadlines": [],
+        "deadline_bucket": null,
+        "submission": null
+      }
+    },
+    {
+      "ein": "352013140",
+      "structural_match": {
+        "score": 0.58,
+        "rationale": "Regional corporate foundation with sporadic human-services giving; geographic stretch.",
+        "signals": {
+          "ntee_alignment": "P30",
+          "geo_distance_miles": 24.1,
+          "sector_flags": [
+            "grants_to_human_services",
+            "is_corporate_foundation"
+          ],
+          "structural_match_query_id": null
+        }
+      },
+      "prior_relationship": null,
+      "web_enrichment": {
+        "url_status": "dead",
+        "fetched_at": "2026-05-09T11:33:14Z",
+        "fetched_url": "https://corp-foundation.example/grants",
+        "alignment_notes": null,
+        "deadlines": [],
+        "deadline_bucket": null,
+        "submission": null
+      }
+    }
+  ]
+}

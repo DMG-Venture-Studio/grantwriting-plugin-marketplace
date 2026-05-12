@@ -1,0 +1,79 @@
+---
+name: {{SKILL_NAME}}
+description: TODO — one sentence with trigger phrases ("the user says X", "when Y is available") and the output artifact path. Generic descriptions like "this skill helps with X" will fail skill-quality-reviewer Phase 1.
+version: 0.1.0
+---
+
+# {{SKILL_NAME}}
+
+## Overview
+
+TODO — 2–3 paragraphs. Name the input artifact (what arrives), the projection logic, the output artifact path, and the downstream consumers. End with a sentence pointing at the schema and any references.
+
+## When to Invoke
+
+Invoke this skill when:
+
+- TODO trigger phrase 1
+- TODO trigger phrase 2
+
+Do not invoke this skill for:
+
+- TODO non-trigger 1
+
+## Delegation to Upstream Skills
+
+TODO — name the upstream skill(s) this consumes and the pinned commit/version. If none, delete this section.
+
+## Field→Action Mapping
+
+TODO — the central table that makes the contract operational. Each row: upstream field → output slot → what the downstream drafter does with it. See `funder-brief-intake/SKILL.md` for the canonical example.
+
+## Output Schema
+
+The `{{SCHEMA_TITLE}}` JSON shape in brief:
+
+```json
+{
+  "TODO": "..."
+}
+```
+
+Full field-by-field documentation: `references/{{SCHEMA_FILE}}-schema.md`.
+
+## Self-Check Rules
+
+Before any output is written:
+
+1. Input validates against `schemas/{{SCHEMA_FILE}}_input.schema.json` with `FormatChecker` enabled.
+2. Output validates against `schemas/{{SCHEMA_FILE}}.schema.json`.
+3. TODO — additional invariants specific to this skill.
+
+## Hand-Off
+
+After output is emitted:
+
+1. TODO — name the consumer skill, the artifact location, and what field the consumer reads.
+
+## Bundled Resources
+
+### References
+- `references/{{SCHEMA_FILE}}-schema.md` — Field-by-field documentation.
+- TODO additional references (each ≥1500 words per CLAUDE.md convention).
+
+### Examples
+- `examples/sample-input.json` — Input fixture grounded in Harborline Community Services.
+- `examples/sample-output.json` — Corresponding output fixture.
+- `examples/sample-output.md` — Human-readable summary mirror.
+
+### Scripts
+- `scripts/{{SCHEMA_FILE}}_validate.py` — Validate an input against the pinned schema.
+- `scripts/_{{SCHEMA_FILE}}_utils.py` — Shared helpers (schema location, validation, sidebar building).
+- `scripts/_build_examples.py` — Deterministic fixture regenerator. Run when example content changes.
+
+## HITL Gate
+
+TODO — items to surface for user confirmation before downstream consumers use the output. At minimum:
+
+1. TODO failure mode 1
+2. TODO failure mode 2

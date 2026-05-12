@@ -1,0 +1,53 @@
+"""{{SCHEMA_FILE}}_validate.py — Validate input against the pinned schema.
+
+CLI:
+    python {{SCHEMA_FILE}}_validate.py <json-path>
+
+Exit codes: 0 = valid, 1 = invalid or error.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+
+from _{{SCHEMA_FILE}}_utils import find_schema, validate_against  # noqa: E402
+
+
+def validate(json_path: Path) -> tuple[bool, list[str], dict | None]:
+    """Validate json_path against the pinned schema."""
+    schema = json.loads(find_schema("{{SCHEMA_FILE}}.schema.json").read_text(encoding="utf-8"))
+    try:
+        instance = json.loads(json_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return False, [f"JSON parse error: {exc}"], None
+    except OSError as exc:
+        return False, [f"File read error: {exc}"], None
+    errors = validate_against(instance, schema)
+    return len(errors) == 0, errors, instance
+
+
+def main() -> int:
+    if len(sys.argv) != 2:
+        print(f"Usage: {sys.argv[0]} <json-path>", file=sys.stderr)
+        return 1
+    json_path = Path(sys.argv[1])
+    if not json_path.exists():
+        print(f"ERROR: file not found: {json_path}", file=sys.stderr)
+        return 1
+    is_valid, messages, _ = validate(json_path)
+    if is_valid:
+        print("OK: valid")
+        return 0
+    for msg in messages:
+        print(f"FAIL: {msg}")
+    print(f"FAIL_SUMMARY: {len(messages)} errors")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

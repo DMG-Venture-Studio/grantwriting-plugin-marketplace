@@ -1,0 +1,59 @@
+"""_build_examples.py — Regenerate the {{SKILL_NAME}} example fixtures.
+
+Produces byte-stable outputs under examples/. Run when example content changes:
+    uv run python skills/{{SKILL_NAME}}/scripts/_build_examples.py
+
+CLAUDE.md determinism notes apply: fixed timestamps, sorted JSON output, no
+non-deterministic randomness. The test test_examples_are_deterministic runs
+this script twice and diffs the resulting file hashes.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+
+EXAMPLES_DIR = _SCRIPTS_DIR.parent / "examples"
+
+FIXED_NOW = datetime(2026, 5, 12, 12, 0, 0, tzinfo=timezone.utc)
+FIXED_NOW_ISO = FIXED_NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def sample_input() -> dict:
+    """TODO — return a Harborline-grounded input fixture."""
+    return {
+        "TODO_required_field_1": "TODO",
+        "TODO_required_field_2": {"TODO_nested_required": "TODO"},
+    }
+
+
+def sample_output(inp: dict) -> dict:
+    """TODO — project sample_input into the output shape (use the real helpers from _utils.py)."""
+    return {"TODO": inp.get("TODO_required_field_1")}
+
+
+def write_json(path: Path, data: dict) -> None:
+    """Write JSON with stable ordering for byte-identical rebuilds."""
+    path.write_text(
+        json.dumps(data, indent=2, sort_keys=False, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+
+
+def main() -> int:
+    EXAMPLES_DIR.mkdir(parents=True, exist_ok=True)
+    inp = sample_input()
+    write_json(EXAMPLES_DIR / "sample-input.json", inp)
+    out = sample_output(inp)
+    write_json(EXAMPLES_DIR / "sample-output.json", out)
+    print(f"OK: regenerated fixtures under {EXAMPLES_DIR}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

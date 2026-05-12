@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://grantvine.dev/schemas/{{SCHEMA_FILE}}.schema.json",
+  "title": "{{SCHEMA_TITLE}}",
+  "description": "TODO — what this schema describes, and which contract it pins (if any).",
+  "type": "object",
+  "required": [
+    "TODO_required_field_1",
+    "TODO_required_field_2"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "TODO_required_field_1": {
+      "type": "string",
+      "minLength": 1,
+      "description": "TODO."
+    },
+    "TODO_required_field_2": {
+      "type": "object",
+      "required": ["TODO_nested_required"],
+      "additionalProperties": false,
+      "properties": {
+        "TODO_nested_required": {
+          "type": "string",
+          "description": "Reminder: additionalProperties:false must appear at EVERY nested object level, including inside definitions/$defs blocks. One omission lets silent field drift through."
+        }
+      }
+    }
+  }
+}

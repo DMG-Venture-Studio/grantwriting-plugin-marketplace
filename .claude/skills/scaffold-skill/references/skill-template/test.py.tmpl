@@ -1,0 +1,90 @@
+"""test_{{SKILL_NAME}}.py — Tests for the {{SKILL_NAME}} skill.
+
+Mirrors the pattern of tests/test_rfp_analysis.py and tests/test_funder_brief_intake.py.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+from jsonschema import Draft7Validator, FormatChecker
+
+PLUGIN_ROOT = Path(__file__).resolve().parents[1]
+SKILL_DIR = PLUGIN_ROOT / "skills" / "{{SKILL_NAME}}"
+SCRIPTS_DIR = SKILL_DIR / "scripts"
+EXAMPLES_DIR = SKILL_DIR / "examples"
+SCHEMAS_DIR = PLUGIN_ROOT / "schemas"
+
+SCHEMA_PATH = SCHEMAS_DIR / "{{SCHEMA_FILE}}.schema.json"
+VALIDATOR = SCRIPTS_DIR / "{{SCHEMA_FILE}}_validate.py"
+BUILD_EXAMPLES = SCRIPTS_DIR / "_build_examples.py"
+
+SAMPLE_INPUT = EXAMPLES_DIR / "sample-input.json"
+
+
+def _run(script: Path, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(script), *args],
+        capture_output=True,
+        text=True,
+    )
+
+
+def _load_json(path: Path) -> dict:
+    with path.open(encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+@pytest.fixture(scope="session")
+def schema() -> dict:
+    return _load_json(SCHEMA_PATH)
+
+
+def test_schema_validates_sample_input(schema):
+    """Sample input validates against the {{SCHEMA_TITLE}} schema with FormatChecker."""
+    instance = _load_json(SAMPLE_INPUT)
+    validator = Draft7Validator(schema, format_checker=FormatChecker())
+    errors = list(validator.iter_errors(instance))
+    assert errors == [], "\n".join(
+        f"  {list(e.absolute_path)}: {e.message}" for e in errors
+    )
+
+
+def test_validator_cli_passes_on_sample():
+    """The CLI validator exits 0 on the sample fixture."""
+    result = _run(VALIDATOR, str(SAMPLE_INPUT))
+    assert result.returncode == 0, f"validator failed: {result.stderr}\n{result.stdout}"
+
+
+def test_examples_are_deterministic():
+    """Running _build_examples.py twice produces byte-identical fixtures."""
+
+    def hash_examples() -> dict[str, str]:
+        return {
+            p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted(EXAMPLES_DIR.iterdir())
+            if p.is_file()
+        }
+
+    before = hash_examples()
+    result = _run(BUILD_EXAMPLES)
+    assert result.returncode == 0, result.stderr
+    after = hash_examples()
+    assert before == after, (
+        "fixture regeneration is not deterministic; diffs:\n"
+        + "\n".join(
+            f"  {k}: {before.get(k)} -> {after.get(k)}"
+            for k in set(before) | set(after)
+            if before.get(k) != after.get(k)
+        )
+    )
+
+
+# TODO — add skill-specific tests:
+# - end-to-end orchestrator test (run a full pipeline against the sample)
+# - path-traversal rejection (if any script takes user-supplied paths)
+# - CLAUDE.md gotchas relevant to this skill (xlsx two-pass, PDF determinism, etc.)

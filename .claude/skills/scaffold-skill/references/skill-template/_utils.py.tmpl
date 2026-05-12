@@ -1,0 +1,69 @@
+"""_{{SCHEMA_FILE}}_utils.py — Shared helpers for the {{SKILL_NAME}} skill.
+
+Helper groups:
+- Schema location + validation: find_schema, validate_against, format_errors
+- Path safety: resolve_okb_root
+- TODO domain-specific helpers
+
+No line limit on this file per CLAUDE.md convention.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from jsonschema import Draft7Validator, FormatChecker
+
+
+def find_schema(filename: str) -> Path:
+    """Resolve a schema filename to its path under grantwriter/schemas/."""
+    here = Path(__file__).resolve()
+    for parents_up in (3, 4):
+        candidate = here.parents[parents_up] / "schemas" / filename
+        if candidate.exists():
+            return candidate
+    raise FileNotFoundError(f"{filename} not found under any expected schemas/ root.")
+
+
+def format_errors(errors) -> list[str]:
+    """Format jsonschema errors as 'dot.path: message' strings."""
+    return [
+        ("." + ".".join(str(p) for p in e.absolute_path) if e.absolute_path else "$")
+        + ": "
+        + e.message
+        for e in errors
+    ]
+
+
+def validate_against(instance: Any, schema: dict) -> list[str]:
+    """Validate an instance with FormatChecker enabled. Returns error strings.
+
+    CLAUDE.md gotcha: Draft 7 format keywords (date-time, uri, email) are advisory
+    by default. Without FormatChecker, format violations pass silently.
+    """
+    validator = Draft7Validator(schema, format_checker=FormatChecker())
+    errors = sorted(validator.iter_errors(instance), key=lambda e: list(e.absolute_path))
+    return format_errors(errors)
+
+
+def resolve_okb_root(raw: str) -> Path:
+    """Reject path traversal; require an existing directory.
+
+    Per CLAUDE.md gotcha: scripts taking user-supplied paths must resolve() and
+    confirm the result. Refuse '..' segments in the raw input as defense in depth.
+    """
+    if ".." in Path(raw).parts:
+        raise ValueError(f"refusing path with '..' segments: {raw!r}")
+    resolved = Path(raw).resolve()
+    if not resolved.exists() or not resolved.is_dir():
+        raise ValueError(f"OKB root does not exist or is not a directory: {resolved}")
+    return resolved
+
+
+# ---------------------------------------------------------------------------
+# Domain-specific helpers
+# ---------------------------------------------------------------------------
+
+# TODO — add projection helpers (e.g., project_writing_slots, build_tone_seed) per
+# the patterns in funder-brief-intake/scripts/_outreach_utils.py.

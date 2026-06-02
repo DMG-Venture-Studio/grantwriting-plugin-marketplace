@@ -7,7 +7,7 @@ Claude Code plugin development repo for grant-writing tooling. The plugin lives 
 ```bash
 cd grantwriter
 uv sync                                              # one-time setup
-uv run pytest                                        # 159 tests
+uv run pytest                                        # 176 tests
 uv run python scripts/validate_plugin.py             # manifest + structural invariants
 bash scripts/e2e-dryrun.sh                           # end-to-end smoke
 ```
@@ -20,11 +20,11 @@ bash scripts/e2e-dryrun.sh                           # end-to-end smoke
 ## Architecture
 
 The plugin at `grantwriter/`:
-- `skills/<name>/` — 13 skills, each with `SKILL.md` + `references/` + `examples/` + `scripts/`.
+- `skills/<name>/` — 14 skills, each with `SKILL.md` + `references/` + `examples/` + `scripts/`.
 - `agents/` — 6 agents (4 product + plugin-validator + skill-reviewer).
 - `commands/` — 13 commands (12 single-capability + `create.md` master workflow).
 - `hooks/` — PreToolUse PII gate + PostToolUse disclosure log.
-- `schemas/` — 13 JSON Schemas (Draft 7).
+- `schemas/` — 15 JSON Schemas (Draft 7).
 - `tests/` — one `test_<skill>.py` per skill + `test_hooks.py` + `test_schemas.py`.
 
 ## Key references (untracked at repo root)
@@ -51,7 +51,7 @@ The plugin at `grantwriter/`:
 
 ## Validation gates
 
-- `uv run python scripts/validate_plugin.py` — must `PASS: 13 skills, 6 agents, 13 commands` after any structural change.
+- `uv run python scripts/validate_plugin.py` — must `PASS: 14 skills, 6 agents, 13 commands` after any structural change.
 - `uv run python scripts/review_skill.py skills/<name>` — per-skill body discipline (frontmatter, body ≤3000 words, no second person, references resolve).
 
 ## Composition stance

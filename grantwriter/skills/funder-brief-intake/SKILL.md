@@ -1,7 +1,7 @@
 ---
 name: funder-brief-intake
 description: This skill should be used when a foundation-outreach envelope from the npo-catalogue MCP is available, when the user says "ingest the outreach results", "build briefs from the candidate list", "queue the foundation matches for drafting", or after any structural-match query that returns candidate foundations needing to be turned into actionable writing input. Produces a per-candidate writing brief at <okb-root>/funders/<ein>-outreach-brief.json that downstream drafting skills consume in-context.
-version: 0.1.0
+version: 0.2.0
 ---
 
 # funder-brief-intake
@@ -9,12 +9,19 @@ version: 0.1.0
 ## Overview
 
 This skill ingests the JSON envelope emitted by the upstream `foundation-outreach`
-skill in `npo-catalogue@cce8399` and turns it into per-candidate **writing briefs** that
+skill in `npo-catalogue` (contract rev-2) and turns it into per-candidate **writing briefs** that
 the proposal-drafting and funder-tone-adaptation skills consume directly. The envelope
 is, by design, a writing brief in raw form: its high-leverage fields
 (`web_enrichment.alignment_notes`, `prior_relationship.peer_grants_summary.example_purpose_text`)
 are exactly the qualitative inputs a draft generator needs, but only if a consumer
 projects them into named slots. That projection is what this skill does.
+
+The envelope is consumed at contract **rev-2 (program-level enrichment)**: the funder's
+offerings arrive as `web_enrichment.programs[]` (each with its own status, cap, window,
+and mission-fit), and the host pre-computes `suggested_realistic_ask` (calibrated to the
+best-fit program's cap, never to annual giving) plus an `application_path` naming the one
+program to apply to. This skill carries all three into the brief so the drafter targets a
+specific program at a realistic ask, and keeps `NONE`-fit programs visible as context.
 
 The skill is structurally analogous to `rfp-analysis`: an external structured input
 arrives, gets validated against a pinned JSON Schema, and emits a normalized artifact
@@ -67,11 +74,16 @@ Do not invoke this skill for:
 ## Delegation to Upstream Skills
 
 The source-of-truth for the envelope's shape is the `foundation-outreach` skill in
-`npo-catalogue@cce8399`. The canonical contract memo is at
-`npo-catalogue/docs/handoffs/2026-05-11-foundation-outreach-contract.md`. The mirror
-schema in this plugin (`schemas/outreach_envelope.schema.json`) is pinned to that commit
-and carries the same constraints (`additionalProperties: false` everywhere, the same
-enum values, the same nullability rules).
+`npo-catalogue`, consumed at **contract rev-2 (program-level enrichment, 2026-06-01)**,
+pinned to commit `2d20e25` (`DMG-Venture-Studio/npo-catalogue`, on `origin/main`).
+The canonical contract memo is at
+`npo-catalogue/docs/handoffs/2026-05-11-foundation-outreach-contract.md` (see its
+"Schema revisions" section), with the rev-2 break described in
+`npo-catalogue/docs/handoffs/2026-06-01-foundation-outreach-rev2-program-level.md`. The
+mirror schema in this plugin (`schemas/outreach_envelope.schema.json`) tracks that
+revision and carries the same constraints (`additionalProperties: false` everywhere, the
+same enum values, the same nullability rules). rev-2 removed the flat `deadlines[]`,
+replaced it with `programs[]`, and added `suggested_realistic_ask` + `application_path`.
 
 When the upstream schema changes, the contract memo updates first; the schema in this
 plugin is bumped in a tracked task, never silently. If stability matters to a host
@@ -90,12 +102,16 @@ a human grant writer would ask for it before drafting:
 
 | Envelope field | Brief slot | What the drafter does with it |
 |---|---|---|
+| `relationship_status` | `relationship_status` | Headline framing checked first — `existing` ("you've supported us before") vs `net_new` (first-time ask) |
 | `structural_match.rationale` | `writing_slots.why_us_why_now` (seed) | Opening framing for "why us, why now"; establishes the foundation's track record |
 | `web_enrichment.alignment_notes` | `writing_slots.why_us_why_now` (closer) + `writing_slots.alignment_phrases` + `tone_seed.vocabulary_preferred` | Current-priority phrases to mirror in narrative; vocabulary seed for tone adaptation |
 | `prior_relationship.direct_grants[*].purpose_of_grant_text` | `writing_slots.continuity_hook` | Direct continuity hook — "you've supported us before, here's the next chapter" |
 | `prior_relationship.peer_grants_summary.example_purpose_text` | `tone_seed.vocabulary_preferred` | Tone-and-format reference; mirrors the language the foundation has historically used |
 | `structural_match.signals.sector_flags` | `tone_seed.thematic_priorities` | Ordered priorities the proposal narrative orients toward |
-| `web_enrichment.deadlines` + `web_enrichment.deadline_bucket` | `deadline_bucket` + `submit_by` | Writing pipeline prioritization — draft this week vs. queue for next cycle |
+| `web_enrichment.suggested_realistic_ask` | `suggested_ask` | The ask amount, calibrated to the best-fit program's cap. Use this number directly; never derive an ask from annual giving. `is_current_cycle_open: false` ⇒ frame as a next-cycle ask |
+| `web_enrichment.application_path` | `application_path` + `submit_by` | The specific program to apply to (name, window, portal, status). `submit_by` is the window when it is an ISO date |
+| `web_enrichment.programs[]` | `programs` | Program menu, including `NONE`-fit programs kept as context only so the drafter sees the full picture and does not target an off-mission program |
+| `web_enrichment.deadline_bucket` | `deadline_bucket` | Writing pipeline prioritization (program-derived upstream) — draft this week vs. queue for next cycle |
 | `web_enrichment.submission.required_content` | `writing_slots.required_sections` | Deliverables checklist — defines drafting scope upfront |
 | `web_enrichment.submission.ancillary` | `writing_slots.pre_submission_checklist` | Pre-submission task list — gates the timeline, not the draft |
 | `web_enrichment.submission.format` + `portal_url` | `writing_slots.submission_format` + `portal_url` | Channel routing for the eventual submission |
@@ -116,18 +132,25 @@ The `OutreachWritingBrief` JSON shape in brief:
 {
   "funder_ein": "133957070",
   "funder_id": "ein:133957070",
+  "relationship_status": "existing",
   "source_envelope_sha256": "...64-char hex...",
-  "source_contract_ref": "npo-catalogue@cce8399 / foundation-outreach",
-  "intake_version": "0.1.0",
+  "source_contract_ref": "npo-catalogue@2d20e25 / foundation-outreach",
+  "intake_version": "0.2.0",
   "last_intake_at": "2026-05-09T12:00:00Z",
   "deadline_bucket": "open_90d_plus",
   "submit_by": "2026-09-15",
   "structural_score": 0.78,
+  "suggested_ask": { "amount": 50000, "target_programs": ["Community Wellness Grants"], "basis": "...", "is_current_cycle_open": true },
+  "application_path": { "program_name": "Community Wellness Grants", "window": "2026-09-15", "portal_url": "...", "status": "open" },
+  "programs": [ { "program_name": "...", "status": "open", "max_award_amount": 50000, "application_window": "2026-09-15", "mission_fit": "STRONG" } ],
   "writing_slots": { "why_us_why_now": "...", "continuity_hook": "...", "...": "..." },
   "tone_seed": { "vocabulary_preferred": ["..."], "thematic_priorities": ["..."], "corpus_sources": [] },
   "provenance": { "fetched_url": "...", "fetched_at": "...", "url_status": "live" }
 }
 ```
+
+`suggested_ask` and `application_path` are `null` when upstream found no fitting program;
+in that case `submit_by` is `null` and `programs` carries the off-mission menu as context.
 
 Full field-by-field documentation: `references/writing-brief-schema.md`.
 Bucket semantics and within-bucket sort: `references/bucket-and-routing.md`.
@@ -169,6 +192,10 @@ Before any brief is written to `<okb-root>/funders/<ein>-outreach-brief.json`:
    common case is one priority per sector flag plus alignment-note themes.
 5. **`source_envelope_sha256` matches the canonical-JSON hash of the source Candidate.**
    This lets downstream verify the brief corresponds to a specific upstream payload.
+6. **The ask is the program cap, never annual giving (rev-2).** `suggested_ask` is carried
+   verbatim from `web_enrichment.suggested_realistic_ask`; the skill never computes an ask
+   from a foundation's annual-giving total. When no fitting program exists, `suggested_ask`
+   and `application_path` are `null` and the drafter must not invent an amount.
 
 Any validation failure halts the run before any file is written. The orchestrator
 script `scripts/writing_brief_emit.py` reports the offending JSON path on stderr.
@@ -250,6 +277,14 @@ for actual drafting:
    URLs, or prompt the user to confirm requirements via direct contact with the
    foundation. Drafting against an unknown scope produces a draft that may match
    neither what the foundation wants nor any standard format.
+6. **Briefs with `suggested_ask.is_current_cycle_open: false`** — the best-fit program is
+   currently closed. The brief is still useful for next-cycle planning, but it must not be
+   submitted this cycle. Surface the `application_path.status`/`window` so the user can
+   schedule the ask rather than send it now.
+7. **Briefs with `suggested_ask: null`** — the live page surfaced only off-mission programs
+   (every `programs[]` entry is `mission_fit: NONE`, kept as context). There is no realistic
+   ask to make; route to the user for a judgment call rather than targeting an off-mission
+   program or back-deriving an amount.
 
 Record the user's confirmation in the session log. Do not consume briefs marked for
 review without explicit go-ahead. This gate exists because downstream drafting allocates

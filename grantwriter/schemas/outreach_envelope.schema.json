@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://grantvine.dev/schemas/outreach_envelope.schema.json",
   "title": "FoundationOutreachEnvelope",
-  "description": "Mirror of the foundation-outreach output contract emitted by upstream npo-catalogue@cce8399. Pins the canonical JSON shape this plugin consumes; do not edit without bumping intake_version and updating SKILL.md. Canonical memo: npo-catalogue/docs/handoffs/2026-05-11-foundation-outreach-contract.md",
+  "description": "Mirror of the foundation-outreach output contract (rev-2, program-level enrichment) emitted by upstream npo-catalogue, pinned to commit 2d20e25 (DMG-Venture-Studio/npo-catalogue, origin/main). Pins the canonical JSON shape this plugin consumes; do not edit without bumping intake_version and updating SKILL.md. Canonical memo: npo-catalogue/docs/handoffs/2026-05-11-foundation-outreach-contract.md (Schema revisions: rev-2 2026-06-01). rev-2 replaced the flat deadlines[] with programs[] and added suggested_realistic_ask + application_path.",
   "type": "object",
   "required": ["target", "candidates"],
   "additionalProperties": false,
@@ -29,13 +29,18 @@
   "definitions": {
     "Candidate": {
       "type": "object",
-      "required": ["ein", "structural_match", "prior_relationship", "web_enrichment"],
+      "required": ["ein", "relationship_status", "structural_match", "prior_relationship", "web_enrichment"],
       "additionalProperties": false,
       "properties": {
         "ein": {
           "type": "string",
           "description": "Foundation EIN, 9 digits, no hyphens.",
           "pattern": "^[0-9]{9}$"
+        },
+        "relationship_status": {
+          "type": "string",
+          "enum": ["existing", "net_new"],
+          "description": "Headline gate (rev-1, ALWAYS present). 'existing' => the EIN-matched gate found a prior direct grant (prior_relationship.direct_grants is non-empty); 'net_new' => no EIN-matched direct grant in either direction. The first thing the writer checks; sets framing before any other field. Trust this over a name match."
         },
         "structural_match": { "$ref": "#/definitions/StructuralMatch" },
         "prior_relationship": {
@@ -171,7 +176,7 @@
     },
     "WebEnrichment": {
       "type": "object",
-      "required": ["url_status", "fetched_at", "fetched_url", "alignment_notes", "deadlines", "deadline_bucket", "submission"],
+      "required": ["url_status", "fetched_at", "fetched_url", "fetched_url_source", "alignment_notes", "programs", "suggested_realistic_ask", "application_path", "deadline_bucket", "submission"],
       "additionalProperties": false,
       "properties": {
         "url_status": {
@@ -187,50 +192,149 @@
         "fetched_url": {
           "type": ["string", "null"],
           "format": "uri",
-          "description": "May differ from directory.website_url if web-search fallback was used."
+          "description": "Funding-opportunities / index page actually fetched. May differ from directory.website_url if web-search fallback was used."
+        },
+        "fetched_url_source": {
+          "type": ["string", "null"],
+          "enum": ["directory_website_url", "web_search_fallback", "manual_override", null],
+          "description": "Provenance of fetched_url. Null when url_status is not_yet_fetched."
         },
         "alignment_notes": {
           "type": ["string", "null"],
-          "description": "Host's qualitative judgment of current-priority alignment. Null when url_status is not 'live'. High-leverage qualitative input: drives alignment_phrases and tone_seed in the brief."
+          "description": "Host's funder-level qualitative judgment of current-priority alignment. Null when url_status is not 'live'. High-leverage qualitative input: drives alignment_phrases and tone_seed in the brief."
         },
-        "deadlines": {
+        "programs": {
           "type": "array",
-          "description": "Empty list when no deadline found.",
-          "items": { "$ref": "#/definitions/Deadline" }
+          "description": "Per-program intelligence; the PRIMARY enrichment unit (rev-2). Empty list when url_status != 'live' or no programs found on the page. Replaces the flat rev-1 deadlines[].",
+          "items": { "$ref": "#/definitions/Program" }
+        },
+        "suggested_realistic_ask": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/definitions/AskEstimate" }
+          ],
+          "description": "Ask size calibrated to the best-fit program's cap (NEVER funder annual giving). Null when no fitting program. is_current_cycle_open=false flags a next-cycle ask."
+        },
+        "application_path": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/definitions/ApplicationPath" }
+          ],
+          "description": "The specific program to apply to, by name, with its window and portal. Cites the selected program. Null when no fitting program."
         },
         "deadline_bucket": {
           "oneOf": [
             { "type": "null" },
             { "$ref": "#/definitions/DeadlineBucket" }
           ],
-          "description": "Null when url_status is not_yet_fetched."
+          "description": "Writing-pipeline prioritization, derived from the best-actionable-program selection (rev-2). A funder whose mission-fitting programs are all closed buckets as recently_closed even if an off-mission program is open. Null when not_yet_fetched / dead / wrong_target / uninformative / no fitting program."
         },
         "submission": {
           "oneOf": [
             { "type": "null" },
             { "$ref": "#/definitions/Submission" }
           ],
-          "description": "Null when url_status != 'live' or submission info is absent."
+          "description": "Funder-level default deliverables checklist. Per-program overrides live in programs[].submission. Null when url_status != 'live' or submission info is absent."
         }
       }
     },
-    "Deadline": {
+    "Program": {
       "type": "object",
-      "required": ["name", "date_or_window", "type"],
+      "required": ["program_name", "status", "reopens", "max_award_amount", "application_window", "stated_focus_areas", "mission_fit", "source_url", "submission"],
       "additionalProperties": false,
       "properties": {
-        "name": {
+        "program_name": {
           "type": "string",
-          "minLength": 1,
-          "description": "e.g. 'Spring LOI', 'Annual cycle'."
+          "minLength": 1
         },
-        "date_or_window": {
+        "status": {
+          "type": "string",
+          "enum": ["open", "closed_until", "rolling", "invitation_only", "unknown"]
+        },
+        "reopens": {
+          "type": ["string", "null"],
+          "description": "Date/window when status == 'closed_until'. Null otherwise."
+        },
+        "max_award_amount": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Program award cap. Null if unstated on the page."
+        },
+        "application_window": {
           "type": ["string", "null"],
           "description": "ISO date (YYYY-MM-DD) or descriptive window (e.g. 'Q3 2026'). Null when not applicable."
         },
-        "type": {
+        "stated_focus_areas": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Verbatim phrases from the funder's page."
+        },
+        "mission_fit": {
           "type": "string",
-          "enum": ["fixed", "rolling", "invitation_only", "closed_for_cycle"]
+          "enum": ["STRONG", "MODERATE", "NONE"],
+          "description": "Host judgment vs the target org's mission. NONE-fit programs are kept visible as context only."
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri",
+          "minLength": 1,
+          "description": "Page this program's data was read from."
+        },
+        "submission": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/definitions/Submission" }
+          ],
+          "description": "Only set when it differs from the funder-level submission. Null otherwise."
+        }
+      }
+    },
+    "AskEstimate": {
+      "type": "object",
+      "required": ["amount", "target_programs", "basis", "is_current_cycle_open"],
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Cap of the selected program; NEVER funder annual giving. Null if cap unstated."
+        },
+        "target_programs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Which program(s) the ask targets."
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable derivation."
+        },
+        "is_current_cycle_open": {
+          "type": "boolean",
+          "description": "False => best-fit program currently closed (next-cycle ask)."
+        }
+      }
+    },
+    "ApplicationPath": {
+      "type": "object",
+      "required": ["program_name", "window", "portal_url", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "program_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "window": {
+          "type": ["string", "null"],
+          "description": "ISO date or descriptive window for the selected program."
+        },
+        "portal_url": {
+          "type": ["string", "null"],
+          "format": "uri"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "closed_until", "rolling", "invitation_only", "unknown"]
         }
       }
     },

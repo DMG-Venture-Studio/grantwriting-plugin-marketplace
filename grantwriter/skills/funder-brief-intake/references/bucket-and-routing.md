@@ -12,7 +12,7 @@ A candidate's `web_enrichment.url_status` determines its destination:
 
 | `url_status` | Destination | Rationale |
 |---|---|---|
-| `live` | Brief at `<okb-root>/funders/<ein>-outreach-brief.json` | Foundation page fetched; alignment_notes, deadlines, submission are authoritative |
+| `live` | Brief at `<okb-root>/funders/<ein>-outreach-brief.json` | Foundation page fetched; alignment_notes, programs, suggested_realistic_ask, application_path, submission are authoritative |
 | `uninformative` | Brief, with empty alignment_phrases and possibly empty submission | Correct foundation page but no grant info; structural match is still real |
 | `dead` | Sidebar | HTTP error, DNS failure, parked domain — needs direct contact instead |
 | `wrong_target` | Sidebar | Live URL but wrong organization; needs an authoritative URL |
@@ -99,7 +99,7 @@ JSON Schema in v0.1 — kept simple):
 ```json
 {
   "intake_version": "0.1.0",
-  "source_contract_ref": "npo-catalogue@cce8399 / foundation-outreach",
+  "source_contract_ref": "npo-catalogue@2d20e25 / foundation-outreach",
   "generated_at": "2026-05-09T12:00:00Z",
   "target_ein": "834471209",
   "entries": [
@@ -129,7 +129,7 @@ non-emitting candidate. Schema:
 ```json
 {
   "intake_version": "0.1.0",
-  "source_contract_ref": "npo-catalogue@cce8399 / foundation-outreach",
+  "source_contract_ref": "npo-catalogue@2d20e25 / foundation-outreach",
   "generated_at": "2026-05-09T12:00:00Z",
   "target_ein": "834471209",
   "entries": [
@@ -217,13 +217,13 @@ host orchestrator or to manual user decisions:
   drafting queues. The remedy is for the user to consult the sidebar entries
   proactively rather than draft strictly down the index.
 
-- **Multiple fixed deadlines for the same candidate.** The contract allows an array
-  of deadlines (`Spring LOI` + `Full proposal (invitation only)`). The brief's
-  `submit_by` field captures only the nearest fixed date. A drafter that needs to
-  reason about the second deadline (e.g., to plan an LOI sequence followed by a
-  full proposal) must re-consult the upstream payload or the brief's source hash
-  to retrieve the full deadline list. v0.2 may surface the full deadlines list as
-  a brief field; v0.1 keeps the projection minimal.
+- **Multiple programs for the same candidate.** rev-2 surfaces every program in the
+  brief's `programs[]` menu (name, status, cap, window, mission-fit), and the host
+  selects one best-actionable program into `application_path`/`suggested_ask`. The
+  brief's `submit_by` captures only the selected program's ISO window. A drafter that
+  needs to reason about a second program (e.g., an LOI sequence, or a fallback program
+  if the primary closes) reads the full `programs[]` menu directly — no re-consult of
+  the upstream payload is required, unlike the flat-`deadlines[]` projection in rev-1.
 
 - **Geographic constraints in the bucket assignment.** Some foundations restrict
   applications by geography even when the deadline is open. The upstream contract
@@ -232,11 +232,14 @@ host orchestrator or to manual user decisions:
   NPO does not match are still surfaced as urgent; the drafter is expected to
   catch this via the structural-match rationale.
 
-- **Cycle-specific carve-outs.** A foundation may have an open application window
-  for an unrelated program area while their main program is closed. The
-  `deadline_bucket` reflects the foundation as a whole, not the specific program
-  the target NPO would apply to. If the catalogue surfaces this granularly in a
-  future contract version, the schema bumps and the bucket logic adapts.
+- **Cycle-specific carve-outs (resolved in rev-2).** A foundation may have an open
+  application window for an unrelated program area while their mission-fitting program
+  is closed. rev-2 fixes the failure this used to cause: `deadline_bucket` is now derived
+  from the **best-actionable-program** selection, so a funder whose fitting programs are
+  all closed buckets as `recently_closed` even when an off-mission program is open, and
+  `suggested_ask`/`application_path` cite only the fitting program. The off-mission
+  programs remain visible in `programs[]` as `mission_fit: NONE` context so the drafter
+  can see — but not target — them.
 
 ## Auditing a bucket assignment
 

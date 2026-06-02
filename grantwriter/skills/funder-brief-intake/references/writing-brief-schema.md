@@ -4,7 +4,7 @@ This document is the prose companion to `schemas/outreach_writing_brief.schema.j
 Where the schema enforces structure (`additionalProperties: false`, type constraints,
 enums, required fields), this reference explains why each field exists, what value
 shape is expected, and how the field maps back to the upstream `foundation-outreach`
-contract from `npo-catalogue@cce8399`.
+contract from `npo-catalogue` (rev-2, program-level enrichment).
 
 The brief is the product of one Candidate object's projection. Each candidate whose
 `web_enrichment.url_status` is `live` or `uninformative` produces one brief, written
@@ -45,8 +45,8 @@ cryptographically tied to its source.
 
 ### `source_contract_ref` (string)
 
-Free-text reference to the upstream contract version, e.g.
-`"npo-catalogue@cce8399 / foundation-outreach"`. This is the pinning mechanism: the
+Free-text reference to the upstream contract version, pinned to a npo-catalogue commit
+SHA, e.g. `"npo-catalogue@2d20e25 / foundation-outreach"` (rev-2). This is the pinning mechanism: the
 contract memo at `npo-catalogue/docs/handoffs/2026-05-11-foundation-outreach-contract.md`
 is the source of truth, and this field declares which version of that memo the brief
 was produced against. When the upstream contract evolves, this string changes; old
@@ -68,23 +68,68 @@ brief and bumps this timestamp. The pattern enforces a strict format
 (`YYYY-MM-DDTHH:MM:SSZ` or with offset) so consumers can sort briefs by freshness
 without parsing variants.
 
-## Deadline routing
+## relationship_status
+
+### `relationship_status` (enum: `existing` | `net_new`)
+
+Verbatim from upstream `Candidate.relationship_status` (rev-1 gate, always present).
+This is the first thing the drafter checks: `existing` means the EIN-matched gate
+found a prior direct grant (`prior_relationship.direct_grants` is non-empty) and the
+opener should be "you have supported us before, here is the next chapter"; `net_new`
+means no EIN-matched direct grant in either direction and the framing is a first-time
+ask. Trust this over a name match — the gate resolves fiscal-sponsor and DBA cases
+that string matching misses.
+
+## Program path and ask (rev-2)
+
+rev-2 of the contract replaced the flat `deadlines[]` with per-program intelligence.
+The host selects a single best-actionable program and pre-computes the ask and path;
+the brief carries them so the drafter targets one named program at a realistic amount.
 
 ### `deadline_bucket` (enum)
 
 One of the six contract-defined buckets. See `references/bucket-and-routing.md` for
-full taxonomy. Carries through from `web_enrichment.deadline_bucket` verbatim except
-when that field is null (which can happen for `uninformative` URLs); in that
-fallback case the bucket defaults to `rolling` so the schema enum is satisfied
-without surfacing the candidate as urgent.
+full taxonomy. Derived upstream from the **best-actionable-program** selection (a
+funder whose mission-fitting programs are all closed buckets as `recently_closed`
+even if an off-mission program is open). Carries through from
+`web_enrichment.deadline_bucket` verbatim except when that field is null (which can
+happen for `uninformative` URLs); in that fallback case the bucket defaults to
+`rolling` so the schema enum is satisfied without surfacing the candidate as urgent.
 
 ### `submit_by` (string|null, ISO date)
 
-The earliest fixed deadline from `web_enrichment.deadlines[]`. Computed by filtering
-deadlines whose `type == "fixed"` and selecting the minimum ISO date. Null when no
-fixed deadline exists (rolling, invitation-only, or descriptive-only windows like
-"Q3 2026"). Consumers use this to drive calendar surfaces; the bucket is the coarse
+The selected program's application window, taken from `application_path.window`, when
+that window is an exact ISO date (`YYYY-MM-DD`). Null when there is no fitting program,
+or when the window is rolling, invitation-only, or a descriptive-only window like
+"Q3 2026". Consumers use this to drive calendar surfaces; the bucket is the coarse
 sort, `submit_by` is the fine sort within a bucket.
+
+### `suggested_ask` (object|null)
+
+Verbatim from `web_enrichment.suggested_realistic_ask`. Carries `amount` (the selected
+program's cap — **never** funder annual giving), `target_programs`, a human-readable
+`basis`, and `is_current_cycle_open`. The drafter uses `amount` directly as the request
+size. When `is_current_cycle_open` is `false`, the best-fit program is closed and the
+brief is a next-cycle plan, not a this-cycle submission. `null` when the live page
+surfaced no fitting program — there is no realistic ask, and the drafter must not
+back-derive one from giving totals.
+
+### `application_path` (object|null)
+
+Verbatim from `web_enrichment.application_path`: `program_name`, `window`, `portal_url`,
+`status`. Names the one program to apply to, so the drafter targets a specific program
+rather than the funder at large. `null` when no fitting program exists.
+
+### `programs` (array)
+
+The program menu projected from `web_enrichment.programs[]`, one entry per program with
+`program_name`, `status`, `max_award_amount`, `application_window`, `reopens`, and
+`mission_fit`. `reopens` carries the next-cycle date for `closed_until` programs (null
+otherwise), so a drafter can judge whether a closed program is worth waiting for.
+`NONE`-fit programs are deliberately **retained as context only** — the drafter sees the
+full menu and can confirm it is not mistakenly targeting an off-mission program (the
+failure rev-2 was designed to prevent: an ask aimed at an open-but-off-mission program).
+Empty when upstream surfaced no programs.
 
 ### `structural_score` (number, 0.0–1.0)
 

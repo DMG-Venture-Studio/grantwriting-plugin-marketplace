@@ -280,6 +280,96 @@ def test_required_sections_complete_distinguishes_homepage_fetch(tmp_path):
 
 
 # ---------------------------------------------------------------------------
+# 8b. rev-2: program-calibrated ask, application path, and submit_by projection
+# ---------------------------------------------------------------------------
+
+
+def test_suggested_ask_and_application_path_projected():
+    """The live brief carries the upstream ask + path verbatim; submit_by is the path window."""
+    brief = _load_json(SAMPLE_BRIEF)
+
+    assert brief["relationship_status"] == "existing"
+
+    ask = brief["suggested_ask"]
+    assert ask is not None
+    assert ask["amount"] == 50000, "ask must be the selected program cap, not annual giving"
+    assert ask["target_programs"] == ["Community Wellness Grants"]
+    assert ask["is_current_cycle_open"] is True
+
+    path = brief["application_path"]
+    assert path["program_name"] == "Community Wellness Grants"
+    assert path["status"] == "open"
+
+    # submit_by is derived from application_path.window (an ISO date), not a deadlines[] scan.
+    assert brief["submit_by"] == "2026-09-15"
+
+
+def test_none_fit_programs_retained_as_context():
+    """NONE-fit programs stay in the brief's program menu as context (rev-2 instruction)."""
+    brief = _load_json(SAMPLE_BRIEF)
+    by_name = {p["program_name"]: p for p in brief["programs"]}
+
+    assert by_name["Community Wellness Grants"]["mission_fit"] == "STRONG"
+    # Off-mission programs are not dropped — the drafter must see the full menu.
+    assert by_name["Capital Facilities Fund"]["mission_fit"] == "NONE"
+    assert by_name["Youth Arts Mini-Grants"]["mission_fit"] == "NONE"
+    assert by_name["Youth Arts Mini-Grants"]["status"] == "closed_until"
+    # A closed_until program keeps its reopen date for next-cycle planning.
+    assert by_name["Youth Arts Mini-Grants"]["reopens"] == "2027 cycle (date TBA)"
+
+
+def test_submit_by_is_null_for_descriptive_window():
+    """submit_by_from_path returns None when application_path.window is not an exact ISO date."""
+    if str(SCRIPTS_DIR) not in sys.path:
+        sys.path.insert(0, str(SCRIPTS_DIR))
+    from _outreach_utils import submit_by_from_path
+
+    # ISO date -> carried through.
+    iso = {"application_path": {"window": "2026-09-15", "status": "open"}}
+    assert submit_by_from_path(iso) == "2026-09-15"
+
+    # Descriptive window -> None (must not leak a non-ISO string into submit_by).
+    descriptive = {"application_path": {"window": "Q3 2026", "status": "open"}}
+    assert submit_by_from_path(descriptive) is None
+
+    # Rolling cycle with a null window -> None.
+    rolling = {"application_path": {"window": None, "status": "rolling"}}
+    assert submit_by_from_path(rolling) is None
+
+    # No application_path at all -> None.
+    assert submit_by_from_path({"application_path": None}) is None
+
+
+def test_no_fitting_program_yields_null_ask(tmp_path, brief_schema):
+    """A live candidate with no fitting program emits null ask/path, null submit_by — and validates."""
+    okb = _fresh_okb(tmp_path)
+    base = _load_json(SAMPLE_ENVELOPE)
+    cand = json.loads(json.dumps(base["candidates"][0]))
+    cand["ein"] = "990000001"
+    enr = cand["web_enrichment"]
+    # Only off-mission programs survive; the host selected nothing.
+    enr["programs"] = [p for p in enr["programs"] if p["mission_fit"] == "NONE"]
+    enr["suggested_realistic_ask"] = None
+    enr["application_path"] = None
+    enr["deadline_bucket"] = "recently_closed"
+    base["candidates"] = [cand]
+
+    envelope_path = tmp_path / "no-fit.json"
+    envelope_path.write_text(json.dumps(base), encoding="utf-8")
+    result = _run(EMITTER, str(envelope_path), "--okb-root", str(okb), "--now-iso", FIXED_NOW_ISO)
+    assert result.returncode == 0, result.stderr
+
+    brief = _load_json(okb / "funders" / "990000001-outreach-brief.json")
+    assert brief["suggested_ask"] is None
+    assert brief["application_path"] is None
+    assert brief["submit_by"] is None
+    assert [p["mission_fit"] for p in brief["programs"]] == ["NONE", "NONE"]
+
+    validator = Draft7Validator(brief_schema, format_checker=FormatChecker())
+    assert list(validator.iter_errors(brief)) == []
+
+
+# ---------------------------------------------------------------------------
 # 8. tone_seed.corpus_sources[0] carries fetched_url + fetched_at verbatim
 # ---------------------------------------------------------------------------
 

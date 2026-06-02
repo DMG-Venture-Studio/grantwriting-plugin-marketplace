@@ -3,7 +3,8 @@
 Helpers grouped:
 - Hashing: canonical_json, sha256_of_candidate
 - Bucket sort: BUCKET_PRECEDENCE, bucket_sort_key
-- Deadlines: nearest_fixed_deadline
+- Programs (rev-2): submit_by_from_path, project_suggested_ask,
+  project_application_path, project_programs
 - Phrase extraction: extract_alignment_phrases
 - Projection: project_writing_slots, build_tone_seed, sector_flag_to_priority
 - Schema location + validation: find_schema, validate_against, format_errors
@@ -75,24 +76,90 @@ def bucket_sort_key(candidate: dict) -> tuple[int, float, str]:
 
 
 # ---------------------------------------------------------------------------
-# Deadline helpers
+# Program-level helpers (rev-2: programs[] replaces the flat deadlines[])
 # ---------------------------------------------------------------------------
 
 _ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
-def nearest_fixed_deadline(enrichment: dict | None) -> str | None:
-    """Earliest ISO date among fixed-type deadlines. None if no qualifying entry."""
+def submit_by_from_path(enrichment: dict | None) -> str | None:
+    """ISO submit-by date for the selected program, or None.
+
+    rev-2 derives the submit-by from web_enrichment.application_path.window — the
+    window of the single best-actionable program the host selected. Returns the
+    window only when it is an exact ISO date (YYYY-MM-DD); descriptive windows
+    ("Q3 2026"), rolling, and invitation-only cycles have no fixed date, so the
+    brief carries submit_by=None and the drafter falls back to deadline_bucket.
+    """
     if not enrichment:
         return None
-    iso_dates: list[str] = []
-    for dl in enrichment.get("deadlines", []) or []:
-        if dl.get("type") != "fixed":
-            continue
-        d = dl.get("date_or_window")
-        if isinstance(d, str) and _ISO_DATE.match(d):
-            iso_dates.append(d)
-    return min(iso_dates) if iso_dates else None
+    path = enrichment.get("application_path")
+    if not path:
+        return None
+    window = path.get("window")
+    if isinstance(window, str) and _ISO_DATE.match(window):
+        return window
+    return None
+
+
+def project_suggested_ask(enrichment: dict | None) -> dict | None:
+    """Pass through web_enrichment.suggested_realistic_ask verbatim, or None.
+
+    Carried unchanged so the drafter uses the program-cap-calibrated amount and
+    never derives an ask from annual giving (rev-2 contract invariant). None when
+    upstream found no fitting program.
+    """
+    if not enrichment:
+        return None
+    ask = enrichment.get("suggested_realistic_ask")
+    if not ask:
+        return None
+    return {
+        "amount": ask.get("amount"),
+        "target_programs": list(ask.get("target_programs") or []),
+        "basis": ask.get("basis", ""),
+        "is_current_cycle_open": bool(ask.get("is_current_cycle_open")),
+    }
+
+
+def project_application_path(enrichment: dict | None) -> dict | None:
+    """Pass through web_enrichment.application_path verbatim, or None."""
+    if not enrichment:
+        return None
+    path = enrichment.get("application_path")
+    if not path:
+        return None
+    return {
+        "program_name": path.get("program_name"),
+        "window": path.get("window"),
+        "portal_url": path.get("portal_url"),
+        "status": path.get("status"),
+    }
+
+
+def project_programs(enrichment: dict | None) -> list[dict]:
+    """Project web_enrichment.programs[] into the brief's program-menu context.
+
+    Keeps every program — including mission_fit == 'NONE' — as context only, so
+    the drafter sees the full menu and does not mistakenly target an off-mission
+    program. Order is preserved from upstream.
+    """
+    if not enrichment:
+        return []
+    return [
+        {
+            "program_name": p.get("program_name"),
+            "status": p.get("status"),
+            "max_award_amount": p.get("max_award_amount"),
+            "application_window": p.get("application_window"),
+            # reopens is the one signal a closed_until program needs for next-cycle
+            # planning (handoff ask #3); carry it so the drafter can decide whether
+            # the cycle is worth waiting for instead of re-consulting the payload.
+            "reopens": p.get("reopens"),
+            "mission_fit": p.get("mission_fit"),
+        }
+        for p in enrichment.get("programs", []) or []
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -387,7 +454,7 @@ def sidebar_reason(enrichment: dict | None) -> str:
         return "web_enrichment was null — no enrichment requested upstream"
     bucket = enrichment.get("deadline_bucket")
     if bucket == "recently_closed":
-        return "most recent deadline within the last 90 days; next-cycle planning"
+        return "best-fit program(s) currently closed; next-cycle planning"
     if bucket == "invitation_only":
         return "applications gated by invitation; warm intro needed before cold outreach"
     status = enrichment.get("url_status")

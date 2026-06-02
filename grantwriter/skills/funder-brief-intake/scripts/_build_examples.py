@@ -33,10 +33,13 @@ if str(_SCRIPTS_DIR) not in sys.path:
 
 from _outreach_utils import (  # noqa: E402
     build_tone_seed,
-    nearest_fixed_deadline,
+    project_application_path,
+    project_programs,
+    project_suggested_ask,
     project_writing_slots,
     sha256_of_candidate,
     sidebar_entry,
+    submit_by_from_path,
 )
 from funder_profile_stub import build_stub  # noqa: E402
 
@@ -44,8 +47,8 @@ EXAMPLES_DIR = _SCRIPTS_DIR.parent / "examples"
 FIXED_NOW = datetime(2026, 5, 9, 12, 0, 0, tzinfo=timezone.utc)
 FIXED_NOW_ISO = FIXED_NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
 
-INTAKE_VERSION = "0.1.0"
-SOURCE_CONTRACT_REF = "npo-catalogue@cce8399 / foundation-outreach"
+INTAKE_VERSION = "0.2.0"
+SOURCE_CONTRACT_REF = "npo-catalogue@2d20e25 / foundation-outreach"  # rev-2 (program-level)
 
 
 def envelope() -> dict:
@@ -55,6 +58,7 @@ def envelope() -> dict:
         "candidates": [
             {
                 "ein": "133957070",
+                "relationship_status": "existing",
                 "structural_match": {
                     "score": 0.78,
                     "rationale": (
@@ -91,15 +95,65 @@ def envelope() -> dict:
                     "url_status": "live",
                     "fetched_at": "2026-05-09T11:32:01Z",
                     "fetched_url": "https://example-foundation.org/grants",
+                    "fetched_url_source": "directory_website_url",
                     "alignment_notes": (
                         "Foundation's 2026 program priorities explicitly name 'place-based wellness' "
                         "and 'housing-navigation as a public-health intervention'; Harborline's mission "
                         "of mentorship plus housing-navigation is a direct match."
                     ),
-                    "deadlines": [
-                        {"name": "Spring LOI", "date_or_window": "2026-09-15", "type": "fixed"},
-                        {"name": "Full proposal (by invitation only)", "date_or_window": None, "type": "invitation_only"},
+                    "programs": [
+                        {
+                            "program_name": "Community Wellness Grants",
+                            "status": "open",
+                            "reopens": None,
+                            "max_award_amount": 50000,
+                            "application_window": "2026-09-15",
+                            "stated_focus_areas": [
+                                "place-based wellness",
+                                "housing-navigation as a public-health intervention",
+                            ],
+                            "mission_fit": "STRONG",
+                            "source_url": "https://example-foundation.org/grants/community-wellness",
+                            "submission": None,
+                        },
+                        {
+                            "program_name": "Capital Facilities Fund",
+                            "status": "open",
+                            "reopens": None,
+                            "max_award_amount": 250000,
+                            "application_window": "2026-11-01",
+                            "stated_focus_areas": ["building construction", "capital improvements"],
+                            "mission_fit": "NONE",
+                            "source_url": "https://example-foundation.org/grants/capital",
+                            "submission": None,
+                        },
+                        {
+                            "program_name": "Youth Arts Mini-Grants",
+                            "status": "closed_until",
+                            "reopens": "2027 cycle (date TBA)",
+                            "max_award_amount": 5000,
+                            "application_window": None,
+                            "stated_focus_areas": ["K-12 arts education"],
+                            "mission_fit": "NONE",
+                            "source_url": "https://example-foundation.org/grants/arts",
+                            "submission": None,
+                        },
                     ],
+                    "suggested_realistic_ask": {
+                        "amount": 50000,
+                        "target_programs": ["Community Wellness Grants"],
+                        "basis": (
+                            "Community Wellness Grants is the only STRONG-fit program and is open; "
+                            "cap $50K. Capital Facilities ($250K) and Youth Arts ($5K) are off-mission."
+                        ),
+                        "is_current_cycle_open": True,
+                    },
+                    "application_path": {
+                        "program_name": "Community Wellness Grants",
+                        "window": "2026-09-15",
+                        "portal_url": "https://example-foundation.org/apply",
+                        "status": "open",
+                    },
                     "deadline_bucket": "open_90d_plus",
                     "submission": {
                         "format": "online_portal",
@@ -118,6 +172,7 @@ def envelope() -> dict:
             },
             {
                 "ein": "237192256",
+                "relationship_status": "net_new",
                 "structural_match": {
                     "score": 0.64,
                     "rationale": "Adjacent-county human-services funder with a multi-year giving pattern to small community providers.",
@@ -133,14 +188,18 @@ def envelope() -> dict:
                     "url_status": "not_yet_fetched",
                     "fetched_at": None,
                     "fetched_url": None,
+                    "fetched_url_source": None,
                     "alignment_notes": None,
-                    "deadlines": [],
+                    "programs": [],
+                    "suggested_realistic_ask": None,
+                    "application_path": None,
                     "deadline_bucket": None,
                     "submission": None,
                 },
             },
             {
                 "ein": "352013140",
+                "relationship_status": "net_new",
                 "structural_match": {
                     "score": 0.58,
                     "rationale": "Regional corporate foundation with sporadic human-services giving; geographic stretch.",
@@ -156,8 +215,11 @@ def envelope() -> dict:
                     "url_status": "dead",
                     "fetched_at": "2026-05-09T11:33:14Z",
                     "fetched_url": "https://corp-foundation.example/grants",
+                    "fetched_url_source": "web_search_fallback",
                     "alignment_notes": None,
-                    "deadlines": [],
+                    "programs": [],
+                    "suggested_realistic_ask": None,
+                    "application_path": None,
                     "deadline_bucket": None,
                     "submission": None,
                 },
@@ -171,13 +233,17 @@ def build_brief(candidate: dict) -> dict:
     return {
         "funder_ein": candidate["ein"],
         "funder_id": f"ein:{candidate['ein']}",
+        "relationship_status": candidate["relationship_status"],
         "source_envelope_sha256": sha256_of_candidate(candidate),
         "source_contract_ref": SOURCE_CONTRACT_REF,
         "intake_version": INTAKE_VERSION,
         "last_intake_at": FIXED_NOW_ISO,
         "deadline_bucket": enrichment.get("deadline_bucket") or "rolling",
-        "submit_by": nearest_fixed_deadline(enrichment),
+        "submit_by": submit_by_from_path(enrichment),
         "structural_score": candidate["structural_match"]["score"],
+        "suggested_ask": project_suggested_ask(enrichment),
+        "application_path": project_application_path(enrichment),
+        "programs": project_programs(enrichment),
         "writing_slots": project_writing_slots(candidate),
         "tone_seed": build_tone_seed(candidate),
         "provenance": {
@@ -188,6 +254,44 @@ def build_brief(candidate: dict) -> dict:
     }
 
 
+def _render_program_path(brief: dict) -> list[str]:
+    """Render the rev-2 program-calibrated ask, application path, and program menu."""
+    ask = brief["suggested_ask"]
+    path = brief["application_path"]
+    lines = ["## Program path & ask", ""]
+    if ask:
+        cycle = "open" if ask["is_current_cycle_open"] else "CLOSED — frame as a next-cycle ask"
+        amount = f"${ask['amount']:,.0f}" if ask["amount"] is not None else "cap unstated"
+        lines += [
+            f"**Suggested ask:** {amount}  ({cycle})",
+            f"- Target program(s): {', '.join(ask['target_programs']) or 'n/a'}",
+            f"- Basis: {ask['basis']}",
+            "",
+        ]
+    else:
+        lines += ["**Suggested ask:** _no fitting program — do NOT derive an ask from annual giving_", ""]
+    if path:
+        lines += [
+            f"**Apply to:** {path['program_name']}  (status: `{path['status']}`)",
+            f"- Window: {path['window'] or 'n/a'}  |  Portal: {path['portal_url'] or 'n/a'}",
+            "",
+        ]
+    lines += ["**Program menu (NONE-fit kept as context only):**"]
+    if brief["programs"]:
+        for p in brief["programs"]:
+            cap = f"${p['max_award_amount']:,.0f}" if p["max_award_amount"] is not None else "cap n/a"
+            # Show reopen for closed programs — the next-cycle planning signal.
+            reopen = f", reopens {p['reopens']}" if p.get("reopens") else ""
+            lines += [
+                f"- **{p['program_name']}** — fit `{p['mission_fit']}`, status `{p['status']}`, "
+                f"{cap}, window {p['application_window'] or 'n/a'}{reopen}"
+            ]
+    else:
+        lines += ["- _none surfaced_"]
+    lines += [""]
+    return lines
+
+
 def render_brief_markdown(brief: dict, target_ein: str) -> str:
     slots = brief["writing_slots"]
     tone = brief["tone_seed"]
@@ -196,11 +300,15 @@ def render_brief_markdown(brief: dict, target_ein: str) -> str:
         "",
         f"- **Target NPO EIN:** {target_ein}",
         f"- **Foundation EIN:** {brief['funder_ein']}",
+        f"- **Relationship:** `{brief['relationship_status']}`",
         f"- **Bucket:** `{brief['deadline_bucket']}`  |  **Submit by:** {brief['submit_by'] or 'n/a'}",
         f"- **Structural score:** {brief['structural_score']}",
         f"- **Source contract:** {brief['source_contract_ref']}",
         f"- **Last intake:** {brief['last_intake_at']}",
         "",
+    ]
+    lines += _render_program_path(brief)
+    lines += [
         "## Writing slots",
         "",
         f"**Why us, why now:** {slots['why_us_why_now']}",

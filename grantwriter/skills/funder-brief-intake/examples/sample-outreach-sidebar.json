@@ -1,6 +1,6 @@
 {
-  "intake_version": "0.1.0",
-  "source_contract_ref": "npo-catalogue@cce8399 / foundation-outreach",
+  "intake_version": "0.2.0",
+  "source_contract_ref": "npo-catalogue@2d20e25 / foundation-outreach",
   "generated_at": "2026-05-09T12:00:00Z",
   "target_ein": "834471209",
   "entries": [

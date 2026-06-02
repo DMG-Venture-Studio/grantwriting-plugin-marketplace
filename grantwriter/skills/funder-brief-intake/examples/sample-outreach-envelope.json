@@ -5,6 +5,7 @@
   "candidates": [
     {
       "ein": "133957070",
+      "relationship_status": "existing",
       "structural_match": {
         "score": 0.78,
         "rationale": "Same-county foundation that has funded health-equity organizations every year 2019-2024, with average grants around $50K to mid-size community service providers.",
@@ -45,19 +46,65 @@
         "url_status": "live",
         "fetched_at": "2026-05-09T11:32:01Z",
         "fetched_url": "https://example-foundation.org/grants",
+        "fetched_url_source": "directory_website_url",
         "alignment_notes": "Foundation's 2026 program priorities explicitly name 'place-based wellness' and 'housing-navigation as a public-health intervention'; Harborline's mission of mentorship plus housing-navigation is a direct match.",
-        "deadlines": [
+        "programs": [
           {
-            "name": "Spring LOI",
-            "date_or_window": "2026-09-15",
-            "type": "fixed"
+            "program_name": "Community Wellness Grants",
+            "status": "open",
+            "reopens": null,
+            "max_award_amount": 50000,
+            "application_window": "2026-09-15",
+            "stated_focus_areas": [
+              "place-based wellness",
+              "housing-navigation as a public-health intervention"
+            ],
+            "mission_fit": "STRONG",
+            "source_url": "https://example-foundation.org/grants/community-wellness",
+            "submission": null
           },
           {
-            "name": "Full proposal (by invitation only)",
-            "date_or_window": null,
-            "type": "invitation_only"
+            "program_name": "Capital Facilities Fund",
+            "status": "open",
+            "reopens": null,
+            "max_award_amount": 250000,
+            "application_window": "2026-11-01",
+            "stated_focus_areas": [
+              "building construction",
+              "capital improvements"
+            ],
+            "mission_fit": "NONE",
+            "source_url": "https://example-foundation.org/grants/capital",
+            "submission": null
+          },
+          {
+            "program_name": "Youth Arts Mini-Grants",
+            "status": "closed_until",
+            "reopens": "2027 cycle (date TBA)",
+            "max_award_amount": 5000,
+            "application_window": null,
+            "stated_focus_areas": [
+              "K-12 arts education"
+            ],
+            "mission_fit": "NONE",
+            "source_url": "https://example-foundation.org/grants/arts",
+            "submission": null
           }
         ],
+        "suggested_realistic_ask": {
+          "amount": 50000,
+          "target_programs": [
+            "Community Wellness Grants"
+          ],
+          "basis": "Community Wellness Grants is the only STRONG-fit program and is open; cap $50K. Capital Facilities ($250K) and Youth Arts ($5K) are off-mission.",
+          "is_current_cycle_open": true
+        },
+        "application_path": {
+          "program_name": "Community Wellness Grants",
+          "window": "2026-09-15",
+          "portal_url": "https://example-foundation.org/apply",
+          "status": "open"
+        },
         "deadline_bucket": "open_90d_plus",
         "submission": {
           "format": "online_portal",
@@ -76,6 +123,7 @@
     },
     {
       "ein": "237192256",
+      "relationship_status": "net_new",
       "structural_match": {
         "score": 0.64,
         "rationale": "Adjacent-county human-services funder with a multi-year giving pattern to small community providers.",
@@ -93,14 +141,18 @@
         "url_status": "not_yet_fetched",
         "fetched_at": null,
         "fetched_url": null,
+        "fetched_url_source": null,
         "alignment_notes": null,
-        "deadlines": [],
+        "programs": [],
+        "suggested_realistic_ask": null,
+        "application_path": null,
         "deadline_bucket": null,
         "submission": null
       }
     },
     {
       "ein": "352013140",
+      "relationship_status": "net_new",
       "structural_match": {
         "score": 0.58,
         "rationale": "Regional corporate foundation with sporadic human-services giving; geographic stretch.",
@@ -119,8 +171,11 @@
         "url_status": "dead",
         "fetched_at": "2026-05-09T11:33:14Z",
         "fetched_url": "https://corp-foundation.example/grants",
+        "fetched_url_source": "web_search_fallback",
         "alignment_notes": null,
-        "deadlines": [],
+        "programs": [],
+        "suggested_realistic_ask": null,
+        "application_path": null,
         "deadline_bucket": null,
         "submission": null
       }

@@ -29,18 +29,21 @@ from _outreach_utils import (  # noqa: E402
     bucket_sort_key,
     build_tone_seed,
     find_schema,
-    nearest_fixed_deadline,
+    project_application_path,
+    project_programs,
+    project_suggested_ask,
     project_writing_slots,
     resolve_okb_root,
     sha256_of_candidate,
     sidebar_entry,
+    submit_by_from_path,
     validate_against,
 )
 from funder_profile_stub import build_stub, write_stub  # noqa: E402
 from outreach_envelope_validate import validate as validate_envelope  # noqa: E402
 
-INTAKE_VERSION = "0.1.0"
-SOURCE_CONTRACT_REF = "npo-catalogue@cce8399 / foundation-outreach"
+INTAKE_VERSION = "0.2.0"
+SOURCE_CONTRACT_REF = "npo-catalogue@2d20e25 / foundation-outreach"  # rev-2 (program-level)
 EMITTING_STATUSES = {"live", "uninformative"}
 
 
@@ -58,13 +61,17 @@ def _build_brief(candidate: dict, *, now: datetime | None = None) -> dict:
     return {
         "funder_ein": candidate["ein"],
         "funder_id": f"ein:{candidate['ein']}",
+        "relationship_status": candidate["relationship_status"],
         "source_envelope_sha256": sha256_of_candidate(candidate),
         "source_contract_ref": SOURCE_CONTRACT_REF,
         "intake_version": INTAKE_VERSION,
         "last_intake_at": _iso_now(now),
         "deadline_bucket": bucket,
-        "submit_by": nearest_fixed_deadline(enrichment),
+        "submit_by": submit_by_from_path(enrichment),
         "structural_score": candidate.get("structural_match", {}).get("score", 0),
+        "suggested_ask": project_suggested_ask(enrichment),
+        "application_path": project_application_path(enrichment),
+        "programs": project_programs(enrichment),
         "writing_slots": project_writing_slots(candidate),
         "tone_seed": build_tone_seed(candidate),
         "provenance": {

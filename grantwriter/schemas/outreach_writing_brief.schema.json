@@ -2,11 +2,12 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://grantvine.dev/schemas/outreach_writing_brief.schema.json",
   "title": "OutreachWritingBrief",
-  "description": "Per-candidate writing brief emitted by the funder-brief-intake skill. Projects the upstream foundation-outreach Candidate into actionable writing slots and a tone seed. Briefs are emitted only for candidates with url_status in {'live', 'uninformative'}; non-live candidates go to the sidebar instead. Source contract: npo-catalogue@cce8399.",
+  "description": "Per-candidate writing brief emitted by the funder-brief-intake skill. Projects the upstream foundation-outreach Candidate (contract rev-2, program-level) into actionable writing slots, a program-calibrated ask, an application path, and a tone seed. Briefs are emitted only for candidates with url_status in {'live', 'uninformative'}; non-live candidates go to the sidebar instead. Source contract: npo-catalogue foundation-outreach rev-2.",
   "type": "object",
   "required": [
     "funder_ein",
     "funder_id",
+    "relationship_status",
     "source_envelope_sha256",
     "source_contract_ref",
     "intake_version",
@@ -14,6 +15,9 @@
     "deadline_bucket",
     "submit_by",
     "structural_score",
+    "suggested_ask",
+    "application_path",
+    "programs",
     "writing_slots",
     "tone_seed",
     "provenance"
@@ -30,6 +34,11 @@
       "minLength": 1,
       "description": "OKB FunderProfile id when known; falls back to 'ein:<ein>' when no curated profile exists yet."
     },
+    "relationship_status": {
+      "type": "string",
+      "enum": ["existing", "net_new"],
+      "description": "Verbatim from upstream Candidate.relationship_status. The headline framing the drafter checks first: 'existing' => prior direct grant ('you've supported us before'); 'net_new' => first-time ask."
+    },
     "source_envelope_sha256": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$",
@@ -38,7 +47,7 @@
     "source_contract_ref": {
       "type": "string",
       "minLength": 1,
-      "description": "Upstream contract pin, e.g. 'npo-catalogue@cce8399 / foundation-outreach'."
+      "description": "Upstream contract pin to a npo-catalogue commit SHA, e.g. 'npo-catalogue@2d20e25 / foundation-outreach' (rev-2, program-level enrichment)."
     },
     "intake_version": {
       "type": "string",
@@ -66,13 +75,94 @@
     "submit_by": {
       "type": ["string", "null"],
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-      "description": "Nearest fixed deadline as ISO date. Null when no fixed deadline (rolling, invitation_only, or descriptive-only windows)."
+      "description": "The selected program's application window as an ISO date, taken from application_path.window (rev-2). Null when no fitting program, or when the window is rolling, invitation-only, or a descriptive-only window (e.g. 'Q3 2026')."
     },
     "structural_score": {
       "type": "number",
       "minimum": 0,
       "maximum": 1,
       "description": "Verbatim from upstream structural_match.score. Used for within-bucket sort."
+    },
+    "suggested_ask": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["amount", "target_programs", "basis", "is_current_cycle_open"],
+          "additionalProperties": false,
+          "properties": {
+            "amount": {
+              "type": ["number", "null"],
+              "minimum": 0,
+              "description": "Verbatim from upstream suggested_realistic_ask.amount — the selected program's cap, NEVER funder annual giving. Null if the cap was unstated."
+            },
+            "target_programs": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "description": "Program(s) the ask targets."
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Human-readable derivation of the ask."
+            },
+            "is_current_cycle_open": {
+              "type": "boolean",
+              "description": "False => the best-fit program is currently closed; the drafter should frame this as a next-cycle ask, not a this-cycle submission."
+            }
+          }
+        }
+      ],
+      "description": "Program-calibrated ask from upstream web_enrichment.suggested_realistic_ask. Null when no fitting program exists. Drafting must use this amount and must not derive an ask from annual giving."
+    },
+    "application_path": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["program_name", "window", "portal_url", "status"],
+          "additionalProperties": false,
+          "properties": {
+            "program_name": { "type": "string", "minLength": 1 },
+            "window": {
+              "type": ["string", "null"],
+              "description": "ISO date or descriptive window for the selected program."
+            },
+            "portal_url": { "type": ["string", "null"], "format": "uri" },
+            "status": {
+              "type": "string",
+              "enum": ["open", "closed_until", "rolling", "invitation_only", "unknown"]
+            }
+          }
+        }
+      ],
+      "description": "The specific program to apply to from upstream web_enrichment.application_path — name, window, portal, status. Null when no fitting program. The drafter applies to this named program, not just the funder."
+    },
+    "programs": {
+      "type": "array",
+      "description": "Program-menu context projected from upstream web_enrichment.programs. NONE-fit programs are retained as context only (so the drafter sees the full menu and does not mistakenly target an off-mission program). Empty when upstream surfaced no programs.",
+      "items": {
+        "type": "object",
+        "required": ["program_name", "status", "max_award_amount", "application_window", "reopens", "mission_fit"],
+        "additionalProperties": false,
+        "properties": {
+          "program_name": { "type": "string", "minLength": 1 },
+          "status": {
+            "type": "string",
+            "enum": ["open", "closed_until", "rolling", "invitation_only", "unknown"]
+          },
+          "max_award_amount": { "type": ["number", "null"], "minimum": 0 },
+          "application_window": { "type": ["string", "null"] },
+          "reopens": {
+            "type": ["string", "null"],
+            "description": "Reopen date/window when status is 'closed_until' (verbatim from upstream Program.reopens). The next-cycle planning signal; null for non-closed programs."
+          },
+          "mission_fit": {
+            "type": "string",
+            "enum": ["STRONG", "MODERATE", "NONE"]
+          }
+        }
+      }
     },
     "writing_slots": {
       "type": "object",

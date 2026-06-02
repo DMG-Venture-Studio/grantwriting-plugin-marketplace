@@ -2,10 +2,25 @@
 
 - **Target NPO EIN:** 834471209
 - **Foundation EIN:** 133957070
+- **Relationship:** `existing`
 - **Bucket:** `open_90d_plus`  |  **Submit by:** 2026-09-15
 - **Structural score:** 0.78
-- **Source contract:** npo-catalogue@cce8399 / foundation-outreach
+- **Source contract:** npo-catalogue@2d20e25 / foundation-outreach
 - **Last intake:** 2026-05-09T12:00:00Z
+
+## Program path & ask
+
+**Suggested ask:** $50,000  (open)
+- Target program(s): Community Wellness Grants
+- Basis: Community Wellness Grants is the only STRONG-fit program and is open; cap $50K. Capital Facilities ($250K) and Youth Arts ($5K) are off-mission.
+
+**Apply to:** Community Wellness Grants  (status: `open`)
+- Window: 2026-09-15  |  Portal: https://example-foundation.org/apply
+
+**Program menu (NONE-fit kept as context only):**
+- **Community Wellness Grants** — fit `STRONG`, status `open`, $50,000, window 2026-09-15
+- **Capital Facilities Fund** — fit `NONE`, status `open`, $250,000, window 2026-11-01
+- **Youth Arts Mini-Grants** — fit `NONE`, status `closed_until`, $5,000, window n/a, reopens 2027 cycle (date TBA)
 
 ## Writing slots
 
